@@ -75,7 +75,7 @@ Item {
         t += dt * pace;
         _kv += (-46 * kick - 6.2 * _kv) * dt; kick += _kv * dt; if (Math.abs(kick) + Math.abs(_kv) < 0.004) { kick = 0; _kv = 0; }
         const near = over ? 1 : 0; near_ += (near - near_) * Math.min(1, dt * (near ? 5 : 2.2)); if (!near && near_ < 0.004) near_ = 0;
-        if (over) { const k = Math.min(1, dt * 8); cur = Qt.vector2d(cur.x + ((Widgets.cursor.x - width / 2) / height * hand - shift.x - cur.x) * k, cur.y + ((Widgets.cursor.y - height / 2) / height - shift.y - cur.y) * k); }
+        if (over) { const k = near_ < 0.08 ? 1 : Math.min(1, dt * 8); cur = Qt.vector2d(cur.x + ((Widgets.cursor.x - width / 2) / height * hand - shift.x - cur.x) * k, cur.y + ((Widgets.cursor.y - height / 2) / height - shift.y - cur.y) * k); }
         beat = beat < 0.01 ? 0 : beat * Math.exp(-dt * 3.4);
         if (scene === "slice") {      // сбой сам по себе: коротко и нечасто
             if (snap > 0) { _tick += dt; if (_tick > 0.055) { _tick = 0; seed = 1 + Math.random() * 90; } snap = snap - dt * 2.6 < 0.02 ? 0 : snap - dt * 2.6; }

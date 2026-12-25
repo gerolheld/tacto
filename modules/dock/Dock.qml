@@ -62,6 +62,7 @@ Scope {
         anchors { bottom: true; left: true; right: true }
         implicitHeight: 480
         color: Theme.clear
+        Eye { parent: win.contentItem; corner: Qt.point(0, (win.screen?.height ?? 0) - win.height) }
         // Пока значок несут, мышь нужна во всём окне: за краем дока кнопка отпустилась бы сама
         mask: Region { item: root.away || Ctl.editWidgets ? null : root.held ? win.contentItem : root.out ? plate : lip; Region { item: tip.open ? tipBox : null } }
         readonly property bool inside: over.hovered || lipOver.hovered || tipOver.hovered || root.held !== ""

@@ -31,6 +31,7 @@ Scope {
         exclusionMode: ExclusionMode.Ignore
         anchors { left: true; right: true; top: true; bottom: true }
         color: Theme.clear
+        Eye { parent: win.contentItem }
         // Нажатое тянут и за пределы полосы, поэтому на время нажатия окно ловит мышь целиком
         mask: Region { item: win.under_ ? null : win.edit || touch.pressed ? full : strip; Region { item: win.open && win.slab ? win.slab : null } Region { item: pop.open ? pop.hit : null } }
 

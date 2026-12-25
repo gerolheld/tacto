@@ -74,6 +74,7 @@ Scope {
         anchors { top: true; left: true; right: true }
         implicitHeight: 520
         color: Theme.clear
+        Eye { parent: win.contentItem }
         mask: Region { item: hold.active ? holder : hit; Region { item: bud.visible ? bud : null } }
         readonly property real cap: Isle.inBar ? Math.min(Settings.v.island_size, Place.t) : Settings.v.island_size
         readonly property Item body_: stack.now.item as Item

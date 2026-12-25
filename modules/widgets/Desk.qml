@@ -32,7 +32,9 @@ PanelWindow {
     Variants { id: spots; model: win.whole ? [] : Widgets.list; Region { required property var modelData; x: grid.x + modelData.x * grid.step; y: grid.y + modelData.y * grid.step; width: grid.px(modelData.w); height: grid.px(modelData.h) } }
     Item { id: all; anchors.fill: parent }
     // Курсор над столом. Слушает само окно: соседние слои до отдельного элемента наведение не пропускают
-    HoverHandler { id: eye; parent: win.contentItem; onPointChanged: if (hovered) Widgets.cursor = eye.point.position; onHoveredChanged: if (!hovered) Widgets.cursor = Qt.point(-1, -1) }
+    Eye { id: eye; parent: win.contentItem }
+    // Пока кнопка зажата, наведение молчит: крутят громкость, а фон стоит и потом прыгает
+    Item { anchors.fill: parent; z: 999; PointHandler { target: null; onPointChanged: if (active) Widgets.see(eye, point.position.x, point.position.y) } }
     readonly property real dock: Settings.v.dock_on && Settings.v.dock_hide !== "always" ? Settings.v.dock_size * 1.36 + 7 : 0     // док стоит на пустом столе
     readonly property bool busy: edit && (grid.dragging || !!Widgets.preview || field.boxing)     // тащат или тянут: кнопки уступают место
     property string opened: ""       // чей раскрыт список настроек

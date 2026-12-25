@@ -35,7 +35,9 @@ float dotd(vec2 f) { return mix(length(f), max(abs(f.x), abs(f.y)) * 1.08, squar
 float band(float a) { float x = clamp(abs(a) / 3.14159265, 0., 1.) * 31.; float i = floor(x), k = x - i; return mix(texture(wave, vec2((i + .5) / 32., .5)).r, texture(wave, vec2((min(i + 1., 31.) + .5) / 32., .5)).r, k); }
 vec3 shade(vec2 uv) {
     vec3 bg = lin(base), in_ = lin(ink), hot = lin(accent); float R = .44; vec2 c = vec2(.36 + kick * .05 + .006 * sin(t * .13), .10 + .008 * sin(t * .17 + 1.));
-    float a0 = -.72 + .34 * sin(t * .09); vec2 to = cur - c; float at = atan(to.y, to.x); float da = mod(at - a0 + 3.14159265, 6.2831853) - 3.14159265; a0 = clamp(a0 + da * near_ * .85, -1.25, .30); vec2 ld = vec2(cos(a0), sin(a0));
+    float a0 = -.72 + .34 * sin(t * .09); vec2 to = cur - c; float mid = -.475, at = mod(atan(to.y, to.x) - mid + 3.14159265, 6.2831853) - 3.14159265;
+    // Напротив света и в самой середине шара направления нет: там луч плавно отпускает курсор, иначе он перескакивает с края на край
+    float hold = near_ * .85 * smoothstep(3.14, 1.9, abs(at)) * smoothstep(.02, .22, length(to)); a0 = mix(a0, mid + clamp(at, -.775, .775), hold); vec2 ld = vec2(cos(a0), sin(a0));
     vec2 q = uv - c; float r = length(q); float s = .0125; vec2 id = floor(uv / s), cc = (id + .5) * s, f = (uv - cc) / s, qc = cc - c; float rc = length(qc), an = dot(qc / rc, ld);
     float th = atan(qc.y, qc.x), rel = mod(th - a0 + 3.14159265, 6.2831853) - 3.14159265; vec2 dir = qc / rc;
     float ray = .62 + .85 * ns(dir * 2.6 + vec2(t * .10, rc * 2.2 - t * .16)) * (.6 + .8 * ns(dir * 6. - vec2(t * .07, t * .05) + rc));

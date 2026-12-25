@@ -30,6 +30,7 @@ Scope {
         exclusionMode: ExclusionMode.Ignore
         anchors { left: true; right: true; top: true; bottom: true }
         color: Theme.clear
+        Eye { parent: win.contentItem }
         mask: Region { item: win.under_ ? null : win.edit ? full : strip; Region { item: pop.open ? pop.hit : null } Region { item: win.hides ? lip : null } }
 
         readonly property bool edit: Ctl.editBar

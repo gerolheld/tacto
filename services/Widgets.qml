@@ -38,6 +38,11 @@ Singleton {
     property var picked: []          // выбранные в правке
     property point cursor: Qt.point(-1, -1)   // курсор над столом, чтобы Точка знала, куда смотреть
     onCursorChanged: stir()
+    // Между окнами оболочки курсор на миг ничей: ждём, не подхватит ли его соседнее, и только потом забываем
+    property var _eye: null
+    function see(who, x, y) { _eye = who; gone.stop(); cursor = Qt.point(x, y); }
+    function lose(who) { if (_eye === who) { _eye = null; gone.restart(); } }
+    Timer { id: gone; interval: 600; onTriggered: root.cursor = Qt.point(-1, -1) }
     property bool awake: true
     function stir() { awake = true; nap.restart(); }
     Timer { id: nap; running: true; interval: 12000; onTriggered: root.awake = false }

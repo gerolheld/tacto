@@ -1,5 +1,17 @@
 # Что изменилось / Changelog
 
+## 0.10.1
+
+### ru
+
+- Живой фон больше не теряет курсор над доком, островком и панелью и пока крутишь виджет с зажатой кнопкой.
+- «Затмение»: луч не перескакивает с края на край, когда курсор проходит с другой стороны шара.
+
+### en
+
+- The live background no longer loses the cursor over the dock, the island and the panel, or while you drag inside a widget.
+- Eclipse: the beam no longer jumps from edge to edge when the cursor passes on the far side of the ball.
+
 ## 0.10.0
 
 Настройки, виджеты и обои остаются как были. / Your settings, widgets and wallpaper stay as they were.
