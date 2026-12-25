@@ -1,6 +1,8 @@
 # tacto
 
-**[English](README.en.md)**
+> **English:** tacto is a desktop shell for Hyprland built with Quickshell: panel, island, dock, widgets, launcher, quick settings, notifications, lock screen, and a settings window for all of it. It needs Hyprland 0.57+ and Quickshell 0.3+; on Arch and derivatives the installer adds the packages. The interface speaks English, Russian, Ukrainian, Polish and Chinese.
+>
+> **[Read the full README in English →](README.en.md)**
 
 Оболочка рабочего стола для Hyprland на Quickshell: панель, островок, док, виджеты, лаунчер, быстрые настройки, уведомления, блокировка и настройки всего этого мышью, без правки файлов.
 
