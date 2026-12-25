@@ -7,7 +7,7 @@ import "../core/schema.js" as Schema
 // Состав панели: порядок модулей, части панели, сцепки, сохранённые наборы.
 Singleton {
     id: root
-    readonly property bool drawers: Settings.v.bar_look === "drawers"       // панель из ящиков, у неё свой состав
+    readonly property bool drawers: Place.stuck       // панель из ящиков, у неё свой состав
     // Ящики: в покое только время, столы и состояние. Остальное живёт в островке, доке и быстрых настройках, сюда включается по желанию.
     // smart: может показываться, только когда есть что сказать
     readonly property var keyDefs: ({
@@ -44,9 +44,13 @@ Singleton {
     readonly property var keys: ["look", "side", "length", "align", "width", "gap", "space", "round", "opacity", "lines", "wsLook", "lead", "calm", "hide", "freeX", "freeY", "freeVert", "parts", "drawers", "status", "clock", "date"]
     // Состав тихих наборов: спрятанное стоит ближе к середине, поэтому видимое не сдвигается
     readonly property var quiet: ["clock", "title", "desks", "spotify", "discord", "tray", "logo", "power", "status"].map(i => ({ id: i, on: true, zone: i === "clock" || i === "title" ? "start" : i === "desks" ? "center" : "end" }))
+    readonly property var full: calmly.map(p => Object.assign({}, p, { on: true }))
     readonly property var builtin: [
         { n: "Ящики", v: { look: "drawers", side: "left", hide: "never", width: 26, gap: 0, drawers: calmly } },
-        { n: "Ящики со всем", v: { look: "drawers", side: "left", hide: "never", width: 26, gap: 0, drawers: calmly.map(p => Object.assign({}, p, { on: true })) } },
+        { n: "Ящики со всем", v: { look: "drawers", side: "left", hide: "never", width: 26, gap: 0, drawers: full } },
+        { n: "Струна", v: { look: "wire", side: "left", hide: "never", width: 26, gap: 0, drawers: full } },
+        { n: "Ртуть", v: { look: "mercury", side: "left", hide: "never", width: 26, gap: 0, drawers: full } },
+        { n: "Дуга", v: { look: "dial", side: "bottom", hide: "windows", width: 26, gap: 0, drawers: full } },
         { n: "Тихая", v: { look: "edge", side: "left", length: "full", width: 34, gap: 0, space: 6, round: 100, opacity: 1, clock: "text", wsLook: "dots", lead: "layout", calm: true, lines: false, parts: quiet } },
         { n: "Капсулы", v: { look: "caps", side: "left", length: "full", width: 40, gap: 8, space: 4, round: 100, opacity: 1, clock: "dots", wsLook: "dots", lead: "layout", calm: true, lines: false, parts: quiet } },
         { n: "Лёгкие детали", v: { look: "parts", side: "left", length: "full", width: 44, gap: 8, space: 6, round: 100, opacity: 1, clock: "dots", wsLook: "lens", lead: "layout", calm: true, lines: false, parts: quiet.map(p => p.id === "discord" || p.id === "status" ? Object.assign({}, p, { join: true }) : p) } },
@@ -54,6 +58,23 @@ Singleton {
         { n: "Нить справа", v: { look: "thread", side: "right", length: "content", align: "center", width: 52, gap: 6 } },
         { n: "Плавающая", v: { look: "board", side: "free", length: "content", width: 48, freeVert: false, freeX: 0.5, freeY: 0.94 } }
     ]
+    // Отмена в правке на экране: запоминается весь облик, поэтому возвращается и сторона, и набор
+    property var past: []
+    property var future: []
+    property string _shot: ""
+    readonly property string shot: Ctl.editBar ? JSON.stringify(snapshot()) : ""
+    onShotChanged: if (_shot && shot && shot !== _shot) note.restart(); else if (shot && !_shot) _shot = shot; else if (!shot) { note.stop(); past = []; future = []; _shot = ""; }
+    function _note() { note.stop(); if (!shot || shot === _shot) return; past = past.concat([_shot]).slice(-40); future = []; _shot = shot; }
+    Timer { id: note; interval: 160; onTriggered: root._note() }        // набор меняет много настроек подряд, это один шаг
+    function _go(s) { _shot = s; const v = JSON.parse(s); for (const k in v) Settings.set("bar." + k, v[k]); Sfx.play("tick"); }
+    function undo() { _note(); if (!past.length) { Sfx.play("stop"); return; } const s = past[past.length - 1]; past = past.slice(0, -1); future = future.concat([_shot]); _go(s); }
+    function redo() { _note(); if (!future.length) { Sfx.play("stop"); return; } const s = future[future.length - 1]; future = future.slice(0, -1); past = past.concat([_shot]); _go(s); }
+    // Порядок по зонам для списка в настройках: заголовки зон стоят в нём отдельными строками
+    readonly property var rows: { const l = []; zones.forEach(z => { l.push(["#" + z, true]); saved.filter(p => p.zone === z).forEach(p => l.push([p.id, p.on])); }); return l; }
+    function putRows(l) { let z = "start"; const out = []; l.forEach(i => { if (i[0][0] === "#") z = i[0].slice(1); else { const p = saved.find(q => q.id === i[0]); out.push(Object.assign({}, p, { on: i[1], zone: z }, p.zone === z ? {} : { join: false })); } }); put(out); }
+    // Где сейчас стоят модули на экране: для проверочных скриптов (qs ipc call tacto barspy ЭКРАН)
+    property var spies: ({})
+    function spy(screen) { const f = spies[screen]; return JSON.stringify({ side: Settings.v.bar_side, look: Settings.v.bar_look, edit: Ctl.editBar, at: f ? f() : {}, list: list.filter(p => p.on).map(p => [p.id, p.zone]) }); }
     readonly property var sets: Settings.v.bar_sets
     function snapshot() { const v = {}; keys.forEach(k => v[k] = Settings.v["bar_" + k]); return v; }
     function keepAs(n) { n = n.trim(); if (n) Settings.set("bar.sets", sets.filter(s => s.n !== n).concat([{ n: n, v: snapshot() }])); }

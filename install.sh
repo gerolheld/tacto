@@ -51,33 +51,20 @@ hardware() {
 }
 
 # --- Пакеты -----------------------------------------------------------------
-NEED=(hyprland quickshell qt6-multimedia qt6-svg qt6-imageformats grim imagemagick wl-clipboard cliphist wtype hyprpicker libnotify cava curl python xdg-utils xdg-user-dirs glib2 gtk3
-    pipewire wireplumber upower hyprpolkitagent iproute2 pciutils libsecret kitty procps-ng xdg-desktop-portal-hyprland)
-# Кто-нибудь хранит пароли? Нужно только для входа в Spotify
-vault() {
-    local d; for d in "${XDG_DATA_HOME:-$HOME/.local/share}" /usr/local/share /usr/share; do ! grep -qsxr 'Name=org.freedesktop.secrets' "$d/dbus-1/services" || return 0; done
-    busctl --user status org.freedesktop.secrets >/dev/null 2>&1
-}
 packages() {
     local c
     ADD=(); EXTRA=(); NOTES=()
     if command -v pacman >/dev/null; then
-        # Службы, у которых бывает замена: чужую не вытесняем
-        has() { pacman -Qq "$1" >/dev/null 2>&1; }
-        has pulseaudio && warn "У тебя PulseAudio. Громкость в tacto работает только через PipeWire (пакет pipewire-pulse), сам я его не меняю." "You use PulseAudio. Volume in tacto needs PipeWire (pipewire-pulse), I will not replace it for you." || NEED+=(pipewire-pulse)
-        has tlp || has tuned || NEED+=(power-profiles-daemon)
+        deps
+        ! has pulseaudio || warn "У тебя PulseAudio. Громкость в tacto работает только через PipeWire (пакет pipewire-pulse), сам я его не меняю." "You use PulseAudio. Volume in tacto needs PipeWire (pipewire-pulse), I will not replace it for you."
         has networkmanager || NOTES+=("$(t "Сетью у тебя управляет не NetworkManager: tacto покажет, есть ли сеть, но список Wi-Fi будет пуст" "Your network is not run by NetworkManager: tacto shows whether you are online, but the Wi-Fi list stays empty")")
-        [ -z "$(ls -A /sys/class/bluetooth 2>/dev/null)" ] || NEED+=(bluez)
         mapfile -t ADD < <(pacman -T "${NEED[@]}" || true)
-        # Не обязательное: правка снимков, запись экрана, яркость монитора по кабелю
-        local more=(swappy gpu-screen-recorder slurp); [ -n "$LAPTOP" ] || more+=(ddcutil)
-        vault || more+=(gnome-keyring)
-        mapfile -t EXTRA < <(pacman -T "${more[@]}" || true)
+        mapfile -t EXTRA < <(pacman -T "${MORE[@]}" || true)
         head_ "Пакеты" "Packages"
         if [ ${#ADD[@]} = 0 ]; then item "Всё нужное уже стоит" "Everything needed is already installed"; else item "Не хватает: ${ADD[*]}" "Missing: ${ADD[*]}"; fi
         for c in "${NOTES[@]}"; do printf '  • %s\n' "$c"; done
         if [ ${#EXTRA[@]} -gt 0 ]; then
-            item "По желанию: ${EXTRA[*]} (swappy правит снимки, gpu-screen-recorder пишет экран, slurp выбирает область записи, ddcutil меняет яркость монитора, gnome-keyring хранит вход в Spotify)" "Optional: ${EXTRA[*]} (swappy edits screenshots, gpu-screen-recorder records the screen, slurp picks the area, ddcutil changes monitor brightness, gnome-keyring keeps the Spotify sign-in)"
+            item "По желанию: ${EXTRA[*]} (swappy правит снимки, gpu-screen-recorder пишет экран, slurp выбирает область записи, pacman-contrib считает обновления для виджета, ddcutil меняет яркость монитора, gnome-keyring хранит вход в Spotify, thunar открывает папки)" "Optional: ${EXTRA[*]} (swappy edits screenshots, gpu-screen-recorder records the screen, slurp picks the area, pacman-contrib counts updates for the widget, ddcutil changes monitor brightness, gnome-keyring keeps the Spotify sign-in, thunar opens folders)"
             ask "Поставить и дополнительные?" "Install the optional ones too?" 1 || EXTRA=()
         fi
         ADD+=("${EXTRA[@]}")
@@ -92,9 +79,11 @@ packages() {
         at_least "$HYPRV" 0.57 || die "Hyprland $HYPRV старый: tacto использует настройки на Lua, нужен 0.57 или новее." "Hyprland $HYPRV is too old: tacto uses Lua configs, 0.57 or newer is needed."
         [ -n "$QSV" ] || die "Нет Quickshell. Поставь версию 0.3 или новее: quickshell.org/docs, раздел Install." "Quickshell is not installed. Install 0.3 or newer: quickshell.org/docs, Install section."
         at_least "$QSV" 0.3 || die "Quickshell $QSV старый, нужен 0.3 или новее." "Quickshell $QSV is too old, 0.3 or newer is needed."
-        for c in grim magick wl-copy cliphist wtype hyprpicker notify-send cava curl python3 xdg-open xdg-user-dir ss lspci kitty secret-tool nmcli wpctl; do command -v "$c" >/dev/null || miss+=("$c"); done
+        for c in grim magick wl-copy cliphist wtype hyprpicker notify-send cava curl python3 xdg-open xdg-user-dir gsettings gtk-launch ip lspci pgrep kitty secret-tool nmcli wpctl slurp gpu-screen-recorder; do command -v "$c" >/dev/null || miss+=("$c"); done
         if [ ${#miss[@]} = 0 ]; then item "Всё нужное есть" "Everything needed is there"; else
             warn "Не нашёл: ${miss[*]}. Поставь их сам, без них часть кнопок не сработает." "Not found: ${miss[*]}. Install them yourself, some buttons will not work without them."; fi
+        emoji_font || warn "Не нашёл шрифта с эмодзи: выбор эмодзи будет из пустых квадратов. Поставь Noto Color Emoji." "No emoji font found: the emoji picker will show empty boxes. Install Noto Color Emoji."
+        file_portal || warn "Нет портала с выбором файлов: в браузере не откроется окно выбора файла. Поставь xdg-desktop-portal-gtk." "No portal with a file chooser: file dialogs in browsers will not open. Install xdg-desktop-portal-gtk."
         vault || warn "Не нашёл хранилища паролей. Без него не сохранится вход в Spotify: поставь gnome-keyring или другое с поддержкой Secret Service." "No password store found. The Spotify sign-in will not be saved without one: install gnome-keyring or another Secret Service provider."
     fi
 }
@@ -118,7 +107,7 @@ config_plan() { # HOW: linked | line | base
     if [ "$HOW" != linked ] && [ -e "$HYPR/hyprland.lua" ] && [ ! -w "$HYPR/hyprland.lua" ]; then
         die "~/.config/hypr/hyprland.lua только для чтения. Добавь в его конец эту строку сам и запусти снова: $LINE" "~/.config/hypr/hyprland.lua is read-only. Add this line to its end yourself and run this again: $LINE"; fi
     # tacto уже стоит и работает, а здесь другая версия: это обновление, у него своя копия настроек, проверка и откат
-    UPD=""; if [ "$HOW" = linked ] && managed && one_session && [ -n "$(shell_pids)" ] && [ "$(tree_id "$SRC")" != "$(basename "$(readlink -f "$LINK")")" ]; then UPD=1; fi
+    UPD=""; if [ "$HOW" = linked ] && is_tree "$LINK" && one_session && [ -n "$(shell_pids)" ] && [ "$(tree_id "$SRC")" != "$(basename "$(readlink -f "$LINK")")" ]; then UPD=1; fi
     if [ "$HOW" != base ]; then own_errors; return 0; fi
     head_ "Настройки Hyprland" "Hyprland config"
     case "$WHYBASE" in
@@ -156,9 +145,11 @@ own_errors() { # ошибки в файлах человека, которые �
 }
 clashes() {
     KEEP=(); SHOW=(); GIVE=(); FIRST=""; [ "$HOW" != base ] && [ -z "$UPD" ] && command -v Hyprland >/dev/null || return 0
-    local ids=() his=() ours=() acts=() a b c d i w
+    local ids=() his=() ours=() acts=() a b c d i w held=""
+    # tacto уже подключена: сочетания, которые сейчас за ней, за ней и остаются. Иначе повторная установка вернула бы их прежней оболочке
+    if [ "$HOW" = linked ] && is_tree "$LINK"; then held="$(clash_list "$(readlink -f "$LINK")" "$CONF/keys.lua" | cut -f1)" || held=""; fi
     if ! w="$(clash_list "$SRC")"; then warn "Не смог проверить совпадения сочетаний, продолжаю. Поменять их можно в настройках tacto." "Could not check for shortcut clashes, continuing. You can change shortcuts in tacto settings."; return 0; fi
-    while IFS=$'\t' read -r a b c d; do case "$a" in "") ;; "~") FIRST="${b%%,*}";; *) decided "$a" || { ids+=("$a"); his+=("$b"); ours+=("$c"); acts+=("$d"); };; esac; done <<< "$w"        # второй раз о том же не спрашиваем
+    while IFS=$'\t' read -r a b c d; do case "$a" in "") ;; "~") FIRST="${b%%,*}";; *) decided "$a" || printf '%s\n' "$held" | grep -qxF -- "$a" || { ids+=("$a"); his+=("$b"); ours+=("$c"); acts+=("$d"); };; esac; done <<< "$w"        # второй раз о том же не спрашиваем
     if [ -n "$FIRST" ] && foreign "$FIRST"; then warn "Первой у тебя стоит раскладка $FIRST. Буквы в сочетаниях Hyprland ищет в первой, поэтому Super+Z и другие не сработают: поставь us первой в kb_layout." "Your first keyboard layout is $FIRST. Hyprland looks up shortcut letters in the first one, so Super+Z and others will not work: put us first in kb_layout."; fi
     [ ${#ids[@]} -gt 0 ] || return 0
     head_ "Эти сочетания у тебя уже заняты" "These shortcuts are already taken"
@@ -191,7 +182,9 @@ plan() {
     [ ${#ADD[@]} = 0 ] || item "sudo pacman -S --needed ${ADD[*]}"
     item "Программа: ~/.local/share/tacto/versions/$v-…, ссылка на неё ~/.config/quickshell/tacto" "Program: ~/.local/share/tacto/versions/$v-…, linked from ~/.config/quickshell/tacto"
     if managed && [ "$(version_in "$LINK")" != "$v" ]; then item "Сейчас стоит $(version_in "$LINK"), она останется для возврата: update.sh --back" "$(version_in "$LINK") is installed now and is kept: update.sh --back returns to it"; fi
-    if [ -e "$LINK" ] || [ -L "$LINK" ]; then managed || item "Сейчас там $([ -L "$LINK" ] && printf '→ %s' "$(short "$(readlink "$LINK")")" || t "обычная папка" "a plain folder"): отложу в копию, не удалю" "There is already $([ -L "$LINK" ] && printf '→ %s' "$(short "$(readlink "$LINK")")" || printf 'a plain folder'): it goes to the backup, not deleted"; fi
+    if managed; then :
+    elif [ -L "$LINK" ]; then item "Сейчас там ссылка на $(short "$(readlink "$LINK")"): папка останется на месте как есть" "It links to $(short "$(readlink "$LINK")") now: that folder stays where it is, untouched"
+    elif [ -e "$LINK" ]; then item "Сейчас там обычная папка: отложу в копию, не удалю" "There is a plain folder now: it goes to the backup, not deleted"; fi
     case "$HOW" in
         linked) item "~/.config/hypr/hyprland.lua: tacto уже подключена, файл не меняю" "~/.config/hypr/hyprland.lua: tacto is already hooked in, no change";;
         line) item "~/.config/hypr/hyprland.lua: добавлю в конец одну строку, остальное не трону" "~/.config/hypr/hyprland.lua: one line is added at the end, the rest stays"; printf '      %s%s%s\n' "$D" "$LINE" "$N";;
@@ -235,7 +228,7 @@ apply() {
         HYPRV="$(hypr_version)"; QSV="$(qs_version)"
         at_least "$HYPRV" 0.57 && at_least "$QSV" 0.3 || die "После установки пакетов Hyprland $HYPRV и Quickshell $QSV, а нужны 0.57 и 0.3" "After installing packages there is Hyprland $HYPRV and Quickshell $QSV, but 0.57 and 0.3 are needed"
     fi
-    local before=""; ! managed || before="$(readlink -f "$LINK")"
+    local before=""; ! is_tree "$LINK" || before="$(readlink -f "$LINK")"
     if [ -n "$UPD" ]; then
         bash "$SRC/update.sh" --yes --from "$SRC" || exit $?; engine "$LINK"; exit 0; fi
     head_ "Ставлю" "Installing"
@@ -296,7 +289,7 @@ apply() {
     trim install- 5; engine "$dir"
     head_ "Готово" "Done"; printf '%s\n' "$NEXT"
     if [ -n "$(ls -A /sys/class/bluetooth 2>/dev/null)" ] && [ "$(systemctl is-enabled bluetooth 2>/dev/null)" = disabled ]; then say "Bluetooth выключен. Включить: sudo systemctl enable --now bluetooth" "Bluetooth is off. To enable it: sudo systemctl enable --now bluetooth"; fi
-    say "Spotify и Discord подключаются в настройках, раздел «Интеграции»." "Spotify and Discord are set up in settings, Integrations section."
+    say "Spotify и Discord подключаются в настройках, раздел «Spotify и Discord»." "Spotify and Discord are set up in settings, Spotify and Discord section."
     say "Обновить: ~/.config/quickshell/tacto/update.sh   Удалить: ~/.config/quickshell/tacto/uninstall.sh" "Update: ~/.config/quickshell/tacto/update.sh   Remove: ~/.config/quickshell/tacto/uninstall.sh"
 }
 main "$@"; exit

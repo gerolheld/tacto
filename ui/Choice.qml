@@ -15,7 +15,7 @@ Item {
     implicitWidth: row.implicitWidth + 6
     activeFocusOnTab: enabled && visible
     opacity: enabled || Ui.posing(root) ? 1 : 0.4
-    function go(d) { const i = current + d; if (i < 0 || i >= options.length) { Sfx.play("stop"); slide.kick(d * 220); return; } Sfx.play("tick"); picked(options[i][0]); }
+    function go(d) { const i = current + d; if (i < 0 || i >= options.length) { Sfx.play("stop"); slide.kick(d * 220); return; } Sfx.play("tick", i / Math.max(1, options.length - 1)); picked(options[i][0]); }
     Rectangle { anchors.fill: parent; radius: Theme.pill(root.thick); color: Theme.control }
     Spring { id: slide; kind: Motion.space; to: root.cur ? root.cur.x : 0; eps: 0.05 }
     Spring { id: wide; kind: Motion.space; to: root.cur ? root.cur.width : 0; eps: 0.05 }
@@ -28,6 +28,7 @@ Item {
         height: root.thick - y * 2
         radius: Theme.pill(height)
         color: Theme.solid
+        Trail { by: slide.velocity * 0.012 }
         scale: root.cur && root.cur.down ? 1 - Motion.pressDepth * 0.7 : 1
         Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.fastMs); easing.type: Easing.OutBack } }
     }

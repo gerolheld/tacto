@@ -31,7 +31,7 @@ Overlay {
                     x: Theme.l; y: Theme.l; width: parent.width - Theme.l * 2; spacing: Theme.m
                     Item {
                         width: parent.width; height: 40
-                        Column { anchors.verticalCenter: parent.verticalCenter; Txt { text: Qt.formatTime(clock.date, "HH:mm"); kind: "head"; font.pixelSize: Theme.tXl } Txt { text: L.cap(L.full(clock.date)); dim: true; font.pixelSize: Theme.tS } }
+                        Column { anchors.verticalCenter: parent.verticalCenter; Head { title: Qt.formatTime(clock.date, "HH:mm"); font.pixelSize: Theme.tXl } Txt { text: L.cap(L.full(clock.date)); dim: true; font.pixelSize: Theme.tS } }
                         Row {
                             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: Theme.xs
                             Btn { visible: Battery.has; icon: Battery.icon; text: Battery.percent; look: Battery.low ? "accent" : "ghost"; onClicked: Ctl.openSettings("perf") }
@@ -49,6 +49,10 @@ Overlay {
                     Loader { // цвет стекла, только когда включено стекло
                         active: !!Theme.glassTint; visible: active; width: parent.width
                         sourceComponent: TintSwatches { width: top_.width; side: 32; onMore: Ctl.openSettings("look") }
+                    }
+                    Loader { // палитра глитча
+                        active: !!Theme.glitchTint; visible: active; width: parent.width
+                        sourceComponent: SplitSwatches { width: top_.width; side: 27; onMore: Ctl.openSettings("look") }
                     }
                     Flickable { // пресеты одной строкой, листаются колесом
                         id: looks

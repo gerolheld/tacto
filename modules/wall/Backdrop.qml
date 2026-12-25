@@ -24,6 +24,8 @@ Scope {
         Timer { running: Engine.showing; interval: 1200; onTriggered: win.away = true }
         Connections { target: Engine; function onShowingChanged() { if (!Engine.showing) win.away = false; } }
 
+        readonly property var ws: Hyprland.monitorFor(root.modelData)?.activeWorkspace ?? null
+        readonly property bool calm: !Hypr.tiled(ws) && !Ctl.locked && !Perf.paused && Perf.woken >= 3 && Perf.wall !== "still" && Perf.wall !== "stop"
         readonly property string goal: Wall.still      // пусто: поле из точек
         property string _a: ""
         property string _b: ""
@@ -47,11 +49,13 @@ Scope {
         component Slot: Item {
             id: slot
             property string path: ""
-            readonly property bool ready: path === "" || pic.status === Image.Ready || pic.status === Image.Error
+            readonly property bool own: path.startsWith("theme:")
+            readonly property bool ready: path === "" || own || pic.status === Image.Ready || pic.status === Image.Error
             anchors.fill: parent
             onReadyChanged: if (ready) win.go()
             Rectangle { anchors.fill: parent; color: Theme.base }
-            Loader { active: slot.path === "" || pic.status === Image.Error; anchors.fill: parent; sourceComponent: Dots {} }
+            Loader { active: slot.own; anchors.fill: parent; sourceComponent: Scene { scene: slot.path.split(":")[1]; mirror: slot.path.endsWith(":left"); run: win.calm && slot.visible; ws: win.ws } }
+            Loader { active: slot.path === "" || !slot.own && pic.status === Image.Error; anchors.fill: parent; sourceComponent: Dots {} }
             Image {
                 id: pic
                 anchors.fill: parent; asynchronous: true; cache: true; source: Wall.url(slot.path); sourceSize: Qt.size(win.width, win.height); smooth: true

@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import qs.core
 import qs.ui
 import qs.services
+import "pages"
 import "../../core/schema.js" as Schema
 
 // Окно настроек: слева поиск и разделы, справа страница.
@@ -15,26 +16,28 @@ FloatingWindow {
     minimumSize: Qt.size(760, 520)
     onClosed: Ctl.settings = false
     readonly property string page: Ctl.settingsPage
-    readonly property var info: Schema.pages.find(p => p.id === page) ?? Schema.pages[0]
-    readonly property var own: ["look", "wall", "bar", "island", "dock", "integr", "widgets", "quick", "motion", "perf", "display", "keys", "audio", "net", "bt", "apps", "autostart", "about"]
+    readonly property var info: Schema.page(page)
+    readonly property var own: ["home", "look", "wall", "bar", "island", "dock", "integr", "widgets", "quick", "motion", "perf", "display", "keys", "audio", "net", "apps", "about"]
     property string query: ""
-    readonly property var hits: Schema.search(query, L.t).filter(h => !(h.k && Schema.get(h.k).old && Bars.drawers))
+    readonly property var hits: Launch.settingsFor(query)
     property int sel: 0
 
-    function openHit(h) { Ctl.settingsPage = h.page; Ctl.settingsKey = h.k; search.text = ""; query = ""; if (h.k && page === h.page) goKey.restart(); }
+    function openHit(h) { Ctl.settingsKey = ""; Ctl.settingsPage = h.page; Ctl.settingsKey = h.k; search.text = ""; query = ""; if (h.k && page === h.page) goKey.restart(); }
     // Открыты на другом столе, а позвали с этого: окно приходит сюда со всем, что в нём набрано
     readonly property var top_: Hypr.windows.find(t => t.title === title && t.lastIpcObject?.pid === Quickshell.processId) ?? null
     Binding { target: Ctl; property: "settingsHere"; value: !win.top_ || win.top_.workspace === Hyprland.focusedWorkspace }
     Connections { target: Ctl; function onSummon() { Hypr.bring(win.top_); goKey.restart(); } }
 
-    onPageChanged: { scroll.scrollTo(0, true); goKey.restart(); }
+    onPageChanged: { scroll.scrollTo(0, true); goKey.restart(); Glitch.hit(page_, 0.8, 140); }
     Component.onCompleted: goKey.restart()
     Timer { id: goKey; interval: 260; onTriggered: win._reveal() }
     function _find(it, name) { if (it.objectName === name) return it; for (const c of it.children) { const r = _find(c, name); if (r) return r; } return null; }
     function _reveal() {
         if (!Ctl.settingsKey) return;
         const r = _find(scroll.holder, "row:" + Ctl.settingsKey); Ctl.settingsKey = "";
-        if (r) { scroll.reveal(r, 80); (r as SetRow).flash(); }
+        if (!r) return;
+        if (r.height > scroll.height - 100) scroll.scrollTo(r.mapToItem(scroll.holder, 0, 0).y - 24); else scroll.reveal(r, 80);
+        (r as SetRow)?.flash();
     }
 
     Item {
@@ -64,14 +67,25 @@ FloatingWindow {
                 opacity: win.query ? 0 : 1; visible: opacity > 0; bar: false
                 Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.fastMs) } }
                 Item {
-                    width: navs.width; height: Schema.pages.length * 40 + Theme.m
-                    readonly property int cur: Schema.pages.findIndex(p => p.id === win.page)
                     id: nav
+                    readonly property int step: 38
+                    readonly property int gap: 32
+                    readonly property int cur: Schema.pages.findIndex(p => p.id === win.page)
+                    // Место раздела: над первым в каждой группе стоит её подпись
+                    readonly property var ys: { let y = 0, g = ""; return Schema.pages.map(p => { if (p.gr !== g) { g = p.gr; y += gap; } const at = y; y += step; return at; }); }
+                    width: navs.width; height: ys[ys.length - 1] + step + Theme.m
+                    function show() { const y = ys[cur]; if (y < navs.target + 40) navs.scrollTo(y - 40); else if (y + step > navs.target + navs.height - 40) navs.scrollTo(y + step + 40 - navs.height); }
+                    onCurChanged: show()
                     Rectangle {
-                        x: Theme.s; width: parent.width - Theme.s * 2; radius: Theme.pill(38); color: Theme.solid
-                        y: mark.value - stretch * 0.3; height: 38 + stretch * 0.6
+                        x: Theme.s; width: parent.width - Theme.s * 2; radius: Theme.pill(36); color: Theme.solid
+                        y: mark.value - stretch * 0.3; height: 36 + stretch * 0.6
                         readonly property real stretch: Math.min(30, Math.abs(mark.velocity) * 0.02)
-                        Spring { id: mark; to: nav.cur * 40; eps: 0.05 }
+                        Trail { upright: true; by: mark.velocity * 0.008; most: 9 }
+                        Spring { id: mark; to: nav.ys[nav.cur]; eps: 0.05 }
+                    }
+                    Repeater {
+                        model: Schema.groups.filter(g => g[0])
+                        Txt { required property var modelData; x: Theme.s + 13; y: nav.ys[Schema.pages.findIndex(p => p.gr === modelData[0])] - height - 5; text: L.t(modelData[1]); faint: true; font.pixelSize: Theme.tS }
                     }
                     Repeater {
                         model: Schema.pages
@@ -80,7 +94,7 @@ FloatingWindow {
                             required property var modelData
                             required property int index
                             readonly property bool on: nav.cur === index
-                            x: Theme.s; y: index * 40; width: nav.width - Theme.s * 2; height: 38; radius: Theme.pill(38)
+                            x: Theme.s; y: nav.ys[index]; width: nav.width - Theme.s * 2; height: 36; radius: Theme.pill(36)
                             color: Theme.clear; hoverColor: on ? Theme.clear : Theme.card; downColor: hoverColor; ripple: !on
                             onClicked: Ctl.settingsPage = modelData.id
                             Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; name: ni.modelData.i; size: 20; color: ni.on ? Theme.inkSolid : Theme.text }
@@ -143,6 +157,18 @@ FloatingWindow {
                     }
                     onPageChanged: open()
                     Component.onCompleted: open()
+                }
+                // Редкое: строки с adv и то, что страница сама отдала в more
+                Fold {
+                    id: fold
+                    readonly property var rows_: Schema.items.filter(i => i.p === win.page && i.adv && !(i.old && Bars.drawers))
+                    readonly property Component extra: body.item?.more ?? null
+                    visible: rows_.length > 0 || !!extra
+                    keys: rows_.map(i => i.k)
+                    note: [body.item?.moreNote ?? "", ...rows_.map(i => L.t(i.n))].filter(x => x).join(" · ")
+                    Connections { target: win; function onPageChanged() { fold.open = false; } }
+                    Loader { width: parent.width; sourceComponent: fold.extra; visible: !!fold.extra }
+                    AutoPage { page: win.page; rare: true }
                 }
             }
         }

@@ -46,6 +46,33 @@ at_least() { [ -n "$1" ] && [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -1
 hypr_version() { command -v Hyprland >/dev/null && Hyprland --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1 || true; }
 qs_version() { command -v qs >/dev/null && qs --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1 || true; }
 
+# --- Пакеты: что нужно оболочке. Список один на установку и обновление. Новую программу в коде дописывать сюда ---
+has() { pacman -Qq "$1" >/dev/null 2>&1; }
+# Кто-нибудь хранит пароли? Нужно только для входа в Spotify
+vault() {
+    local d; for d in "${XDG_DATA_HOME:-$HOME/.local/share}" /usr/local/share /usr/share; do ! grep -qsxr 'Name=org.freedesktop.secrets' "$d/dbus-1/services" || return 0; done
+    busctl --user status org.freedesktop.secrets >/dev/null 2>&1
+}
+fonts_for() { command -v fc-list >/dev/null && [ -n "$(fc-list ":lang=$1" family 2>/dev/null | head -1)" ]; }
+emoji_font() { fonts_for und-zsye; }
+# Окно выбора файла и светлая или тёмная тема приложений: портал Hyprland этого не умеет
+file_portal() { grep -qs 'impl.portal.FileChooser' "${XDG_DATA_HOME:-$HOME/.local/share}"/xdg-desktop-portal/portals/*.portal /usr/share/xdg-desktop-portal/portals/*.portal; }
+deps() { # NEED: без чего часть оболочки не работает, MORE: по желанию
+    NEED=(hyprland quickshell qt6-multimedia qt6-multimedia-ffmpeg qt6-svg qt6-imageformats grim imagemagick wl-clipboard cliphist wtype hyprpicker libnotify cava curl python xdg-utils xdg-user-dirs glib2 gtk3
+        pipewire wireplumber upower hyprpolkitagent iproute2 pciutils libsecret kitty procps-ng xdg-desktop-portal-hyprland fontconfig)
+    MORE=(swappy gpu-screen-recorder slurp pacman-contrib)
+    ls /sys/class/power_supply/BAT* >/dev/null 2>&1 || MORE+=(ddcutil)
+    # Службы, у которых бывает замена: чужую не вытесняем
+    has pulseaudio || NEED+=(pipewire-pulse)
+    has tlp || has tuned || NEED+=(power-profiles-daemon)
+    [ -z "$(ls -A /sys/class/bluetooth 2>/dev/null)" ] || NEED+=(bluez)
+    emoji_font || NEED+=(noto-fonts-emoji)
+    file_portal || NEED+=(xdg-desktop-portal-gtk)
+    case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in zh*) fonts_for zh-cn || NEED+=(noto-fonts-cjk);; esac
+    vault || MORE+=(gnome-keyring)
+    [ -n "$(xdg-mime query default inode/directory 2>/dev/null || true)" ] || MORE+=(thunar)
+}
+
 # Новая папка для копии: backup_dir НАЧАЛО [ХВОСТ]
 backup_dir() { local d n=""; while d="$CONF/backups/$1-$(date +%Y%m%d-%H%M%S)$n${2:+-$2}"; [ -e "$d" ]; do n=".$((${n#.} + 1))"; done; printf '%s' "$d"; }
 version_in() { head -1 "$1/VERSION" 2>/dev/null | tr -cd '0-9A-Za-z.-'; }

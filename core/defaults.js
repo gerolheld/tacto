@@ -2,8 +2,8 @@
 // Значения стиля по умолчанию. Если в style.json чего-то нет или оно неправильное, берётся отсюда.
 var style = {
     name: "Без имени", about: "", version: 1,
-    dark: { base: "#000000", bar: "#0B0B0B", panel: "#101010", card: "#1B1B1B", raised: "#262626", control: "#303030", line: "#2C2C2C", text: "#FFFFFF", text2: "#A8A8A8", text3: "#707070", solid: "#FFFFFF", inkSolid: "#0B0B0B", scrim: "#A6000000", dotOff: "#262626", good: "#FFFFFF", rim: "#00FFFFFF", glint: "#00FFFFFF" },
-    light: { base: "#DADADA", bar: "#F0F0F0", panel: "#E8E8E8", card: "#FFFFFF", raised: "#F2F2F2", control: "#DEDEDE", line: "#D0D0D0", text: "#0B0B0B", text2: "#5A5A5A", text3: "#8C8C8C", solid: "#111111", inkSolid: "#FFFFFF", scrim: "#66000000", dotOff: "#D9D9D9", good: "#111111", rim: "#00FFFFFF", glint: "#00FFFFFF" },
+    dark: { base: "#000000", bar: "#0B0B0B", panel: "#101010", card: "#1B1B1B", raised: "#262626", control: "#303030", line: "#2C2C2C", text: "#FFFFFF", text2: "#A8A8A8", text3: "#707070", solid: "#FFFFFF", inkSolid: "#0B0B0B", scrim: "#A6000000", dotOff: "#262626", good: "#FFFFFF", rim: "#00FFFFFF", glint: "#00FFFFFF", splitA: "#00FFFFFF", splitB: "#00FFFFFF" },
+    light: { base: "#DADADA", bar: "#F0F0F0", panel: "#E8E8E8", card: "#FFFFFF", raised: "#F2F2F2", control: "#DEDEDE", line: "#D0D0D0", text: "#0B0B0B", text2: "#5A5A5A", text3: "#8C8C8C", solid: "#111111", inkSolid: "#FFFFFF", scrim: "#66000000", dotOff: "#D9D9D9", good: "#111111", rim: "#00FFFFFF", glint: "#00FFFFFF", splitA: "#00FFFFFF", splitB: "#00FFFFFF" },
     accent: "#D71921", inkAccent: "#FFFFFF",
     fonts: { ui: "Geist", mono: "Geist Mono", dot: "Doto", head: "Matrix Sans Print" },
     size: { xs: 11, s: 12, m: 14, l: 17, xl: 24, xxl: 40 },
@@ -16,11 +16,13 @@ var style = {
     motion: { space: [260, 0.74], snap: [520, 0.78], gentle: [120, 0.95], fast: 120, normal: 220, slow: 420, stagger: 26 },
     hardware: true,
     glass: { on: false },   // стекло: полупрозрачные поверхности, кромка, блик и размытие от Hyprland
+    glitch: { on: false, power: 1, lines: 0.6, grain: 0.6 },   // битый экран: разрезанные формы, развёртка, зерно, расслоение цвета (splitA и splitB) и короткие сбои
     icons: { stroke: 1.7, accent: true },
-    sounds: "default",
+    sounds: "dot",          // набор звуков: dot, glass, water, ceramic, mech
     caps: false,           // заголовки прописными
     hypr: { gapsIn: 4, gapsOut: 10, rounding: 16, border: 1, active: "#FFFFFF", inactive: "#2A2A2A", activeOpacity: 1, inactiveOpacity: 0.94, shadow: false, blur: true },
     bar: { look: "caps", width: 40, gap: 8, round: 100, clock: "dots" },
+    scene: "",             // живой фон темы: slice, eclipse, balls. Пусто: у тёмной затмение, у светлой шары
     components: {}
 };
 

@@ -30,7 +30,7 @@ Item {
     function _aim() {
         const want = new Map(dots.map(d => [d[0] + "_" + d[1], d])), free = [], first = !_p.length;
         _p.forEach(p => { const d = p.on ? want.get(p.key) : null; if (d) { p.red = d[2]; want.delete(p.key); } else free.push(p); });
-        if (alive && !first && Motion.on) root.pouring = true;
+        if (alive && !first && Motion.on) { root.pouring = true; Glitch.drift(); }
         [...want.entries()].forEach(([key, d], i) => {
             let b = -1, d0 = 1e9; free.forEach((p, j) => { const q = Math.abs(p.tx - d[0]) + Math.abs(p.ty - d[1]) * 0.3 + (p.on ? 0 : 4); if (q < d0) { d0 = q; b = j; } });
             let p; if (b >= 0) p = free.splice(b, 1)[0]; else { p = { x: (d[0] + 0.5) * cell, y: first ? (d[1] + 0.5) * cell : root.floor, vx: 0, vy: 0, s: first ? 1 : 0, k: 210 + Math.random() * 170 }; _p.push(p); }
@@ -74,10 +74,21 @@ Item {
             root._put(); if (calm) { stop(); root.pouring = false; }
         }
     }
-    Repeater {
-        id: rep
-        model: root.cap
-        onCountChanged: if (count === root.cap) root._put()
-        Rectangle { property bool red: false; width: root.cell * Theme.dots.size; height: width; radius: width / 2 * Theme.dots.round; color: red ? root.accent : root.ink; scale: 0; visible: scale > 0.01 }
+    Item { // слой со следами цвета есть только в «Глитче». Запас нужен точкам, которые разлетелись и осыпались на дно
+        id: pile
+        readonly property bool split: Theme.glitch > 0.01
+        readonly property real edge: split ? root.cell * 3 : 0
+        x: -edge; y: -edge; width: root.width + edge * 2; height: Math.max(root.height, root.floor) + edge * 2
+        layer.enabled: split; layer.effect: Fringe { gap: root.cell * 0.30 * Math.min(1.5, Glitch.power) * (1 + near.value * 0.8); row: root.cell; edge: pile.edge }
+        Spring { id: near; kind: Motion.gentle; to: Glitch.lively && root.hovered ? 1 : 0; eps: 0.01 }      // под курсором цвет расходится шире
+        Item {
+            x: pile.edge; y: pile.edge
+            Repeater {
+                id: rep
+                model: root.cap
+                onCountChanged: if (count === root.cap) root._put()
+                Rectangle { property bool red: false; width: root.cell * Theme.dots.size; height: width; radius: width / 2 * Theme.dots.round; color: red ? root.accent : root.ink; scale: 0; visible: scale > 0.01 }
+            }
+        }
     }
 }

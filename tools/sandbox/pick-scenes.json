@@ -1,0 +1,159 @@
+{
+ "title": "Фон тем",
+ "side": "left",
+ "hint": "Води мышью по фону, меняй столы Alt+цифра. Музыка здесь поддельная.",
+ "items": [
+  {
+   "n": "Затмение",
+   "about": "Тёмная тема. Корона дышит под музыку, красный луч поворачивается к курсору",
+   "set": {
+    "wall.kind": "theme",
+    "widgets.cell": 132,
+    "widgets.gap": 14,
+    "widgets.look": "swarm",
+    "scene.move": "always",
+    "scene.side": "auto",
+    "look.style": "nothing",
+    "look.mode": "dark"
+   },
+   "layout": [
+    [
+     "clock",
+     3.5,
+     1.5,
+     6,
+     2.5
+    ]
+   ]
+  },
+  {
+   "n": "Шары",
+   "about": "Светлая тема. Катятся от курсора и толкают друг друга",
+   "set": {
+    "wall.kind": "theme",
+    "widgets.cell": 132,
+    "widgets.gap": 14,
+    "widgets.look": "swarm",
+    "scene.move": "always",
+    "scene.side": "auto",
+    "look.style": "nothing",
+    "look.mode": "light"
+   },
+   "layout": [
+    [
+     "clock",
+     3.5,
+     1.5,
+     6,
+     2.5
+    ]
+   ]
+  },
+  {
+   "n": "Срез",
+   "about": "Тема «Глитч». Ломти ездят, под курсором сходятся, при смене стола расходятся",
+   "set": {
+    "wall.kind": "theme",
+    "widgets.cell": 132,
+    "widgets.gap": 14,
+    "widgets.look": "swarm",
+    "scene.move": "always",
+    "scene.side": "auto",
+    "look.style": "glitch",
+    "look.mode": "dark"
+   },
+   "layout": [
+    [
+     "clock",
+     3.5,
+     1.5,
+     6,
+     2.5
+    ]
+   ]
+  },
+  {
+   "n": "Стекло",
+   "about": "То же «Затмение» в цветах стекла",
+   "set": {
+    "wall.kind": "theme",
+    "widgets.cell": 132,
+    "widgets.gap": 14,
+    "widgets.look": "swarm",
+    "scene.move": "always",
+    "scene.side": "auto",
+    "look.style": "glass",
+    "look.mode": "dark"
+   },
+   "layout": [
+    [
+     "clock",
+     3.5,
+     1.5,
+     6,
+     2.5
+    ]
+   ]
+  },
+  {
+   "n": "Чертёж",
+   "about": "Точки становятся квадратами, луч жёлтый",
+   "set": {
+    "wall.kind": "theme",
+    "widgets.cell": 132,
+    "widgets.gap": 14,
+    "widgets.look": "swarm",
+    "scene.move": "always",
+    "scene.side": "auto",
+    "look.style": "blueprint",
+    "look.mode": "dark"
+   },
+   "layout": [
+    [
+     "clock",
+     3.5,
+     1.5,
+     6,
+     2.5
+    ]
+   ]
+  },
+  {
+   "n": "Сторона",
+   "about": "Виджеты справа: фон сам ушёл на свободную сторону",
+   "set": {
+    "wall.kind": "theme",
+    "widgets.cell": 132,
+    "widgets.gap": 14,
+    "widgets.look": "swarm",
+    "scene.move": "always",
+    "scene.side": "auto",
+    "look.style": "glitch",
+    "look.mode": "dark"
+   },
+   "layout": [
+    [
+     "clock",
+     7.5,
+     0.5,
+     5,
+     2
+    ],
+    [
+     "cassette",
+     9.25,
+     2.75,
+     3,
+     2
+    ],
+    [
+     "volume",
+     11.25,
+     5,
+     1,
+     1
+    ]
+   ]
+  }
+ ]
+}

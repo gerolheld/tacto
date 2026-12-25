@@ -47,7 +47,7 @@ Item {
         const edge = v <= from ? -1 : v >= to ? 1 : 0;
         if (v === shown) return false;
         shown = v;
-        if (!quiet) Sfx.play(edge ? "stop" : "tick");
+        if (!quiet) Sfx.play(edge ? "stop" : "tick", (v - from) / (to - from), root);
         press.kick(edge ? 5 : 1.2);
         moved(v);
         return true;
@@ -83,7 +83,7 @@ Item {
         }
         // деления
         Repeater {
-            model: root.ticks && root._count > 1 && root._count <= 40 ? root._marks - 1 : 0
+            model: root.ticks && root._count > 1 && root._count <= 40 ? Math.max(0, root._marks - 1) : 0
             Rectangle {
                 required property int index
                 readonly property int n: root._marks
@@ -108,6 +108,10 @@ Item {
             width: root.vertical ? parent.width : size
             height: root.vertical ? size : parent.height
             y: root.vertical ? parent.height - height : 0
+            Trail { // след впереди конца, но не дальше края
+                readonly property real run: Math.min(8, Math.abs(fillPos.velocity) * 5, Math.max(0, root._len - bar.size) / 1.8)
+                upright: root.vertical; by: root.vertical ? run : -run
+            }
             Rectangle { // риска на конце
                 visible: root.icon === "" || bar.size > root.thick * 1.6
                 readonly property real l: root.thick * (0.34 + 0.12 * press.value)
@@ -138,7 +142,7 @@ Item {
         cursorShape: Qt.PointingHandCursor
         function ratioAt(e) { const p = root.vertical ? root._len - e.y : e.x; return (p - root.thick / 2) / Math.max(1, root._len - root.thick); }
         onPressed: e => {
-            Ui.keyboard = false; Sfx.play("press"); root._slid = false; root._edge = 0;
+            Ui.keyboard = false; Sfx.play("press", 0, root); root._slid = false; root._edge = 0;
             root._start = root.vertical ? e.y : e.x;
             const r = ratioAt(e);
             root.put(root.from + r * (root.to - root.from), true);
@@ -151,9 +155,9 @@ Item {
             const o = r > 1 ? (r - 1) * px : r < 0 ? r * px : 0;
             over.to = Motion.on ? Phys.rubber(o, 12) : 0;
         }
-        onReleased: { over.to = 0; Sfx.play("release"); root.committed(root.shown); Qt.callLater(() => { if (!pressed) root.shown = root.value; }); }
+        onReleased: { over.to = 0; Sfx.play("release", 0, root); root.committed(root.shown); Qt.callLater(() => { if (!pressed) root.shown = root.value; }); }
         onCanceled: { over.to = 0; root.shown = root.value; }
-        onWheel: w => root.nudge((w.angleDelta.y || -w.angleDelta.x) > 0 ? 1 : -1)
+        onWheel: w => Ui.rolling(this, w.x, w.y) ? w.accepted = false : root.nudge((w.angleDelta.y || -w.angleDelta.x) > 0 ? 1 : -1)
     }
     Keys.onPressed: e => {
         const up = e.key === Qt.Key_Right || e.key === Qt.Key_Up, dn = e.key === Qt.Key_Left || e.key === Qt.Key_Down;

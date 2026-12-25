@@ -40,5 +40,5 @@ Singleton {
     Tile { id: picker; name: L.t("Пипетка"); icon: "brush"; sub: L.t("Цвет с экрана"); shuts: true; onAct: Env.run(["hyprpicker", "-a"]) }
     Tile { id: wall; name: L.t("Обои"); icon: "image"; sub: L.t("Следующие"); page: "wall"; onAct: Ctl.nextWallpaper() }
     Tile { id: lock; name: L.t("Блокировка"); icon: "lock"; sub: L.t("Закрыть экран"); page: "idle"; shuts: true; onAct: Ctl.locked = true }
-    Tile { id: settings; name: L.t("Настройки"); icon: "settings"; sub: L.t("Окно настроек"); page: "look"; shuts: true; onAct: Ctl.openSettings() }
+    Tile { id: settings; name: L.t("Настройки"); icon: "settings"; sub: L.t("Окно настроек"); page: "home"; shuts: true; onAct: Ctl.openSettings() }
 }

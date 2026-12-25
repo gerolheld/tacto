@@ -16,6 +16,8 @@ Item {
     signal edited(string text)
     signal accepted(string text)
     signal canceled()
+    Component.onCompleted: Glitch.guard(root)
+    Component.onDestruction: Glitch.unguard(root)
     implicitWidth: 260; implicitHeight: thick
     function focusInput() { edit.forceActiveFocus(); }
     function shake() { sh.value = 0; sh.kick(900); Sfx.play("error"); }

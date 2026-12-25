@@ -6,6 +6,7 @@
     "look.style": "glass",
     "look.mode": "dark",
     "look.glass": "blue",
-    "look.glassDensity": 0.9
+    "look.glassDensity": 0.9,
+    "wall.kind": "theme"
   }
 }

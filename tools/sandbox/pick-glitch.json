@@ -1,0 +1,12 @@
+{
+ "title": "Глитч: палитры",
+ "side": "right",
+ "hint": "Наведи на карточку: разрезы сойдутся. Alt+Z настройки, раздел «Внешний вид», там своя палитра",
+ "items": [
+  { "n": "Неон", "about": "Синий и красный на фиолетовом", "set": { "look.style": "glitch", "look.mode": "dark", "wall.kind": "dots", "look.glitchPal": "neon" } },
+  { "n": "Лёд", "about": "Голубой и малиновый на синем", "set": { "look.style": "glitch", "look.mode": "dark", "wall.kind": "dots", "look.glitchPal": "ice" } },
+  { "n": "Мята", "about": "Бирюза и розовый на сером", "set": { "look.style": "glitch", "look.mode": "dark", "wall.kind": "dots", "look.glitchPal": "mint" } },
+  { "n": "Закат", "about": "Сиреневый и оранжевый", "set": { "look.style": "glitch", "look.mode": "dark", "wall.kind": "dots", "look.glitchPal": "sunset" } },
+  { "n": "Вино", "about": "Персик и красный на тёмно-красном", "set": { "look.style": "glitch", "look.mode": "dark", "wall.kind": "dots", "look.glitchPal": "wine" } }
+ ]
+}

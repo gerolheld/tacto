@@ -30,6 +30,7 @@ Item {
     Component {
         id: field
         ShaderEffect {
+            layer.enabled: Theme.glitch > 0.01; layer.effect: Fringe { gap: root.pitch * 0.24 * Math.min(1.5, Glitch.power); row: root.pitch; edge: (height % root.pitch) / 2 }
             property var wave: tex
             property real mode: root.mode === "up" ? 0 : root.mode === "mid" ? 1 : 2
             property real pitch: root.pitch
@@ -49,6 +50,7 @@ Item {
     Component {
         id: hills
         ShaderEffect {
+            layer.enabled: Theme.glitch > 0.01; layer.effect: Fringe { gap: root.pitch * 0.20 * Math.min(1.5, Glitch.power) }
             property var wave: tex
             property real pitch: root.pitch
             property real square: 1 - Theme.dots.round

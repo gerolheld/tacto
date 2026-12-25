@@ -55,6 +55,7 @@ Item {
     readonly property real bx: Math.max(8, Math.min(bar.width - bw - 8, along - bw / 2))      // левый край коробки в окне
     readonly property real nx: along - h / 2
     readonly property bool wide: !vert && box.value > 0.01
+    readonly property real sx: Math.min(nx, wide ? bx : nx)      // левый край целиком
     readonly property real deep: ext + (vert ? 0 : tall * Math.max(0, box.value))
     visible: (live || !!spec) && ext > 0.3 || lifted
     z: lifted ? 5 : hot ? 3 : was ? 2 : 0
@@ -68,10 +69,11 @@ Item {
 
     Item {
         id: slab
-        x: it.vert ? it.far ? it.bar.width - width - it.dive : it.dive : Math.min(it.nx, it.wide ? it.bx : it.nx)
+        x: it.vert ? it.far ? it.bar.width - width - it.dive : it.dive : it.sx
         y: it.vert ? it.along - it.h / 2 : it.far ? it.bar.height - height - it.dive : it.dive
-        width: it.vert ? Math.max(4, it.deep) : Math.max(it.nx + it.h, it.wide ? it.bx + it.bw : 0) - x
+        width: it.vert ? Math.max(4, it.deep) : Math.max(it.nx + it.h, it.wide ? it.bx + it.bw : 0) - it.sx
         height: it.vert ? it.h : Math.max(4, it.deep)
+        GlitchHost { host: slab; tag: "bar" }
         HoverHandler { id: over; enabled: it.hot; onHoveredChanged: it.bar.over = hovered ? 1 : 0 }
         Rectangle {
             readonly property real r: Math.min(Theme.radiusM, (it.vert ? width : height) / 2, it.h / 2)
@@ -153,7 +155,9 @@ Item {
     }
     MouseArea { // в правке модуль берут и несут
         id: grab
-        x: slab.x; y: slab.y; width: slab.width; height: slab.height; enabled: it.bar.edit; visible: enabled; hoverEnabled: true; preventStealing: true; cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor; anchors.margins: -3
+        // Берётся за всё своё место, а не только за видимый язычок: иначе в зазорах между столами хваталась вся панель
+        readonly property real deep: Math.max(it.t, it.vert ? slab.width : slab.height)
+        x: it.vert && it.far ? slab.x + slab.width - deep : slab.x - (it.vert ? 0 : 3); y: !it.vert && it.far ? slab.y + slab.height - deep : slab.y - (it.vert ? 3 : 0); width: it.vert ? deep : slab.width + 6; height: it.vert ? slab.height + 6 : deep; enabled: it.bar.edit; visible: enabled; hoverEnabled: true; preventStealing: true; cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor;
         onPressed: e => { const q = mapToItem(it.parent, e.x, e.y); it.bar.editor_.lift(it.part, q.x, q.y); }
         onPositionChanged: e => { if (!pressed) return; const q = mapToItem(it.parent, e.x, e.y); it.bar.editor_.carry(q.x, q.y); }
         onReleased: it.bar.editor_.drop()

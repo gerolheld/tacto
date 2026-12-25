@@ -1,5 +1,35 @@
 # Что изменилось / Changelog
 
+## 0.10.0
+
+Настройки, виджеты и обои остаются как были. / Your settings, widgets and wallpaper stay as they were.
+
+### ru
+
+- Новая тема «Глитч»: разрезанные кромки, короткие сбои, своя палитра из трёх цветов.
+- Живой фон темы: «Затмение», «Шары» и «Срез». Выбирается в настройках темы, под окнами спит.
+- Три новых облика панели: «Струна», «Ртуть» и «Дуга». Модули встают ровно туда, куда ты их несёшь, правку можно отменить.
+- Одиннадцать виджетов: «Афиша», «Кассета», «Стрелки звука», «Микшер», «Текст песни», «Дела», «Фокус», «Сеть», «Температуры», «Мировое время», «Обновления». Тексты песен берутся с lrclib.net, только если ты их включишь.
+- Островок показывает нагрузку ПК: графики, температуры, тяжёлые программы с кнопкой «Завершить». Предупреждает о перегреве, нехватке памяти и места. Когда показывать, решаешь в настройках: «Островок» → «Нагрузка ПК».
+- Капли: островок и док стекаются и разделяются, как вода.
+- Пять наборов звуков. Чем больше значение ползунка, тем выше звук.
+- Настройки разложены по группам, редкое убрано в «Дополнительно», поиск прощает опечатки и чужую раскладку. В лаунчере есть закрепление и действия программ.
+- Установщик ставит ещё шрифт эмодзи и окна выбора файла, обновление само доставляет недостающие пакеты.
+- Исправлено: значок, вынесенный из дока, больше не запускает программу; после смены облика панели док снова выезжает от мыши; температура видеокарты берётся с верного датчика; повторная установка не отбирает сочетания у tacto.
+
+### en
+
+- New Glitch theme: cut edges, short glitches and its own three-color palette.
+- Live theme backgrounds: Eclipse, Balls and Slice. Pick one in the theme settings; it sleeps while windows cover it.
+- Three new panel looks: String, Mercury and Arc. Modules land exactly where you drop them, and edits can be undone.
+- Eleven widgets: Poster, Cassette, VU meters, Mixer, Lyrics, To-do, Focus, Network, Temperatures, World clock, Updates. Lyrics come from lrclib.net, and only if you turn them on.
+- The island shows PC load: graphs, temperatures and the heaviest programs with an End button. It warns about overheating, low memory and low disk space. Choose when it appears in settings: Island → PC load.
+- Drops: the island and the dock merge and split like water.
+- Five sound sets. The higher the slider, the higher the pitch.
+- Settings are grouped, rarely used ones moved to Advanced, and search forgives typos and the wrong keyboard layout. The launcher can pin items and run app actions.
+- The installer now also adds an emoji font and file dialogs, and updating brings in missing packages by itself.
+- Fixed: dragging an icon out of the dock no longer starts the app; the dock opens from the mouse again after changing the panel look; the graphics temperature comes from the right sensor; reinstalling no longer takes shortcuts away from tacto.
+
 ## 0.9.0
 
 ### ru

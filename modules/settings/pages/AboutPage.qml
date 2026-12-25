@@ -33,7 +33,7 @@ Column {
     Card {
         width: parent.width; height: 132; screws: true
         Icon { x: 40; anchors.verticalCenter: parent.verticalCenter; name: "logo"; size: 64 }
-        Txt { x: 136; y: 38; text: "tacto"; kind: "head"; font.pixelSize: Theme.tXl }
+        Head { x: 136; y: 38; title: "tacto"; font.pixelSize: Theme.tXl }
         Txt { x: 136; y: 72; text: root.version + " · " + L.t("Стиль «") + L.t(Theme.style.name) + L.t("»") + (Env.sandbox ? L.t(" · песочница") : Env.main ? "" : L.t(" · пробный запуск рядом с прежней оболочкой")); dim: true }
     }
     Group {
@@ -59,6 +59,5 @@ Column {
             Btn { id: wipe; property bool sure: false; text: sure ? L.t("Точно сбросить всё?") : L.t("Сбросить всё"); look: sure ? "accent" : "plain"; icon: "trash"; onClicked: { if (sure) { Settings.resetAll(); root.said = L.t("Все настройки по умолчанию"); } sure = !sure; } Timer { running: wipe.sure; interval: 4000; onTriggered: wipe.sure = false } }
         }
     }
-    AutoPage { page: "about"; base: 4 }
     Btn { text: L.t("Витрина элементов"); icon: "widgets"; look: "ghost"; onClicked: Ctl.showcase = true }
 }

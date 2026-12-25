@@ -11,7 +11,7 @@ import "../core/tint.js" as Tint
 Singleton {
     id: root
     // Облик: чего нет в пресете, то возвращается к умолчанию стиля, иначе от прежнего облика остаются хвосты
-    readonly property var look: ["look.style", "look.mode", "look.accent", "look.glass", "look.glassDensity", "look.radius", "look.dotHeads", "look.hardware",
+    readonly property var look: ["look.style", "sfx.set", "look.mode", "look.accent", "look.glass", "look.glassDensity", "look.glitch", "look.glitchPal", "look.glitchPower", "look.glitchRate", "look.glitchLife", "look.radius", "look.dotHeads", "look.hardware",
         "bar.clock", "bar.round", "bar.opacity", "bar.lines", "bar.wsLook", "widgets.look", "widgets.life", "widgets.shade", "widgets.opacity",
         "motion.speed", "motion.bounce", "motion.feel", "motion.tilt", "motion.magnet", "motion.ripple",
         "win.gapsIn", "win.gapsOut", "win.rounding", "win.border", "win.activeOpacity", "win.inactiveOpacity", "win.blur", "win.shadow"]
@@ -36,14 +36,16 @@ Singleton {
     function _value(k) { return Settings.value(k); }
     function _matches(p) {
         if (p.exact) return look.every(k => Settings.isUser(k) ? p.exact[k] === _value(k) : p.exact[k] === null || p.exact[k] === undefined);
-        return look.every(k => _value(k) === (k in p.set ? p.set[k] : Settings.def(k))) && Object.keys(p.set).every(k => _value(k) === p.set[k]);
+        return look.every(k => _value(k) === (k in p.set ? p.set[k] : Settings.def(k))) && Object.keys(p.set).every(k => k === "wall.kind" && p.set[k] === "theme" || _value(k) === p.set[k]);
     }
+    // Фон темы: свои обои и того, кто живой фон выключил сам, пресет не трогает
+    function _spare(k, v) { return k === "wall.kind" && v === "theme" && !Wall.free; }
     // Что пресет сделает: { ключ: значение или null («по умолчанию») }
     function plan(p) {
         if (p.exact) return p.exact;
         const m = {};
         look.forEach(k => m[k] = k in p.set ? p.set[k] : null);
-        for (const k in p.set) m[k] = p.set[k];
+        for (const k in p.set) if (!_spare(k, p.set[k])) m[k] = p.set[k];
         return m;
     }
     function _now(keys) { const m = {}; keys.forEach(k => m[k] = Settings.isUser(k) ? Settings.user[k] : null); return m; }
@@ -60,7 +62,7 @@ Singleton {
         const m = _undo(Object.assign({}, plan(p))), held = Settings.v.look_presetLayout, next = {};
         if (!mine) Settings.set("look.presetMine", _now(look.concat(layout)));      // самый первый раз: запомнить, как было
         Settings.set("look.presetPrev", { set: _now(Object.keys(m)), held: held });
-        if (!p.exact) layout.forEach(k => { if (k in p.set) next[k] = { was: k in held && _value(k) === held[k].put ? held[k].was : _now([k])[k], put: p.set[k] }; });
+        if (!p.exact) layout.concat("wall.kind").forEach(k => { if (k in p.set && (k !== "wall.kind" || p.set[k] === "theme" && !_spare(k, p.set[k]))) next[k] = { was: k in held && _value(k) === held[k].put ? held[k].was : _now([k])[k], put: p.set[k] }; });
         Settings.set("look.presetLayout", next);
         _put(m);
     }
@@ -97,7 +99,7 @@ Singleton {
             const it = Schema.get(k), known = look.includes(k) || layout.includes(k) || !foreign && walls.includes(k);
             if (!it || !known) { bad.push(k); continue; }
             const c = Schema.coerce(it, o.set[k]);
-            if (!c.ok || k === "look.style" && !Style.styles.some(s => s.id === c.v) || k === "look.glass" && !Tint.bases.some(b => b.id === c.v) && !/^#[0-9a-fA-F]{6}$/.test(c.v)) { bad.push(k); continue; }
+            if (!c.ok || k === "look.style" && !Style.styles.some(s => s.id === c.v) || k === "look.glass" && !Tint.bases.some(b => b.id === c.v) && !/^#[0-9a-fA-F]{6}$/.test(c.v) || k === "look.glitchPal" && !Tint.hasPair(c.v)) { bad.push(k); continue; }
             set[k] = c.v;
         }
         if (!set["look.style"]) return null;

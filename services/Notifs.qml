@@ -53,7 +53,7 @@ Singleton {
         const e = old || maker.createObject(root, { id: String(n.id) + "-" + Date.now() });
         e.app = n.appName || L.t("Система"); const pic = n.image || "", asIcon = pic.startsWith("image://icon/"); e.icon = _icon(n) || (asIcon ? Quickshell.iconPath(pic.slice(13), true) : ""); e.image = asIcon ? "" : pic; e.title = n.summary || n.appName; e.body = n.body || ""; e.time = Date.now(); e.ref = n; e.desk = n.desktopEntry || ""; e.pid = Number(n.hints?.["sender-pid"]) || 0; e.file = String(n.hints?.["x-tacto-file"] ?? ""); e.seen = false; e.closing = false;
         e.urgent = n.urgency === NotificationUrgency.Critical;
-        const show = e.urgent ? Perf.notifs !== "none" : !dnd && Perf.notifs === "all" && Ctl.panel !== "quick";
+        const show = e.urgent ? Perf.notifs !== "none" : !dnd && !Focus.quiet && Perf.notifs === "all" && Ctl.panel !== "quick";
         e.life = e.urgent ? 0 : n.expireTimeout > 0 ? Math.max(2000, n.expireTimeout) : Settings.v.notif_time * 1000;
         e.popup = show;
         if (!old) n.closed.connect(() => { if (e && e.ref === n) { e.ref = null; if (e.image.startsWith("image://")) e.image = ""; if (n.transient) root.remove(e); } });

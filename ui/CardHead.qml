@@ -12,7 +12,7 @@ Item {
     implicitWidth: 260; implicitHeight: 40
     Column {
         anchors.verticalCenter: parent.verticalCenter; anchors.left: parent.left; anchors.leftMargin: Theme.xs; anchors.right: tail.left; anchors.rightMargin: Theme.s
-        Txt { width: parent.width; text: root.title; kind: "head"; font.pixelSize: Theme.tL }
+        Head { width: parent.width; title: root.title; font.pixelSize: Theme.tL }
         SwapTxt { width: parent.width; visible: root.sub !== ""; text: root.sub; dim: true; pixelSize: Theme.tS }
     }
     Row {

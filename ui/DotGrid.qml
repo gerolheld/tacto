@@ -110,6 +110,9 @@ Item {
         property color onColor: root.onColor
         property color offColor: root.showOff ? root.offColor : Theme.alpha(root.offColor, 0)
         property color accentColor: root.accentColor
+        property real ghost: root.cell >= 3 ? 0.34 * Math.min(1.5, Theme.glitch * Theme.style.glitch.power) : 0
+        property color splitA: Theme.splitA
+        property color splitB: Theme.splitB
         fragmentShader: Qt.resolvedUrl("shaders/dots.frag.qsb")
     }
 }

@@ -33,6 +33,7 @@ Item {
     SequentialAnimation { id: bolt; NumberAnimation { target: root; property: "flash"; from: 1; to: 0.4; duration: Motion.ms(Motion.fastMs) } NumberAnimation { target: root; property: "flash"; from: 1; to: 0; duration: Motion.ms(Motion.slowMs) } }
     ShaderEffect {
         anchors.fill: parent
+        layer.enabled: Theme.glitch > 0.01; layer.effect: Fringe { gap: root.cell * 0.22 * Math.min(1.5, Glitch.power) }
         property real t: root.t
         property real kind: Math.max(0, ["clear", "partly", "cloud", "fog", "rain", "snow", "storm"].indexOf(root.code))
         property real day: root.day ? 1 : 0

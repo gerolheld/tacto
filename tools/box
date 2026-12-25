@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Короткие команды песочницы. tools/box up|down|sh|keys|log|shot ФАЙЛ [x,y ШxВ]|m <мышь>|spotify [обложка|off]|talk [сек]|ipc <...>|run <...>
+# Короткие команды песочницы. tools/box up|down|sh|keys|log|shot ФАЙЛ [x,y ШxВ]|m <мышь>|spotify [обложка|off]|lyrics [off]|talk [сек]|ipc <...>|run <...>
 cd "$(dirname "$0")/.."; R=tools/nested-run.sh; LOG="$XDG_RUNTIME_DIR/tacto-sandbox/shell.log"
+export TACTO_LYRICS_API=http://127.0.0.1:18078   # и тексты песен оттуда же
 export TACTO_SPOTIFY_ACC=http://127.0.0.1:18077 TACTO_SPOTIFY_API=http://127.0.0.1:18077/v1   # вход в песочнице только к поддельному серверу
 # Живая оболочка зовётся так же, поэтому свою узнаём только по метке TACTO_SANDBOX в её окружении
 own() { for p in $(pgrep -x 'quickshell|qs'); do { tr '\0' '\n' < /proc/$p/environ | grep -q '^TACTO_SANDBOX=1' && echo $p; } 2>/dev/null; done; }
@@ -28,6 +29,9 @@ case "$c" in
   spotify) # поддельные Spotify: плеер и сервер Web API, старые свои останавливает
       for i in 9 10; do f="$XDG_RUNTIME_DIR/tacto-sandbox/fake-$i.pid"; [ -f "$f" ] && { p=$(cat "$f"); grep -qa 'tools/sandbox/' /proc/$p/cmdline 2>/dev/null && kill $p; rm -f "$f"; }; done; [ "$1" = off ] && exit 0
       n=8; for a in "player.py $1" 'spotify_server.py 18077'; do n=$((n+1)); FAKE=spotify $R setsid python3 tools/sandbox/$a > "$XDG_RUNTIME_DIR/tacto-sandbox/fake-$n.log" 2>&1 < /dev/null & echo $! > "$XDG_RUNTIME_DIR/tacto-sandbox/fake-$n.pid"; done; sleep 0.8;;
+  lyrics) # поддельный сайт с текстами песен, прежний свой останавливает
+      f="$XDG_RUNTIME_DIR/tacto-sandbox/fake-11.pid"; [ -f "$f" ] && { p=$(cat "$f"); grep -qa 'tools/sandbox/' /proc/$p/cmdline 2>/dev/null && kill $p; rm -f "$f"; }; [ "$1" = off ] && exit 0
+      $R setsid python3 tools/sandbox/lyrics_server.py 18078 > "$XDG_RUNTIME_DIR/tacto-sandbox/fake-11.log" 2>&1 < /dev/null & echo $! > "$XDG_RUNTIME_DIR/tacto-sandbox/fake-11.pid";;
   talk) # поддельный разговор в Discord: поток записи на столько секунд
       $R timeout "${1:-20}" pw-record -P '{ application.name = "WEBRTC VoiceEngine", application.process.binary = "Discord", node.name = "Discord", media.name = "RecordStream" }' /dev/null >/dev/null 2>&1 & ;;
   log) grep -avE ' INFO|host portal' "$LOG" | tail -${1:-30};;

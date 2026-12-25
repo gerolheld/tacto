@@ -9,7 +9,8 @@ import qs.ui
 Part {
     id: root
     readonly property var items: SystemTray.items.values.filter(i => !Settings.v.bar_trayHidden.includes(i.id))
-    want: items.length ? box.len : 0
+    want: items.length ? box.len : bar.edit ? t : 0      // в правке виден и пустой, иначе его не взять
+    Icon { visible: !root.items.length && root.bar.edit; anchors.centerIn: parent; name: "apps"; size: Math.round(root.t * 0.46); color: root.ink }
     ping: items.some(i => i.status === Status.NeedsAttention)
     Sockets {
         part: root

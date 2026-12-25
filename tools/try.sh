@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 # Экран один, само окно. Песочница разработки со вторым экраном для показа не годится
 tools/box run hyprctl monitors 2>/dev/null | grep -q tacto-test && { tools/box down >/dev/null; for i in $(seq 40); do tools/box run true 2>/dev/null || break; sleep 0.1; done; }
 export TACTO_SCREEN=WAYLAND-1; P="$XDG_RUNTIME_DIR/tacto-sandbox/config/pick.json"; mkdir -p "${P%/*}"; rm -f "$P"; [ -f "${1:-}" ] && cp "$1" "$P"
-tools/box up >/dev/null && tools/box sh 1 >/dev/null 2>&1; tools/box fakes "$PWD/tools/sandbox/cover.png" >/dev/null 2>&1
+rm -f "$XDG_RUNTIME_DIR/tacto-sandbox/state/updates.json"; tools/box up >/dev/null && tools/box sh 1 >/dev/null 2>&1; tools/box fakes "$PWD/tools/sandbox/cover.png" >/dev/null 2>&1; tools/box lyrics >/dev/null 2>&1
 if grep -qs '"stage": true' "$P"; then tools/sandbox/stage.sh 3; else tools/box run hyprctl dispatch 'hl.dsp.focus({ workspace = 1 })' >/dev/null 2>&1; fi
 w=$(hyprctl clients -j | jq -r '.[]|select(.class=="aquamarine")|.address' | head -1); ws=${TRY_WS:-$(hyprctl activeworkspace -j | jq .id)}
 [ -n "$w" ] && hyprctl dispatch "hl.dsp.window.move({ window = 'address:$w', workspace = $ws, follow = $([ -n "${TRY_WS:-}" ] && echo false || echo true) })" >/dev/null

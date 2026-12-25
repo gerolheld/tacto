@@ -79,7 +79,7 @@ Scope {
         function want(id) { return id === "title" ? titleWant : wants[id] || 0; }
         function report(id, n) { if (id === "title") { titleWant = n; return; } if (wants[id] === n) return; const o = Object.assign({}, wants); o[id] = n; wants = o; }
         readonly property real room: (vert ? height : width) - Place.edge * 2
-        readonly property var laid: _lay()
+        readonly property var laid: lay(Bars.list)
         readonly property real titleRoom: { // сколько достаётся названию окна
             const p = Bars.get("title"); if (!p) return 0; const sum = z => Bars.list.filter(q => q.on && q.zone === z && q.id !== "title" && wants[q.id] > 0).reduce((s, q) => s + wants[q.id] + _gap(q), 0);
             const c = sum("center"); if (p.zone === "center" || !c || Settings.v.bar_length === "content" || Place.free) return Math.max(t, room - sum("start") - c - sum("end") - 60);
@@ -89,10 +89,10 @@ Scope {
         }
         function _gap(p) { return (p.join && !slim ? 2 : space) + (p.gap ?? 0); }
         readonly property real pad: look === "caps" ? Math.round(t * 0.24) : 0        // запас капсулы по краям
-        function _lay() {
+        function lay(list) {
             const out = {}, zone = {}, turn = {}, tight = Place.free || Settings.v.bar_length === "content"; let used = [];
             Bars.zones.forEach(z => {
-                let n = 0; const all = Bars.list.filter(p => p.on && p.zone === z && want(p.id) > 0), l = [], calm = all.map(p => Bars.calm(p));
+                let n = 0; const all = list.filter(p => p.on && p.zone === z && want(p.id) > 0), l = [], calm = all.map(p => Bars.calm(p));
                 all.forEach((p, i) => {
                     const up = shows(p);
                     // Спрятанный снаружи от видимого держит своё место, иначе видимое убегало бы из-под курсора. Остальные места не занимают
@@ -114,8 +114,13 @@ Scope {
             Bars.zones.forEach(z => zone[z].l.forEach(p => out[p.id] += base[z]));
             return { at: out, from: from, to: to, base: base, zone: zone, turn: turn, mid: mid };
         }
+        // Середины модулей на экране, для проверок
+        function spy() { const o = {}; Bars.zones.forEach(z => laid.zone[z].l.forEach(p => { const a = laid.at[p.id] + want(p.id) / 2; o[p.id] = vert ? [org.x + t / 2, org.y + a] : [org.x + a, org.y + t / 2]; })); return o; }
+        Component.onCompleted: Bars.spies[screen.name] = spy
         property real still: -1          // середина короткой панели в покое
         onLaidChanged: if (!awake && !edit) still = laid.mid
+        function miss(list, id, x, y) { return Math.abs(lay(list).at[id] + want(id) / 2 - (vert ? y - org.y : x - org.x)); }
+        function outside(x, y) { return Math.abs(vert ? x - strip.x - strip.width / 2 : y - strip.y - strip.height / 2) > t * 1.7; }
         readonly property real size: laid.to - laid.from
         // Начало панели в окне
         readonly property point org: {
@@ -128,6 +133,7 @@ Scope {
         property string hotPart: ""
 
         Item { id: full; anchors.fill: parent }
+        Item { id: tip; width: 1; height: 1 }      // где нажали правой кнопкой: отсюда растёт меню панели
         Item { // край, который вытаскивает спрятанную панель
             id: lip
             readonly property real a: Place.edge + win.laid.from
@@ -148,7 +154,7 @@ Scope {
             MouseArea { // колесо по свободному месту: в первой половине громкость, во второй яркость
                 anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; pressAndHoldInterval: 450; enabled: !win.edit
                 onPressAndHold: { Ctl.editBar = true; Sfx.play("lift"); }
-                onClicked: e => { if (e.button === Qt.RightButton) Ctl.openSettings("bar"); }
+                onClicked: e => { if (e.button !== Qt.RightButton) return; const q = mapToItem(full, e.x, e.y); tip.x = q.x; tip.y = q.y; win.press("menu", tip); }
                 onWheel: w => {
                     const d = w.angleDelta.y > 0 ? 1 : -1;
                     if (win.vert ? w.y < height / 2 : w.x < width / 2) { if (Settings.v.bar_volScroll) Audio.add(d * 0.05); }

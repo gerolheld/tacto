@@ -39,5 +39,5 @@ Item {
         Behavior on radii { PropertyAnimation { duration: Motion.ms(Motion.slowMs) } }
         fragmentShader: Qt.resolvedUrl("shaders/skin.frag.qsb")
     }
-    Glass { radii: root.radii; strength: root.mat === "card" || root.mat === "dark" || root.mat === "metal" ? 1 : 0 }
+    Glass { told: root.hovered && root.alive; spot: root.last; radii: root.radii; strength: root.mat === "card" || root.mat === "dark" || root.mat === "metal" ? 1 : 0 }
 }

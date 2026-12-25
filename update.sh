@@ -11,7 +11,7 @@ main() {
     while [ $# -gt 0 ]; do arg="$1"; case "$arg" in --check) mode=check;; --back) mode=back;; --yes|-y) YES=1;; --from) [ -n "${2:-}" ] || { echo "--from ПАПКА / --from FOLDER" >&2; exit 1; }; from="$(cd "$2" && pwd)"; shift;; *) sed -n '2,7s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit;; esac; shift; done
     . "$here/tools/setup/lib.sh"; [ "$mode" != check ] || DRY=1; basic
     [ -L "$LINK" ] || die "tacto не установлена: нет ~/.config/quickshell/tacto. Запусти install.sh." "tacto is not installed: no ~/.config/quickshell/tacto. Run install.sh."
-    managed || die "Здесь рабочая копия $(short "$(readlink -f "$LINK")"), её ставил не установщик. Обновляй её через git." "This is a working copy in $(short "$(readlink -f "$LINK")"), the installer did not create it. Update it with git."
+    managed || [ "$mode" = back ] || adopt
     CUR="$(readlink -f "$LINK")"
     if [ "$mode" = back ]; then back; exit; fi
 
@@ -34,6 +34,9 @@ main() {
     switch "$from"
 }
 
+adopt() { # здесь папка, которую ставил не установщик: чаще всего рабочая копия git. Перейти с неё можно, сама она остаётся на месте
+    local d; d="$(readlink -f "$LINK")"; is_tree "$d" || die "В $(short "$d") не tacto. Запусти install.sh." "$(short "$d") is not tacto. Run install.sh."
+}
 ready() { # можно ли переключать прямо сейчас
     ! locked || die "Экран заблокирован. Сначала разблокируй." "The screen is locked. Unlock first."
     ! pgrep -u "$(id -u)" -x 'gpu-screen-reco|gpu-screen-recorder|wf-recorder' >/dev/null || die "Идёт запись экрана, она бы оборвалась. Останови её и запусти снова." "The screen is being recorded and that would stop. Finish recording and run this again."
@@ -50,7 +53,11 @@ switch() {
     printf '%stacto %s → %s%s\n' "$B" "$was" "$now" "$N"
     # Раздел новой версии из CHANGELOG
     [ ! -f "$src/CHANGELOG.md" ] || sed -n "/^## $(printf '%s' "$now" | sed 's/\./\\./g')\b/,/^## /p" "$src/CHANGELOG.md" | { grep -v '^## ' || true; } | awk -v l="$([ -n "$RU" ] && echo ru || echo en)" '/^### /{on = ($2 == l); next} on && NF' | head -25
+    managed || item "Сейчас tacto работает из папки $(short "$CUR"). Она останется как есть, новая версия ляжет в ~/.local/share/tacto" "tacto now runs from $(short "$CUR"). That folder stays as it is, the new version goes to ~/.local/share/tacto"
+    local add=(); if command -v pacman >/dev/null; then deps; mapfile -t add < <(pacman -T "${NEED[@]}" || true); fi
+    [ ${#add[@]} = 0 ] || item "Новой версии нужны пакеты, поставлю их через sudo: ${add[*]}" "The new version needs packages, installed with sudo: ${add[*]}"
     ask "Обновить? Оболочка перезапустится, программы останутся открыты." "Update? The shell restarts, your programs stay open." 1 || { say "Ничего не изменено." "Nothing was changed."; exit 0; }
+    [ ${#add[@]} = 0 ] || more "${add[@]}"
     # Новые сочетания tacto не отбирают клавиши, которые у человека уже заняты
     local mine=() old a b c rest; conf_check; ERR0="$CONF_ERR"
     if old="$(clash_list "$CUR" "$CONF/keys.lua")" && new="$(clash_list "$src" "$CONF/keys.lua")"; then
@@ -72,6 +79,10 @@ switch() {
     head_ "Готово: tacto $now" "Done: tacto $now"
     say "Настройки до обновления: $(short "$KEEPDIR")" "Settings before the update: $(short "$KEEPDIR")"
     say "Вернуться: ~/.config/quickshell/tacto/update.sh --back" "Go back: ~/.config/quickshell/tacto/update.sh --back"
+}
+more() { # поставить недостающее. Не вышло: оболочка всё равно обновится, часть кнопок подождёт
+    local s=(sudo) in; if tty_ok; then exec {in}< /dev/tty; else s=(sudo -n); exec {in}< /dev/null; fi
+    "${s[@]}" pacman -S --needed ${YES:+--noconfirm} "$@" <&"$in" || warn "Пакеты не поставились, часть кнопок без них не сработает. Поставь потом сам: sudo pacman -Syu $*" "The packages were not installed and some buttons will not work without them. Install them later: sudo pacman -Syu $*"
 }
 nocopy() { die "Не смог сделать копию настроек в ~/.config/tacto/backups: нет места или прав. Ничего не изменено." "Could not back up your settings to ~/.config/tacto/backups: no space or permission. Nothing was changed."; }
 undo() {

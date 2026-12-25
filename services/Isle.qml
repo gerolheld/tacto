@@ -7,7 +7,7 @@ import qs.core
 // Живой островок: что он берёт на себя и сколько места просит у верхней панели.
 Singleton {
     id: root
-    readonly property var defs: ({ notif: [L.t("Уведомления"), "bell"], osd: [L.t("Громкость и яркость"), "volume"], record: [L.t("Запись экрана"), "record"], timer: [L.t("Таймер"), "timer"], discord: ["Discord", "headphones"], mic: [L.t("Включённый микрофон"), "mic"], music: [L.t("Музыка"), "note"], layout: [L.t("Раскладка"), "keyboard"], desk: [L.t("Рабочий стол"), "wait"], perf: [L.t("Профиль"), "gauge"] })
+    readonly property var defs: ({ notif: [L.t("Уведомления"), "bell"], osd: [L.t("Громкость и яркость"), "volume"], record: [L.t("Запись экрана"), "record"], timer: [L.t("Таймер"), "timer"], load: [L.t("Нагрузка ПК"), "gauge"], discord: ["Discord", "headphones"], mic: [L.t("Включённый микрофон"), "mic"], music: [L.t("Музыка"), "note"], layout: [L.t("Раскладка"), "keyboard"], desk: [L.t("Рабочий стол"), "wait"], perf: [L.t("Профиль"), "gauge"] })
     readonly property var order: { const l = Settings.v.island_order.filter(i => defs[i[0]]); return l.concat(Object.keys(defs).filter(k => !l.some(i => i[0] === k)).map(k => [k, true])); }
     readonly property bool on: Settings.v.island_on
     // В полном экране и в игре островка нет, тогда громкость и важное показывают обычные окна
@@ -21,4 +21,5 @@ Singleton {
     property real width: 0          // текущая ширина капсулы
     property string state: ""       // для проверок: вид и что показано
     signal toggle()
+    signal show(string id)          // раскрыть карточку этого источника
 }

@@ -19,6 +19,9 @@ layout(std140, binding = 0) uniform buf {
     vec4 onColor;
     vec4 offColor;
     vec4 accentColor;
+    float ghost;      // «Глитч»: на сколько клеток расходится цвет, 0 в других стилях
+    vec4 splitA;
+    vec4 splitB;
 };
 layout(binding = 1) uniform sampler2D prevTex;
 layout(binding = 2) uniform sampler2D nextTex;
@@ -29,6 +32,7 @@ vec2 look(vec2 uv, out float change, out float p) {
     p = p * p * (3.0 - 2.0 * p); change = abs(a.r - b.r);
     return mix(a.rg, b.rg, p);
 }
+float look1(vec2 cell) { if (cell.x < 0.0 || cell.y < 0.0 || cell.x >= grid.x || cell.y >= grid.y) return 0.0; float ch, p; return look((cell + 0.5) / grid, ch, p).r; }
 vec4 one(vec2 g, vec2 cell) {
     vec2 uv = (cell + 0.5) / grid;
     if (cell.x < 0.0 || cell.y < 0.0 || cell.x >= grid.x || cell.y >= grid.y) return vec4(0.0);
@@ -44,9 +48,21 @@ vec4 one(vec2 g, vec2 cell) {
     float al = c.a * (1.0 - smoothstep(-aa, aa, dist));
     return vec4(c.rgb * al, al);
 }
+float slip(float row) { float n = fract(sin(row * 12.9898 + grid.x * 3.7) * 43758.5453); return n > 0.80 ? (n - 0.9) * 9.0 : 0.0; }
 void main() {
-    vec2 g = qt_TexCoord0 * grid, cell = floor(g);
+    vec2 g = qt_TexCoord0 * grid;
+    if (ghost > 0.001) g.x += slip(floor(g.y)) * ghost;
+    vec2 cell = floor(g);
     vec4 c = one(g, cell);
     if (push > 0.001) for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { if (i == 0 && j == 0) continue; vec4 o = one(g, cell + vec2(i, j)); c = o + c * (1.0 - o.a); }
+    if (ghost > 0.001) {
+        vec2 ga = g + vec2(ghost, 0.0), gb = g - vec2(ghost, 0.0);
+        // след только от горящих точек
+        float la = one(ga, floor(ga)).a * look1(floor(ga)), lb = one(gb, floor(gb)).a * look1(floor(gb));
+        vec4 t = vec4(splitA.rgb / max(splitA.a, 0.001), 1.0) * la * 0.85 * splitA.a;
+        vec4 u = vec4(splitB.rgb / max(splitB.a, 0.001), 1.0) * lb * 0.85 * splitB.a;
+        t = t + u * (1.0 - t.a * 0.5); t.a = min(t.a, 1.0); t.rgb = min(t.rgb, vec3(t.a));
+        c = c + t * (1.0 - c.a * smoothstep(0.0, 0.5, look1(cell)));
+    }
     fragColor = c * qt_Opacity;
 }

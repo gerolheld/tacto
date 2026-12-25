@@ -43,6 +43,7 @@ Item {
         anchors.fill: parent
         scale: (0.72 + 0.28 * born.value) * (1 + 0.012 * hv.value - 0.03 * em.value + 0.07 * lift.value); opacity: Math.max(0, Math.min(1, born.value * 1.4))
         rotation: tilt.value
+        GlitchHost { host: face; tag: ["media", "spotify"].includes(root.w?.type) ? "music" : "widget" }
         Spring { id: tilt; to: root.carried ? Phys.clamp(root.desk.vel * 0.006, -5, 5) : 0; eps: 0.01 }
         Face {
             id: face

@@ -17,7 +17,10 @@ Singleton {
     readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
     readonly property var sources: Pipewire.nodes.values.filter(n => !n.isSink && !n.isStream && n.audio && !(n.name || "").endsWith(".monitor"))
     readonly property var streams: Pipewire.nodes.values.filter(n => n.isStream && n.isSink && n.audio)
-    readonly property var recorders: Pipewire.nodes.values.filter(n => n.isStream && !n.isSink && n.audio)
+    readonly property var programs: streams.filter(n => !_own(n))      // без щелчков самой оболочки
+    // Оболочка слушает громкость для «Стрелок» и «Микшера», это не запись с микрофона
+    readonly property var recorders: Pipewire.nodes.values.filter(n => n.isStream && !n.isSink && n.audio && !_own(n))
+    function _own(n) { return /^(quickshell|qs)$/i.test(n.name || ""); }
     readonly property string icon: muted || volume <= 0.001 ? "volumeMute" : volume < 0.45 ? "volumeLow" : "volume"
 
     function title(n) { return n ? (n.nickname || n.description || n.name || L.t("Без имени")) : L.t("Нет устройства"); }

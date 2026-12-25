@@ -1,0 +1,128 @@
+{
+  "name": "Глитч",
+  "about": "Битый экран: формы разрезаны, цвет расходится по краям",
+  "version": 1,
+  "scene": "slice",
+  "dark": {
+    "base": "#05040B",
+    "bar": "#0A0814",
+    "panel": "#0D0B1A",
+    "card": "#141126",
+    "raised": "#1E1A36",
+    "control": "#2A2549",
+    "line": "#3B3463",
+    "text": "#ECE9FF",
+    "text2": "#A59FCB",
+    "text3": "#7F78AD",
+    "solid": "#ECE9FF",
+    "inkSolid": "#0A0814",
+    "scrim": "#B3030208",
+    "dotOff": "#221D3D",
+    "good": "#ECE9FF",
+    "splitA": "#3F78FF",
+    "splitB": "#FF2E55"
+  },
+  "light": {
+    "base": "#CBC9DA",
+    "bar": "#E5E3F0",
+    "panel": "#DEDCEA",
+    "card": "#F0EFF8",
+    "raised": "#E4E2F0",
+    "control": "#CDCAE0",
+    "line": "#B0ABCB",
+    "text": "#100C22",
+    "text2": "#4B4570",
+    "text3": "#686192",
+    "solid": "#17122E",
+    "inkSolid": "#F0EFF8",
+    "scrim": "#66120E24",
+    "dotOff": "#C6C3D9",
+    "good": "#100C22",
+    "splitA": "#2A57D8",
+    "splitB": "#D81C45"
+  },
+  "accent": "#FF2E55",
+  "inkAccent": "#14020A",
+  "fonts": {
+    "ui": "Geist",
+    "mono": "Geist Mono",
+    "dot": "Doto",
+    "head": "Matrix Sans Screen"
+  },
+  "size": {
+    "xs": 11,
+    "s": 12,
+    "m": 14,
+    "l": 17,
+    "xl": 24,
+    "xxl": 40
+  },
+  "radius": {
+    "s": 10,
+    "m": 18,
+    "l": 26,
+    "xl": 34
+  },
+  "space": {
+    "xs": 4,
+    "s": 8,
+    "m": 12,
+    "l": 18,
+    "xl": 28
+  },
+  "line": 1,
+  "focusLine": 2,
+  "round": 1,
+  "dots": {
+    "size": 0.84,
+    "off": 0.42,
+    "round": 0.6
+  },
+  "press": {
+    "depth": 1,
+    "tilt": 1,
+    "lift": 1
+  },
+  "motion": {
+    "space": [320, 0.66],
+    "snap": [640, 0.68],
+    "gentle": [180, 1],
+    "fast": 80,
+    "normal": 160,
+    "slow": 300,
+    "stagger": 16
+  },
+  "hardware": false,
+  "icons": {
+    "stroke": 1.7,
+    "accent": true
+  },
+  "sounds": "mech",
+  "caps": false,
+  "hypr": {
+    "gapsIn": 4,
+    "gapsOut": 10,
+    "rounding": 18,
+    "border": 1,
+    "active": "#FF2E55",
+    "inactive": "#2A2549",
+    "activeOpacity": 1,
+    "inactiveOpacity": 0.95,
+    "shadow": false,
+    "blur": true
+  },
+  "bar": {
+    "look": "drawers",
+    "width": 26,
+    "gap": 0,
+    "round": 100,
+    "clock": "dots"
+  },
+  "components": {},
+  "glitch": {
+    "on": true,
+    "power": 1.1,
+    "lines": 0.45,
+    "grain": 0.6
+  }
+}

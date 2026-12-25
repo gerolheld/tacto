@@ -27,7 +27,7 @@ Singleton {
     property var _last: null
     readonly property string ip: addrs[wiredOn?.name ?? wifi?.name ?? ""] ?? ""
 
-    function speed(b) { return b < 1024 ? Math.round(b) + L.t(" Б/с") : b < 1048576 ? Math.round(b / 1024) + L.t(" КБ/с") : (b / 1048576).toFixed(1) + L.t(" МБ/с"); }
+    function speed(b) { return b < 1024 ? Math.round(b) + L.t(" Б/с") : b < 1048576 ? Math.round(b / 1024) + L.t(" КБ/с") : (b / 1048576).toFixed(1).replace(".", L.lang === "en" || L.lang === "zh" ? "." : ",") + L.t(" МБ/с"); }
     function refresh() { ipq.running = true; }
     onWatchersChanged: if (watchers > 0) refresh()
     onOnlineChanged: refresh()

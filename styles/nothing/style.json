@@ -26,7 +26,7 @@
   "motion": { "space": [260, 0.74], "snap": [520, 0.78], "gentle": [120, 0.95], "fast": 120, "normal": 220, "slow": 420, "stagger": 26 },
   "hardware": true,
   "icons": { "stroke": 1.7, "accent": true },
-  "sounds": "default",
+  "sounds": "dot",
   "caps": false,
   "hypr": { "gapsIn": 4, "gapsOut": 10, "rounding": 16, "border": 1, "active": "#FFFFFF", "inactive": "#2A2A2A", "activeOpacity": 1, "inactiveOpacity": 0.94, "shadow": false, "blur": true },
   "bar": { "look": "drawers", "width": 26, "gap": 0, "round": 100, "clock": "dots" },

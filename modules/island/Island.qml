@@ -11,8 +11,8 @@ import "sources"
 // Места у окон не занимает, нажатия мимо него проходят дальше.
 Scope {
     id: root
-    MusicSrc { id: music } TimerSrc { id: timer } RecordSrc { id: record } OsdSrc { id: osd } NotifSrc { id: notif } NotifSrc { id: dcMsg; dc: true } DiscordSrc { id: dcTalk } MicSrc { id: mic } LayoutSrc { id: lay } DeskSrc { id: desk } PerfSrc { id: perf }
-    readonly property list<Source> all: [music, timer, record, osd, notif, dcMsg, dcTalk, mic, lay, desk, perf]
+    MusicSrc { id: music } TimerSrc { id: timer } RecordSrc { id: record } OsdSrc { id: osd } NotifSrc { id: notif } NotifSrc { id: dcMsg; dc: true } DiscordSrc { id: dcTalk } MicSrc { id: mic } LayoutSrc { id: lay } DeskSrc { id: desk } PerfSrc { id: perf } LoadSrc { id: load; alone: !root.all.some(s => s !== load && s.on && Isle.takes(s.rid)); under: root.covered }
+    readonly property list<Source> all: [music, timer, record, osd, notif, dcMsg, dcTalk, mic, lay, desk, perf, load]
     readonly property var live: all.filter(s => s.on && Isle.takes(s.rid)).sort((a, b) => Isle.rank(a.rid) - Isle.rank(b.rid))
     property string prefer: ""           // что пользователь поставил главным
     readonly property Source main: live.find(s => s.sid === prefer) ?? live[0] ?? null
@@ -32,9 +32,11 @@ Scope {
     onOpenedChanged: { const w = _was; _was = opened; look(); if (w && w !== opened && !events.some(e => e.s === w)) w.closed(); }
     onVisibleChanged: look()
 
+    signal fell()
     function poke(s) {
         if (!Isle.takes(s.rid) || !s.wide) return;
         if (opened && opened !== s && !s.holds) return;
+        if (!event && mode === "small") fell();
         events = events.filter(e => e.s !== s).concat([{ s: s, until: Date.now() + s.wideMs }]); plan();
     }
     function plan() { if (events.length) { due.interval = Math.max(20, Math.min(...events.map(e => e.until)) - Date.now()); due.restart(); } else due.stop(); }
@@ -60,7 +62,7 @@ Scope {
     onLiveChanged: if (opened && !live.includes(opened) && opened !== event) opened = null
     onOverChanged: if (!over && opened) away_.restart(); else away_.stop()
     Timer { id: away_; interval: 700; onTriggered: root.opened = null }
-    Connections { target: Isle; function onToggle() { if (root.opened) root.opened = null; else if (root.shown?.card) { root.opened = root.shown; Sfx.play("open"); away_.interval = 700; } } }
+    Connections { target: Isle; function onShow(id) { const s = root.all.find(s => s.sid === id); if (!s?.card || !Isle.takes(s.rid)) return; root.opened = s; root.drop(s); Sfx.play("open"); away_.interval = 700; } function onToggle() { if (root.opened) root.opened = null; else if (root.shown?.card) { root.opened = root.shown; Sfx.play("open"); away_.interval = 700; } } }
     Component.onCompleted: { all.forEach(s => s.poke.connect(() => root.poke(s))); look(); }
 
     PanelWindow {
@@ -126,6 +128,39 @@ Scope {
                 onWheel: w => touch.roll(w)
             }
         }
+        // Капли: капсула, кружок и верхний край стекаются. Перемычка густеет, когда они рядом, и рвётся на отдалении
+        readonly property color skin: root.mode === "strip" ? Theme.control : Theme.dark && Theme.glass < 0.5 ? Theme.base : Theme.panel
+        Drops {
+            id: goo
+            visible: Theme.wet && body.visible
+            readonly property real sx: 1 - 0.03 * press.value + 0.03 * hov.value
+            readonly property real sy_: 1 - 0.05 * press.value + 0.05 * hov.value
+            readonly property real bw: body.width * sx
+            readonly property real bh: body.height * sy_
+            readonly property real bx: body.x + (body.width - bw) / 2
+            readonly property real bd: bud.d * bud.scale
+            readonly property real by: bud.y + (bud.d - bd) / 2
+            readonly property real bl: bud.x + (bud.d - bd) / 2
+            // Полоска над окнами к краю не липнет, капсула отрывается от него каплей
+            readonly property real free: Isle.inBar || Place.top_ > 0 ? 0 : Math.max(0, Math.min(1, (body.height - 8) / 20))
+            readonly property real edge: free * Math.min(1, Math.max(0, (body.y + body.height) / 24)) * pull(body.y, 7.5, 34)
+            x: bx - 24; y: 0; width: Math.max(bx + bw, bud.visible ? bl + bd : 0, body.x + body.width) + 24 - x; height: body.y + bh + 16
+            fill: win.skin; Behavior on fill { ColorAnimation { duration: Motion.ms(Motion.normalMs) } }
+            line: Theme.line; lw: slim.k * Theme.lineW; glass: Theme.glass * slim.k
+            Spring { id: slim; readonly property real k: Math.min(1, value); kind: Motion.snap; to: root.mode === "strip" ? 0 : 1; eps: 0.01 }
+            hot: near_.value; cursor: Qt.vector2d(here.point.position.x - x, here.point.position.y)
+            Spring { id: near_; kind: Motion.gentle; to: win.near && Theme.glass > 0.01 ? 1 : 0; eps: 0.01 }
+            shapes: {
+                const o = [[24, body.y, bw, bh, body.radius, 0, 0]];
+                if (bud.visible) o.push([bl - x, by, bd, bd, Theme.pill(bd), 0, Math.min(1, bk.value * 1.8) * pull(bl - bx - bw, 7.5, 26)]);
+                if (edge > 0.1) o.push([24 + bw * 0.2, -40, bw * 0.6, 40, 2, 0, edge]);
+                if (drip.on) o.push([24 + bw / 2 - 8, drip.value, 16, 16, 8, 0, 18 * Math.min(1, Math.max(0, (body.y - drip.value + 10) / 14))]);
+                return o;
+            }
+            // Событие падает в капсулу каплей с края
+            Spring { id: drip; property bool on: false; kind: Motion.snap; to: body.y + body.height / 2 - 8; eps: 0.5; onSettled: on = false }
+            Connections { target: root; function onFell() { if (goo.visible && goo.free > 0.9 && Motion.on) { drip.on = true; drip.start(-18); } } }
+        }
         Rectangle { // второе событие отделяется кружком
             id: bud
             readonly property bool on: !!root.second && root.visible && root.mode !== "card"
@@ -134,11 +169,20 @@ Scope {
             property Source keep: null
             property Source cur: root.second
             onCurChanged: if (cur) keep = cur
-            visible: bk.value > 0.02 && sy.value > -win.cap; width: d; height: d; radius: Theme.pill(d); color: body.color; border.width: Theme.lineW; border.color: Theme.line
+            visible: bk.value > 0.02 && sy.value > -win.cap; width: d; height: d; radius: Theme.pill(d); color: goo.visible ? Theme.clear : win.skin; border.width: goo.visible ? 0 : Theme.lineW; border.color: Theme.line
             Glass {}
-            x: body.x + body.width - d + (d + 8) * bk.value; y: body.y + (root.mode === "wide" ? (body.height - d) / 2 : 0); scale: (0.4 + 0.6 * bk.value) * (budTouch.pressed ? 0.9 : budHover.hovered ? 1.06 : 1)
-            Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.fastMs) } }
-            Icon { anchors.centerIn: parent; name: bud.keep?.icon ?? ""; size: bud.d * 0.5 }
+            // Каплей кружок выходит из края капсулы, поэтому считаем от его левого края, а не от середины
+            readonly property real slip: d * (1 - scale) / 2
+            x: body.x + body.width + (Theme.wet ? (8 + d) * bk.value - d - slip + d * (1 - scale) * (1 - bk.value) + tail.value - shift.value - 4 * lean.value : (d + 8) * bk.value - d); y: body.y + (root.mode === "wide" ? (body.height - d) / 2 : 0); scale: (0.4 + 0.6 * bk.value) * tap
+            property real tap: budTouch.pressed ? 0.9 : budHover.hovered ? 1.06 : 1
+            Behavior on tap { NumberAnimation { duration: Motion.ms(Motion.fastMs) } }
+            Spring { id: tail; kind: Motion.snap; to: shift.value; eps: 0.2 }      // за капсулой идёт с опозданием, перемычка тянется
+            Spring { id: lean; kind: Motion.snap; to: budTouch.pressed ? 1.6 : budHover.hovered ? 1 : 0; eps: 0.01 }      // под курсором тянется к капсуле
+            Repeater { // кольцо доли вокруг значка
+                model: (bud.keep?.level ?? -1) >= 0 ? 16 : 0
+                Item { required property int index; anchors.centerIn: parent; rotation: index * 22.5; Rectangle { readonly property bool lit: parent.index < Math.round((bud.keep?.level ?? 0) * 16); width: 3; height: 3; radius: Theme.pill(3); x: -1.5; y: -bud.d / 2 + 4; color: lit ? bud.keep?.alert ? Theme.warn : Theme.text : Theme.dotOff; Behavior on color { ColorAnimation { duration: Motion.ms(Motion.slowMs) } } } }
+            }
+            Icon { anchors.centerIn: parent; name: bud.keep?.icon ?? ""; size: bud.d * ((bud.keep?.level ?? -1) >= 0 ? 0.4 : 0.5) }
             Rectangle { visible: bud.keep?.alert ?? false; width: 8; height: 8; radius: Theme.pill(8); color: Theme.warn; x: parent.width - 11; y: 3 }
             HoverHandler { id: budHover }
             MouseArea { id: budTouch; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onPressed: Sfx.play("press"); onClicked: { bud.take(); Sfx.play("release"); } }
@@ -148,10 +192,11 @@ Scope {
             id: body
             width: Math.max(8, sw.value); height: Math.max(3, sh.value); radius: Math.min(sr.value, width / 2, height / 2); clip: true
             x: (win.width - width) / 2 + shift.value; y: sy.value
-            color: root.mode === "strip" ? Theme.control : Theme.dark && Theme.glass < 0.5 ? Theme.base : Theme.panel; border.width: root.mode === "strip" ? 0 : Theme.lineW; border.color: Theme.line
-            Behavior on color { ColorAnimation { duration: Motion.ms(Motion.normalMs) } }
+            color: goo.visible ? Theme.clear : win.skin; border.width: goo.visible || root.mode === "strip" ? 0 : Theme.lineW; border.color: Theme.line
+            Behavior on color { enabled: !Theme.wet; ColorAnimation { duration: Motion.ms(Motion.normalMs) } }
             Glass {}
             visible: sy.value > -height - 8
+            GlitchHost { host: body; tag: "island" }
             transform: Scale { origin.x: body.width / 2; origin.y: 0; xScale: 1 - 0.03 * press.value + 0.03 * hov.value; yScale: 1 - 0.05 * press.value + 0.05 * hov.value }
             Rectangle { // полоска: доля трека или таймера
                 visible: opacity > 0.01; opacity: root.mode === "strip" ? 1 : 0; height: parent.height; radius: height / 2; width: parent.width * Math.max(0.08, Math.min(1, root.shown?.strip ?? 1)); color: root.shown?.alert ? Theme.warn : Theme.text

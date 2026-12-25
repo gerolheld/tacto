@@ -8,7 +8,7 @@ Column {
     property string title: L.t("Дополнительно")
     property string note: ""
     property bool open: false
-    property var keys: []            // настройки внутри: переход к ним из поиска раскрывает строку
+    property var keys: []            // настройки (и части вида «@имя») внутри: переход к ним из поиска раскрывает строку
     function look() { if (Ctl.settingsKey && keys.includes(Ctl.settingsKey)) open = true; }
     Component.onCompleted: look()
     Connections { target: Ctl; function onSettingsKeyChanged() { root.look(); } }
@@ -19,7 +19,7 @@ Column {
         onClicked: root.open = !root.open
         Icon { id: arrow; x: Theme.m; anchors.verticalCenter: parent.verticalCenter; name: "right"; size: 18; color: Theme.text2; rotation: 90 * k.value }
         Txt { id: cap; x: Theme.m + 28; anchors.verticalCenter: parent.verticalCenter; text: root.title; strong: true }
-        Txt { anchors.left: cap.right; anchors.leftMargin: Theme.m; anchors.verticalCenter: parent.verticalCenter; text: root.note; faint: true; font.pixelSize: Theme.tS; opacity: 1 - k.value }
+        Txt { anchors.left: cap.right; anchors.leftMargin: Theme.m; anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; anchors.rightMargin: Theme.m; text: root.note; faint: true; font.pixelSize: Theme.tS; opacity: 1 - k.value }
     }
     Spring { id: k; to: root.open ? 1 : 0; eps: 0.002 }
     Item {

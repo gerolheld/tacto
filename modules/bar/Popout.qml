@@ -23,14 +23,16 @@ Item {
     property Item source: null
     property bool open: false
     property bool pinned: false
+    property bool foot: false        // открыта нажатием: внизу строка «Править панель»
+    readonly property real footH: foot ? 40 : 0
     property alias hit: card
-    readonly property var files: ({ spotify: "SpotifyCard", discord: "DiscordCard", audio: "AudioCard", net: "NetCard", bt: "BtCard", layout: "LayoutCard", lock: "LocksCard", perf: "PerfCard", window: "WindowCard", tray: "TrayCard", clock: "ClockCard", desks: "DesksCard" })
+    readonly property var files: ({ spotify: "SpotifyCard", discord: "DiscordCard", audio: "AudioCard", net: "NetCard", bt: "BtCard", layout: "LayoutCard", lock: "LocksCard", perf: "PerfCard", window: "WindowCard", menu: "MenuCard", tray: "TrayCard", clock: "ClockCard", desks: "DesksCard" })
     property real anchor: 0          // середина модуля вдоль панели
 
     function request(n, item, click) {
         closing.stop();
         if (click && open && name === n && source === item && pinned) { close(); return; }
-        pinned = click;
+        pinned = click; if (click || !open) foot = click && n !== "menu" && n !== "tray";
         if (open || click) _show(n, item); else { wait.n = n; wait.item = item; wait.restart(); }
     }
     function _show(n, item) {
@@ -55,9 +57,11 @@ Item {
     onBarHoveredChanged: if (!barHovered) { pinned = false; closing.restart(); }
 
     onVertChanged: close()
-    readonly property real wantH: Math.min(height - (vert ? 0 : bar.t + Place.edge) - Theme.s * 3, stack.contentH + Theme.m * 2)
+    readonly property real wantH: Math.min(height - (vert ? 0 : bar.t + Place.edge) - Theme.s * 3, stack.contentH + footH + Theme.m * 2)
     readonly property real wantW: stack.contentW + Theme.m * 2
     Spring { id: grow; to: root.open ? 1 : 0; eps: 0.004; onSettled: if (!root.open) stack.clear() }
+    readonly property bool grown: open && grow.value > 0.55
+    onGrownChanged: if (grown) Glitch.hit(card, 1, 150)
     readonly property real lim: vert ? height : width
     readonly property real half: (vert ? wantH : wantW) / 2
     Spring { id: at; to: Math.max(root.half + Theme.s, Math.min(root.lim - root.half - Theme.s, !root.perch || !root.vert ? root.anchor : root.anchor + (root.above ? -1 : 1) * (root.half + root.lift))); eps: 0.05 }
@@ -81,9 +85,14 @@ Item {
             origin.x: root.vert && root.perch ? root.target.x - card.x : root.vert ? near : root.anchor - card.x; origin.y: root.vert ? root.anchor - card.y : near; xScale: (root.vert ? 0.25 : 0.4) + (root.vert ? 0.75 : 0.6) * grow.value; yScale: (root.vert ? 0.4 : 0.25) + (root.vert ? 0.6 : 0.75) * grow.value
         }
         HoverHandler { id: over; onHoveredChanged: if (!hovered) root.leave(); else closing.stop() }
+        Btn { // вход в правку там, где его ищут: под правой кнопкой
+            visible: opacity > 0.01; opacity: root.foot ? 1 : 0; anchors.bottom: parent.bottom; anchors.bottomMargin: Theme.s; anchors.horizontalCenter: parent.horizontalCenter
+            icon: "edit"; look: "ghost"; size: 32; text: L.t("Править панель"); onClicked: { root.close(); Ctl.editBar = true; }
+            Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.normalMs) } }
+        }
         Item {
             id: stack
-            anchors.fill: parent; anchors.margins: Theme.m
+            anchors.fill: parent; anchors.margins: Theme.m; anchors.bottomMargin: Theme.m + root.footH
             property Loader now: a
             readonly property real contentW: (now.item as Item)?.implicitWidth ?? 200
             readonly property real contentH: (now.item as Item)?.implicitHeight ?? 60

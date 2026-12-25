@@ -62,7 +62,8 @@ Scope {
         anchors { bottom: true; left: true; right: true }
         implicitHeight: 480
         color: Theme.clear
-        mask: Region { item: root.away || Ctl.editWidgets ? null : root.out ? plate : lip; Region { item: tip.open ? tipBox : null } }
+        // Пока значок несут, мышь нужна во всём окне: за краем дока кнопка отпустилась бы сама
+        mask: Region { item: root.away || Ctl.editWidgets ? null : root.held ? win.contentItem : root.out ? plate : lip; Region { item: tip.open ? tipBox : null } }
         readonly property bool inside: over.hovered || lipOver.hovered || tipOver.hovered || root.held !== ""
         onInsideChanged: if (inside) { leave.stop(); byKey.stop(); root.peek = true; } else leave.restart()
 
@@ -95,25 +96,65 @@ Scope {
             width: Math.max(360, win.rest.w + 80); height: 2; x: (win.width - width) / 2; y: win.height - 2
             HoverHandler { id: lipOver; enabled: !root.away }
         }
+        // Капли: язычки у края стекаются под курсором, вынесенный значок отрывается каплей. Сплошной док сам отрывается от края
+        Drops {
+            id: goo
+            readonly property bool fits: !win.keys || root.ids.length <= 15
+            visible: Theme.wet && fits && plate.visible
+            x: plate.x - 40; y: plate.y - 90; width: plate.width + 80; height: win.height - y
+            fill: win.keys ? Theme.bar : Theme.panel
+            shapes: win.keys ? tabs : [[40, 90, plate.width, plate.height, plate.radius, 0, 0], [40 + plate.width * 0.2, height, plate.width * 0.6, 40, 2, 0, Math.min(1, Math.max(0, rise.value * 2)) * pull(win.height - plate.y - plate.height, 7.5, 34)]]
+            property var tabs: []
+            hot: warm.value; cursor: Qt.vector2d(over.point.position.x + 40, over.point.position.y + 90)
+            Spring { id: warm; kind: Motion.gentle; to: over.hovered && Theme.glass > 0.01 ? 1 : 0; eps: 0.01 }
+            property bool _due: false
+            readonly property real stir: amt.value > 0.004 ? cur.value + amt.value * 9 : 0      // курсор ведут над доком
+            onStirChanged: dirty()
+            function dirty() { if (_due || !win.keys || !Theme.wet) return; _due = true; Qt.callLater(collect); }
+            onVisibleChanged: dirty()
+            // За кадр сдвигаются все значки сразу, поэтому список собирается один раз в конце
+            function collect() {
+                _due = false; const o = []; let prev = null; const free = [];
+                for (let i = 0; i < rep.count; i++) {
+                    const it = rep.itemAt(i) as Tab; if (!it || it.line) { prev = null; continue; }
+                    const w = (it.width + win.gap - 4) * it.scale, x = 40 + it.x + it.width / 2 - w / 2, top = 90 + it.y + it.height - (it.height + win.pad) * it.scale;
+                    if (it.mine) {      // несут: пока близко, тянется от края, дальше отрывается
+                        const base = height - 12, far = Math.max(0, base - (top + it.height + win.pad)), k = pull(far, 46, 44), stub = Math.max(0, 1 - far / 60);
+                        free.push([x, top, w, it.height + win.pad * 2, Theme.radiusM * 0.7 + Math.min(8, far / 6), it.tone, 0]);
+                        if (stub > 0.05) free.push([x + w * (1 - stub) / 2, base + 12 * (1 - stub), w * stub, 40, 5, it.tone, k]);
+                        prev = null; continue;
+                    }
+                    const near = prev ? 1.25 - Math.abs(((win.rest[it.modelData] ?? 0) + (win.rest[prev.modelData] ?? 0)) / 2 - cur.value) / (win.s * 1.3) : 0, wet = prev ? 24 * amt.value * Math.max(0, Math.min(1, near)) : 0;
+                    o.push([x, top, w, height - top + 20, Theme.radiusM * 0.7 * it.scale, it.tone, wet]); prev = it;
+                }
+                tabs = o.concat(free);
+            }
+        }
         Rectangle {
             id: plate
+            onWidthChanged: goo.dirty()
+            onYChanged: goo.dirty()
             width: wide.value + (win.laid.w - win.rest.w) + win.pad * 2; height: win.s + win.pad * 2 + win.foot; x: (win.width - width) / 2; y: win.floorY - height * rise.value + (1 - rise.value) * (win.height - win.floorY + 20)
-            visible: rise.value > 0.005; radius: Math.min(Theme.radiusXl, height / 2); color: win.keys ? Theme.clear : Theme.panel; border.width: win.keys ? 0 : Theme.lineW; border.color: Theme.line
+            visible: rise.value > 0.005; radius: Math.min(Theme.radiusXl, height / 2); color: win.keys || goo.visible ? Theme.clear : Theme.panel; border.width: win.keys || goo.visible ? 0 : Theme.lineW; border.color: Theme.line
             HoverHandler { id: over; onPointChanged: win.mx = point.position.x - plate.width / 2 }
             Glass {}
+            GlitchHost { host: plate; tag: "dock" }
             Repeater {
                 id: rep
+                onItemAdded: goo.dirty(); onItemRemoved: goo.dirty()
                 model: ScriptModel { values: root.ids }
-                Item {
+                Tab {
                     id: it
-                    required property string modelData
+                    onXChanged: goo.dirty(); onYChanged: goo.dirty(); onWidthChanged: goo.dirty(); onScaleChanged: goo.dirty(); onToneChanged: goo.dirty(); onMineChanged: goo.dirty()
+                    tone: active ? 1 : 0
+                    Behavior on tone { NumberAnimation { duration: Motion.ms(Motion.normalMs) } }
                     required property int index
-                    readonly property bool line: modelData[0] === "|"
+                    line: modelData[0] === "|"
                     readonly property bool home: modelData === "*"
                     readonly property var entry: line || home || modelData[0] === "?" || !root.known ? null : DesktopEntries.byId(modelData)
                     readonly property var list: root.wins[modelData] ?? []
                     readonly property bool active: list.some(t => t.activated)
-                    readonly property bool mine: root.held === modelData
+                    mine: root.held === modelData
                     readonly property bool game: !line && !home && root.isGame(modelData)
                     readonly property string name: home ? L.t("Лаунчер") : entry?.name ?? ((game ? list[0]?.title : "") || modelData.replace("?", ""))     // у игры без ярлыка название окна
                     readonly property var spot: win.laid[modelData] ?? [0, 0]
@@ -124,7 +165,7 @@ Scope {
                     readonly property real lift: win.keys && !line ? 8 * Math.max(0, 1 - Math.abs((win.rest[modelData] ?? 0) - cur.value) / (win.s * 2)) * amt.value : 0        // язычок выезжает
                     y: mine ? drag.gy - height / 2 : plate.height - win.pad - win.foot - height + (1 - up.value) * 60 + hop.value - lift
                     Rectangle { // язычок
-                        visible: win.keys && !it.line; z: -1; x: -win.gap / 2 + 2; y: -win.pad; width: parent.width + win.gap - 4; height: plate.height - parent.y + win.pad + (it.mine ? 0 : 20); topLeftRadius: Theme.radiusM * 0.7; topRightRadius: topLeftRadius
+                        visible: win.keys && !it.line && !goo.visible; z: -1; x: -win.gap / 2 + 2; y: -win.pad; width: parent.width + win.gap - 4; height: plate.height - parent.y + win.pad + (it.mine ? 0 : 20); topLeftRadius: Theme.radiusM * 0.7; topRightRadius: topLeftRadius
                         color: it.active ? Theme.solid : Theme.bar; border.width: it.active ? 0 : Theme.lineW; border.color: Theme.line
                         Glass {}
                         Behavior on color { ColorAnimation { duration: Motion.ms(Motion.normalMs) } }
@@ -156,13 +197,13 @@ Scope {
                     MouseArea {
                         id: touch
                         anchors.fill: parent; anchors.margins: -win.gap / 2; anchors.bottomMargin: -14; enabled: !it.line; hoverEnabled: true; preventStealing: true; acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton; cursorShape: drag.on ? Qt.ClosedHandCursor : Qt.PointingHandCursor
-                        QtObject { id: drag; property bool on: false; property bool away: false; property real gx: 0; property real gy: 0; property point from: Qt.point(0, 0) }
-                        onEntered: { Sfx.play("tick"); if (!root.held) tip.request(it); }
+                        QtObject { id: drag; property bool on: false; property bool was: false; property bool away: false; property real gx: 0; property real gy: 0; property point from: Qt.point(0, 0) }
+                        onEntered: { Sfx.play("tick", it.index / Math.max(1, root.ids.length - 1)); if (!root.held) tip.request(it); }
                         onExited: tip.leave(it)
-                        onPressed: e => { drag.from = mapToItem(plate, e.x, e.y); Sfx.play("press"); }
+                        onPressed: e => { drag.was = false; drag.from = mapToItem(plate, e.x, e.y); Sfx.play("press", 0, it); }
                         onPositionChanged: e => {
                             if (!(pressedButtons & Qt.LeftButton) || it.home || it.modelData[0] === "?") return; const q = mapToItem(plate, e.x, e.y);
-                            if (!drag.on) { if (Math.abs(q.x - drag.from.x) + Math.abs(q.y - drag.from.y) < 8) return; drag.on = true; drag.gx = q.x; drag.gy = q.y; const g = it.game, now = g ? root.shownGamePins : root.shownPins; root.heldGame = g; root.trial = now.includes(it.modelData) ? now : now.concat([it.modelData]); root.held = it.modelData; tip.close(); Sfx.play("lift"); }
+                            if (!drag.on) { if (Math.abs(q.x - drag.from.x) + Math.abs(q.y - drag.from.y) < 8) return; drag.on = drag.was = true; drag.gx = q.x; drag.gy = q.y; const g = it.game, now = g ? root.shownGamePins : root.shownPins; root.heldGame = g; root.trial = now.includes(it.modelData) ? now : now.concat([it.modelData]); root.held = it.modelData; tip.close(); Sfx.play("lift"); }
                             drag.gx = q.x; drag.gy = q.y; const a = q.y < -60; if (a !== drag.away) { drag.away = a; root.tossed = a; Sfx.play("tick"); }
                             const was = root.heldGame ? root.shownGamePins : root.shownPins, l = was.filter(i => i !== it.modelData), c = q.x - plate.width / 2; let n = l.findIndex(i => (win.rest[i] ?? 0) > c); if (n < 0) n = l.length; if (a) return;
                             l.splice(n, 0, it.modelData); if (l.join() !== was.join()) { root.trial = l; Sfx.play("tick"); }
@@ -173,6 +214,7 @@ Scope {
                         }
                         onCanceled: { drag.on = false; drag.away = false; root.tossed = false; root.trial = null; root.held = ""; root.heldGame = false; }
                         onClicked: e => {
+                            if (drag.was) return;       // значок несли, а не нажимали
                             if (e.button === Qt.RightButton) { tip.menu(it); return; } tip.close();
                             if (e.button === Qt.MiddleButton) { if (!it.home && !(it.game && it.list.length)) { root.launch(it.modelData); it.launching = true; } } else if (root.press(it.modelData)) it.launching = true;
                             Sfx.play("release");

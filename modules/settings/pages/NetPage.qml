@@ -37,4 +37,5 @@ Column {
             }
         }
     }
+    BtPage { objectName: "row:@bt" }
 }

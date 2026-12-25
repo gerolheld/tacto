@@ -6,6 +6,7 @@
     "look.style": "glass",
     "look.mode": "dark",
     "look.glass": "graphite",
-    "win.blur": false
+    "win.blur": false,
+    "wall.kind": "theme"
   }
 }

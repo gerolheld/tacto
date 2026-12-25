@@ -19,7 +19,9 @@ Item {
     property bool held: false
     property real scrub: 0                    // на сколько секунд перемотали рукой
     readonly property real shownAt: held ? Math.max(0, Math.min(root.src.length, root.src.position + scrub)) : root.src.position
-    readonly property real goal: root.src.playing ? 26 : 0
+    property real rate: 26                    // обычная скорость, градусов в секунду
+    property bool blank: false                // только рука и вращение, рисует другой (катушки кассеты)
+    readonly property real goal: root.src.playing ? rate : 0
     readonly property bool near: hov.hovered
     // Рядом с курсором крутится плавно, в стороне шагает 12 раз в секунду: глазу хватает, а нагрузки почти нет
     readonly property bool fluid: alive && (held || Math.abs(omega - goal) > 0.5 || near && root.src.playing)
@@ -27,9 +29,11 @@ Item {
     HoverHandler { id: hov; enabled: root.alive }
     FrameAnimation { id: fr; onTriggered: { const t = Math.min(frameTime, 0.03); if (!root.held) { root.omega += (root.goal - root.omega) * Math.min(1, t * 2.2); root.angle = (root.angle + root.omega * t) % 360; } if (!root.fluid) { root.omega = root.goal; stop(); } } }
     Timer { running: root.ambient && root.alive && root.src.playing && !fr.running; repeat: true; interval: 83; onTriggered: root.angle = (root.angle + root.omega * 0.083) % 360 }
-    Image { id: pic; source: root.src.art; sourceSize: Qt.size(256, 256); width: 256; height: 256; visible: false; fillMode: Image.PreserveAspectCrop; asynchronous: !String(source).startsWith("image:") }
+    Image { id: pic; source: root.blank ? "" : root.src.art; sourceSize: Qt.size(256, 256); width: 256; height: 256; visible: false; fillMode: Image.PreserveAspectCrop; asynchronous: !String(source).startsWith("image:") }
     ShaderEffect {
+        visible: !root.blank
         width: root.side; height: root.side; anchors.centerIn: parent
+        layer.enabled: !root.blank && Theme.glitch > 0.01; layer.effect: Fringe { gap: root.pitch * 0.22 * Math.min(1.5, Glitch.power); row: root.pitch * 2 }
         property var cover: pic
         property real side: root.side
         property real pitch: root.pitch

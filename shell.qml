@@ -23,6 +23,7 @@ import "modules/power"
 import "modules/lock"
 import "modules/island"
 import "modules/dock"
+import "modules/glitch"
 import "core/phys.js" as Phys
 
 ShellRoot {
@@ -35,12 +36,15 @@ ShellRoot {
     LazyLoader { active: Ctl.showcase; Showcase {} }
     LazyLoader { active: Env.sandbox; Pick {} }
     LazyLoader { active: Ctl.settings; SettingsWindow {} }
-    LazyLoader { active: Isle.on; Island {} }
-    LazyLoader { active: Settings.v.dock_on; Dock {} }
+    // Сменили облик панели: её новое окно легло поверх дока и островка и закрыло от мыши край. Док и островок открываются заново, уже над ней
+    Item { id: order; property bool on: true; readonly property bool kind: Bars.drawers; onKindChanged: { on = false; again.restart(); } Timer { id: again; interval: 350; onTriggered: order.on = true } }
+    LazyLoader { active: Isle.on && order.on; Island {} }
+    LazyLoader { active: Settings.v.dock_on && order.on; Dock {} }
+    LazyLoader { active: Glitch.on; Noise {} }
     Toasts {}
     Osd {}
     QuickPanel {}
-    Launcher {}
+    Launcher { id: launcher }
     Dash {}
     ClipPanel {}
     EmojiPanel {}
@@ -76,13 +80,15 @@ ShellRoot {
     Key { name: "brightUp"; description: "Ярче"; onPressed: Bright.add(Bright.step) }
     Key { name: "brightDown"; description: "Темнее"; onPressed: Bright.add(-Bright.step) }
 
-    Timer { running: true; interval: 2500; onTriggered: Launch.warm = true }        // служба лаунчера и значки готовы до первого открытия
+    Timer { running: true; interval: 2500; onTriggered: { Launch.warm = true; Sfx.wake(); } }
+    Timer { running: true; interval: 6000; onTriggered: if (Perf.paused || Ctl.panel) restart(); else launcher.warm() }        // служба лаунчера и значки готовы до первого открытия
 
     // Замер плавности: qs ipc call tacto probe, подвигать, qs ipc call tacto probed
     FrameAnimation { id: meter; running: false; property var list: []; onTriggered: if (frameTime > 0) list.push(frameTime * 1000) }
 
     IpcHandler {
         target: "tacto"
+        function sounded(): string { return Sfx.played + " " + Sfx.last + " " + Sfx.when; }      // сколько звуков, последний и когда, мс
         function preset(name: string): void { const p = Presets.list.find(x => x.id === name || x.name === name); if (p) Presets.apply(p); }
         function presetfile(path: string): void { Presets.load(path); }
         function presetnote(): string { return Presets.note; }
@@ -99,6 +105,9 @@ ShellRoot {
         function perf(): string { Perf.toggle(); return Perf.title; }
         function paused(): string { return (Perf.paused ? L.t("пауза: ") + Perf.gameName : L.t("без паузы")) + L.t(", профиль ") + Perf.title + L.t(", обои ") + (Engine.showing ? Engine.hold ? L.t("стоят") : L.t("идут") : Wall.kind) + L.t(", анимации ") + (Motion.on ? L.t("есть") : L.t("стоят")); }
         function island(): void { Isle.toggle(); }
+        function glitch(): string { Glitch.hitAny(1, 200); return (Glitch.live ? L.t("сбой") : L.t("сбоев нет")) + " " + Glitch.phase.toFixed(2) + (Widgets.awake ? " на столе" : ""); }
+        function load(): void { Isle.show("load"); }
+        function trouble(kind: string): void { if (Env.sandbox) Load.tell(kind); }      // показать предупреждение, только для проверки
         function isle(): string { return Isle.state; }
         function busy(): string { return [...Phys.busy].map(s => s.toString() + " " + s.value.toFixed(3) + " → " + Number(s.to).toFixed(3) + " v " + s.velocity.toFixed(3)).join("\n") || L.t("всё спит"); }
         function open(name: string): void { Ctl.open(name); }
@@ -106,6 +115,7 @@ ShellRoot {
         function close(): void { Ctl.close(); }
         function settings(page: string): void { Ctl.openSettings(page); }
         function bar(): void { Ctl.editBar = !Ctl.editBar; }
+        function barspy(screen: string): string { return Bars.spy(screen); }
         function barset(name: string): void { Bars.use(name); }
         function layout(name: string): void { Widgets.apply(name); }
         function widgets(): void { Ctl.editWidgets = !Ctl.editWidgets; }

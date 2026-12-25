@@ -7,6 +7,7 @@ import Quickshell.Services.Pam
 import qs.core
 import qs.ui
 import qs.services
+import "../wall"
 
 // Экран блокировки. Пароль проверяет PAM, буквы превращаются в точки.
 Scope {
@@ -53,7 +54,8 @@ Scope {
                 // Фон: та же картинка, размытая, или поле точек
                 DotField { id: dots; anchors.fill: parent; visible: Wall.still === ""; Timer { running: true; interval: 30; onTriggered: dots.wave(dots.width / 2, dots.height * 0.3) } Connections { target: root; function onNope() { dots.wave(dots.width / 2, box.y + 32); } function onLeavingChanged() { if (root.leaving) dots.wave(dots.width / 2, box.y + 32); } } }
                 Image { id: pic; anchors.fill: parent; source: Wall.url(Wall.still); sourceSize: Qt.size(480, 270); fillMode: Image.PreserveAspectCrop; asynchronous: true; visible: false }
-                MultiEffect { anchors.fill: parent; source: pic; visible: pic.status === Image.Ready; blurEnabled: true; blur: 0.9; blurMax: 40; autoPaddingEnabled: false; opacity: page.k * 0.55; scale: 1.12 - 0.08 * page.k }
+                Loader { id: own; active: Wall.still.startsWith("theme:"); width: 480; height: 270; visible: false; sourceComponent: Scene { width: 480; height: 270; scene: Wall.scene; mirror: Wall.left; layer.enabled: true } }
+                MultiEffect { anchors.fill: parent; source: own.active ? own.item as Item : pic; visible: own.active || pic.status === Image.Ready; blurEnabled: true; blur: 0.9; blurMax: 40; autoPaddingEnabled: false; opacity: page.k * 0.55; scale: 1.12 - 0.08 * page.k }
                 TextInput {
                     id: catcher
                     focus: true; opacity: 0; width: 1; height: 1; activeFocusOnTab: false

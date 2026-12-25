@@ -18,7 +18,7 @@ Item {
         v = Phys.clamp(v, zero ? 0 : 1, count);
         if (v === value) return;
         const edge = v === count || v === (zero ? 0 : 1);
-        Sfx.play(edge ? "stop" : "tick");
+        Sfx.play(edge ? "stop" : "tick", v / Math.max(1, count), root);
         moved(v);
     }
     Row {
@@ -59,10 +59,10 @@ Item {
         anchors.fill: parent; hoverEnabled: true; preventStealing: true; cursorShape: Qt.PointingHandCursor
         property int startV: 0
         function at(x) { return Phys.clamp(Math.floor(x / root.width * root.count) + 1, root.zero ? 0 : 1, root.count); }
-        onPressed: e => { Ui.keyboard = false; Sfx.play("press"); startV = root.value; const v = at(e.x); root.put(root.zero && v === 1 && root.value === 1 ? 0 : v); }
+        onPressed: e => { Ui.keyboard = false; Sfx.play("press", undefined, root); startV = root.value; const v = at(e.x); root.put(root.zero && v === 1 && root.value === 1 ? 0 : v); }
         onPositionChanged: e => { if (pressed) root.put(e.x < 6 && root.zero ? 0 : at(e.x)); }
-        onReleased: Sfx.play("release")
-        onWheel: w => root.put(root.value + (w.angleDelta.y > 0 ? 1 : -1))
+        onReleased: Sfx.play("release", undefined, root)
+        onWheel: w => Ui.rolling(this, w.x, w.y) ? w.accepted = false : root.put(root.value + (w.angleDelta.y > 0 ? 1 : -1))
     }
     Keys.onLeftPressed: put(value - 1)
     Keys.onRightPressed: put(value + 1)

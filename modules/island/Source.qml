@@ -15,11 +15,12 @@ Item {
     property Component wide              // на время события
     property Component card              // по нажатию
     property real strip: 1               // доля полоски, 0..1
+    property real level: -1              // 0..1: у кружка вокруг значка горит кольцо
     property bool looking: false         // островок сейчас показывает этот источник
     property bool reading: false         // раскрыт карточкой
     signal poke()
     function pressed() { return false; } // своё действие вместо карточки
-    function turned(n) { Audio.add(n * 0.05); Sfx.play("tick"); }
+    function turned(n) { Audio.add(n * 0.05); Sfx.play("tick", Audio.volume); }
     function middle() {}
     function swiped(d) { return false; }
     function closed() {}                 // широкий вид закончился или карточку закрыли

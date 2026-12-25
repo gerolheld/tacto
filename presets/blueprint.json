@@ -1,9 +1,10 @@
 {
   "name": "Чертёж",
   "about": "Синяя калька, тонкие линии, прямые углы",
-  "order": 6,
+  "order": 7,
   "set": {
     "look.style": "blueprint",
-    "look.mode": "dark"
+    "look.mode": "dark",
+    "wall.kind": "theme"
   }
 }

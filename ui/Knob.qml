@@ -28,7 +28,7 @@ Item {
         v = Math.round(Phys.clamp(from + Math.round((v - from) / step) * step, from, to) * 1e6) / 1e6;
         if (v === shown) return false;
         shown = v;
-        Sfx.play(v <= from || v >= to ? "stop" : "tick");
+        Sfx.play(v <= from || v >= to ? "stop" : "tick", ratio, root);
         moved(v); return true;
     }
     function nudge(n) { if (put(shown + n * step)) committed(shown); else { turn.kick(n * 260); Sfx.play("stop"); } }
@@ -82,7 +82,7 @@ Item {
         property real lastA: 0
         property real acc: 0
         function ang(e) { return Math.atan2(e.x - width / 2, -(e.y - height / 2)) * 180 / Math.PI; }
-        onPressed: e => { Ui.keyboard = false; Sfx.play("press"); lastA = ang(e); acc = root.ratio * root.sweep; }
+        onPressed: e => { Ui.keyboard = false; Sfx.play("press", 0, root); lastA = ang(e); acc = root.ratio * root.sweep; }
         onPositionChanged: e => {
             if (!pressed) return;
             const dx = e.x - width / 2, dy = e.y - height / 2; if (dx * dx + dy * dy < 36) return;
@@ -92,9 +92,9 @@ Item {
             const o = acc < 0 ? acc : acc > root.sweep ? acc - root.sweep : 0;
             twist.to = Motion.on ? Phys.rubber(o, 12) : 0;
         }
-        onReleased: { twist.to = 0; Sfx.play("release"); root.committed(root.shown); Qt.callLater(() => { if (!pressed) root.shown = root.value; }); }
+        onReleased: { twist.to = 0; Sfx.play("release", 0, root); root.committed(root.shown); Qt.callLater(() => { if (!pressed) root.shown = root.value; }); }
         onCanceled: { twist.to = 0; root.shown = root.value; }
-        onWheel: w => root.nudge(w.angleDelta.y > 0 ? 1 : -1)
+        onWheel: w => Ui.rolling(this, w.x, w.y) ? w.accepted = false : root.nudge(w.angleDelta.y > 0 ? 1 : -1)
     }
     Keys.onPressed: e => { const u = e.key === Qt.Key_Right || e.key === Qt.Key_Up, n = e.key === Qt.Key_Left || e.key === Qt.Key_Down; if (u || n) { e.accepted = true; nudge(u ? 1 : -1); } }
 }

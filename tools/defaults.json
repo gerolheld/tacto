@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "set": {
   "look.style": "nothing",
   "look.glass": "red",
@@ -15,8 +15,19 @@
   "look.dotHeads": true,
   "look.radius": 1,
   "look.hardware": true,
+  "look.glitchPal": "neon",
+  "look.glitchSaved": [],
+  "look.glitch": true,
+  "look.glitchPower": 1,
+  "look.glitchLife": true,
+  "look.glitchRate": "rare",
   "look.syncApps": true,
-  "wall.kind": "image",
+  "wall.kind": "theme",
+  "scene.move": "always",
+  "scene.side": "auto",
+  "scene.react": true,
+  "scene.music": true,
+  "scene.off": false,
   "wall.path": "",
   "wall.dir": "/usr/share/wallpapers",
   "wall.fill": "crop",
@@ -188,6 +199,16 @@
   "island.size": 38,
   "island.bars": true,
   "island.paused": 20,
+  "load.show": "auto",
+  "load.items": [
+   "cpu",
+   "gpu"
+  ],
+  "load.warn": true,
+  "load.hotCpu": 95,
+  "load.hotGpu": 90,
+  "load.mem": 92,
+  "load.disk": 5,
   "island.order": [
    [
     "notif",
@@ -293,7 +314,8 @@
   "quick.sliders": true,
   "launcher.width": 640,
   "launcher.rows": 7,
-  "launcher.recent": true,
+  "launcher.sort": "often",
+  "launcher.pins": [],
   "launcher.calc": true,
   "launcher.prefix": ">",
   "widgets.on": true,
@@ -328,6 +350,14 @@
     "o": {}
    }
   ],
+  "lyrics.on": false,
+  "focus.work": 25,
+  "focus.rest": 5,
+  "focus.long": 15,
+  "focus.quiet": true,
+  "updates.every": "day",
+  "todo.list": [],
+  "todo.done": {},
   "weather.on": false,
   "weather.city": "",
   "weather.place": {},
@@ -350,11 +380,15 @@
   "motion.reduced": false,
   "motion.speed": 1,
   "motion.bounce": 1,
+  "look.drops": true,
   "motion.feel": "click",
   "motion.tilt": true,
   "motion.magnet": true,
   "motion.ripple": true,
   "sfx.on": true,
+  "sfx.set": "auto",
+  "sfx.taps": true,
+  "sfx.panels": true,
   "sfx.volume": 0.35,
   "sfx.ticks": true,
   "sfx.hover": false,
@@ -390,8 +424,6 @@
   "idle.media": true,
   "lock.media": true,
   "lock.notifs": true,
-  "clip.watch": true,
-  "clip.max": 200,
   "shot.dir": "~/Pictures/Screenshots",
   "shot.copy": true,
   "rec.area": "screen",
@@ -402,7 +434,9 @@
   "rec.sound": true,
   "rec.mic": false,
   "rec.tracks": false,
-  "rec.dir": "~/Videos"
+  "rec.dir": "~/Videos",
+  "clip.watch": true,
+  "clip.max": 200
  },
  "style": {
   "blueprint": {
@@ -435,6 +469,21 @@
    "win.blur": true,
    "win.shadow": false
   },
+  "glitch": {
+   "bar.look": "drawers",
+   "bar.width": 26,
+   "bar.gap": 0,
+   "bar.round": 100,
+   "bar.clock": "dots",
+   "win.gapsIn": 4,
+   "win.gapsOut": 10,
+   "win.rounding": 18,
+   "win.border": 1,
+   "win.activeOpacity": 1,
+   "win.inactiveOpacity": 0.95,
+   "win.blur": true,
+   "win.shadow": false
+  },
   "nothing": {
    "bar.look": "drawers",
    "bar.width": 26,
@@ -455,23 +504,35 @@
   "calendar": {
    "face": "month"
   },
+  "cassette": {},
   "clock": {
    "face": "digits",
    "grain": "1",
    "date": true
   },
   "discord": {},
+  "focus": {},
   "glyph": {
    "face": "auto"
+  },
+  "lyrics": {
+   "size": "1",
+   "mid": false
   },
   "media": {
    "face": "disc"
   },
+  "meters": {},
+  "mixer": {},
+  "net": {},
   "note": {},
   "photo": {
    "path": "",
    "every": 0,
    "mono": false
+  },
+  "poster": {
+   "grain": "1"
   },
   "pulse": {
    "core": "art"
@@ -489,10 +550,13 @@
   "system": {
    "one": "cpu"
   },
+  "temps": {},
   "timer": {},
+  "todo": {},
   "toggles": {
    "what": "dnd"
   },
+  "updates": {},
   "volume": {
    "face": "knob",
    "what": "volume"
@@ -500,6 +564,13 @@
   "weather": {
    "feels": false,
    "days": true
+  },
+  "world": {
+   "cities": [
+    "Europe/London",
+    "America/New_York",
+    "Asia/Tokyo"
+   ]
   }
  },
  "perf": {

@@ -10,7 +10,9 @@ Singleton {
     readonly property bool dark: Settings.v.look_mode === "dark"
     // У стекла цвет выбирается отдельно от стиля
     readonly property var glassTint: style.glass.on ? Tint.make(Settings.v.look_glass, dark, dark ? style.dark : style.light) : null
-    readonly property var pal: glassTint ? glassTint.pal : dark ? style.dark : style.light
+    readonly property var glitchTint: style.glitch.on ? Tint.split(Settings.v.look_glitchPal, dark, dark ? style.dark : style.light) : null
+    readonly property var tint: glassTint ?? glitchTint
+    readonly property var pal: tint ? tint.pal : dark ? style.dark : style.light
     property bool dragging: false // цвет ведут пальцем: меняется сразу, без перехода
     property bool settled: false // первые мгновения цвета меняются без перехода
     Timer { running: true; interval: 200; onTriggered: root.settled = true }
@@ -24,11 +26,11 @@ Singleton {
         for (const n in pal) o[n] = Qt.color(pal[n]);
         // Плотность стекла одним ползунком. Ниже порога не пускаем: под текстом должно оставаться достаточно стекла
         if (style.glass.on) for (const n of ["bar", "panel", "card", "raised", "control"]) o[n] = Qt.rgba(o[n].r, o[n].g, o[n].b, frosted ? Math.max(0.72, Math.min(0.96, o[n].a * Settings.v.look_glassDensity)) : Math.max(o[n].a, 0.95));
-        o.glass = style.glass.on ? 1 : 0;
-        o.accent = Qt.color(Settings.v.look_accent || (glassTint ? glassTint.accent : style.accent)); o.inkAccent = Qt.color(glassTint ? Tint.ink(String(o.accent)) : style.inkAccent);
+        o.glass = style.glass.on ? 1 : 0; o.glitch = style.glitch.on && Settings.v.look_glitch ? Math.min(1.5, Settings.v.look_glitchPower) : 0;
+        o.accent = Qt.color(Settings.v.look_accent || (tint ? tint.accent : style.accent)); o.inkAccent = Qt.color(tint ? Tint.ink(String(o.accent)) : style.inkAccent);
         // Свой акцент горит и на включённом, и на ползунках
         if (glassTint && Settings.v.look_accent) { o.solid = o.accent; o.inkSolid = o.inkAccent; }
-        o.warn = glassTint ? Qt.color(glassTint.warn) : o.accent; o.inkWarn = glassTint ? Qt.color(Tint.ink(glassTint.warn)) : o.inkAccent;
+        o.warn = tint ? Qt.color(tint.warn) : o.accent; o.inkWarn = tint ? Qt.color(Tint.ink(tint.warn)) : o.inkAccent;
         const q = Settings.v.look_radius, r = style.radius;
         o.radiusS = r.s * q; o.radiusM = r.m * q; o.radiusL = r.l * q; o.radiusXl = r.xl * q; o.round = style.round * Math.min(1, q + 0.2);
         return o;
@@ -67,6 +69,9 @@ Singleton {
     readonly property color rim: _at("rim")
     readonly property color glint: _at("glint")
     readonly property real glass: _at("glass")
+    readonly property real glitch: _at("glitch")
+    readonly property color splitA: _at("splitA")      // два цвета, на которые расходится картинка
+    readonly property color splitB: _at("splitB")
     readonly property color warn: _at("warn")          // ошибка и «занято»
     readonly property color inkWarn: _at("inkWarn")
     readonly property color clear: "transparent"
@@ -81,6 +86,7 @@ Singleton {
     readonly property real radiusXl: _at("radiusXl")
     readonly property real round: _at("round")
     // Скругление капсулы или круга с высотой h
+    readonly property bool wet: Settings.v.look_drops && style.round > 0.5 && !style.glitch.on      // капли: у «Чертежа» всё прямое, у «Глитча» разрезы
     function pill(h) { return h / 2 * round + Math.min(radiusS * 0.5, h / 2) * (1 - round); }
 
     readonly property int xs: style.space.xs

@@ -12,10 +12,22 @@ Singleton {
     property var images: []
     property point origin: Qt.point(-1, -1)      // откуда разойдётся новая картинка
     readonly property var playlist: Settings.v.wall_playlist
-    readonly property string now: kind === "engine" ? "engine:" + Settings.v.wall_engineId : kind === "image" ? "image:" + path : "dots:"
+    readonly property string now: kind === "engine" ? "engine:" + Settings.v.wall_engineId : kind === "image" ? "image:" + path : kind + ":"
     // Картинка под живыми обоями и вместо них
-    readonly property string still: kind === "dots" ? "" : path !== "" ? path : kind === "engine" ? Engine.info(Settings.v.wall_engineId)?.preview ?? "" : ""
-    function url(p) { return p ? "file://" + p.split("/").map(encodeURIComponent).join("/") : ""; }
+    readonly property string scene: ["slice", "eclipse", "balls"].includes(Theme.style.scene) ? Theme.style.scene : Theme.dark ? "eclipse" : "balls"
+    // Сцена встаёт там, где меньше виджетов: считаем их площадь слева и справа, середина не в счёт
+    readonly property bool left: {
+        const way = Settings.v.scene_side; if (way !== "auto") return way === "left"; if (!Widgets.shown) return false;
+        let s = 0; const mid = Widgets.cols / 2; for (const w of Widgets.saved) { const l = Math.max(0, Math.min(mid - 1, w.x + w.w) - w.x), r = Math.max(0, w.x + w.w - Math.max(mid + 1, w.x)); s += (Math.min(r, w.w) - Math.min(l, w.w)) * w.h; }
+        return s > 1.5;
+    }
+    // Своих обоев нет, и живой фон не выключали: тема может поставить свой
+    readonly property bool free: kind === "theme" || !Settings.v.scene_off && (kind === "dots" || kind === "image" && path === "")
+    function adopt() { if (free && kind !== "theme") set("theme:"); }
+    // Посередине что-то стоит, часы например: сцене надо отойти
+    readonly property bool aside: Widgets.shown && Widgets.saved.some(w => w.x < Widgets.cols / 2 - 0.5 && w.x + w.w > Widgets.cols / 2 + 0.5)
+    readonly property string still: kind === "dots" ? "" : kind === "theme" ? "theme:" + scene + (left ? ":left" : "") : path !== "" ? path : kind === "engine" ? Engine.info(Settings.v.wall_engineId)?.preview ?? "" : ""
+    function url(p) { return p && !p.startsWith("theme:") ? "file://" + p.split("/").map(encodeURIComponent).join("/") : ""; }
     function name(p) { return p.split("/").pop().replace(/\.\w+$/, "").replace(/[_-]+/g, " "); }
     function set(id, x, y) {
         const k = id.slice(0, id.indexOf(":")), v = id.slice(k.length + 1); origin = x === undefined ? Qt.point(-1, -1) : Qt.point(x, y);

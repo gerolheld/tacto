@@ -25,7 +25,7 @@ Item {
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: e => {
-            const d = -(e.angleDelta.y / 120) * root.speed; if (!d || root.maxY <= 0 && !d) return;
+            const d = -(e.angleDelta.y / 120) * root.speed; Ui.roll(root, e.x, e.y); if (!d || root.maxY <= 0 && !d) return;
             const t = Phys.clamp(root.target + d, 0, root.maxY);
             if (t === root.target && root.maxY > 0) y_.kick(d * 3.2);
             root.target = t;

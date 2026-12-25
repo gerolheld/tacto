@@ -44,6 +44,7 @@ TactileSurface {
         x: root._pad + pos.value * (root._run - stretch)
         color: root.checked ? Theme.inkSolid : Theme.text
         Behavior on color { ColorAnimation { duration: Motion.ms(Motion.normalMs) } }
+        Trail { by: pos.velocity * 1.3 }
         // красная искра во включённом состоянии
         Rectangle {
             anchors.centerIn: parent

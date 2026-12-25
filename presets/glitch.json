@@ -1,0 +1,10 @@
+{
+  "name": "Глитч",
+  "about": "Битый экран: разрезанные формы, цвет расходится по краям",
+  "order": 5,
+  "set": {
+    "look.style": "glitch",
+    "look.mode": "dark",
+    "wall.kind": "theme"
+  }
+}

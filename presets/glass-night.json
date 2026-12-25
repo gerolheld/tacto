@@ -9,6 +9,7 @@
     "look.glassDensity": 1.15,
     "motion.speed": 0.8,
     "motion.bounce": 0.6,
-    "widgets.shade": 0.65
+    "widgets.shade": 0.65,
+    "wall.kind": "theme"
   }
 }

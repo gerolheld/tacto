@@ -10,7 +10,7 @@ Part {
     readonly property bool has: Hypr.hasWindow
     readonly property real room: Math.min(Settings.v.bar_titleMax, bar.titleRoom - t)
     readonly property real textLen: room < 40 || !Hypr.activeTitle ? 0 : Math.min(room, label.implicitWidth + 14)
-    want: has ? t + textLen : 0
+    want: has ? t + textLen : bar.edit ? t : 0       // в правке виден и без окна, иначе его не взять
     TactileSurface {
         id: s
         anchors.fill: parent; radius: root.rad(root.t); color: Theme.clear; hoverColor: root.slim ? Theme.clear : root.bar.face; depth: 0.5; magnet: 0.4; ripple: !root.slim
@@ -25,9 +25,11 @@ Part {
                 anchors.centerIn: parent; size: Math.round(root.t * 0.46); cls: Hypr.activeClass
                 layer.enabled: Settings.v.bar_trayMono; layer.effect: MultiEffect { saturation: -1 + s.hoverAmount }
                 onClsChanged: pop.restart()
+                visible: root.has
                 NumberAnimation { id: pop; target: ic; property: "scale"; from: 0.4; to: 1; duration: Motion.ms(Motion.slowMs); easing.type: Easing.OutBack }
             }
         }
+        Icon { visible: !root.has; x: (root.t - width) / 2; y: (root.t - height) / 2 + (root.vert ? parent.height - root.t : 0); name: "window"; size: Math.round(root.t * 0.46); color: root.ink }
         SwapTxt {
             id: label
             readonly property real len: (root.vert ? parent.height : parent.width) - root.t - 12

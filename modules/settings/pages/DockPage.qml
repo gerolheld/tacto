@@ -49,6 +49,6 @@ Column {
             }
         }
     }
-    AutoPage { page: "dock"; skip: ["Дополнительно"]; base: 3 }
-    Fold { note: root.size === "" ? L.t("Сейчас свой размер: ") + Settings.v.dock_size + " px" : L.t("Точный размер, увеличение, задержка"); keys: ["dock.size", "dock.zoom", "dock.delay"]; AutoPage { page: "dock"; only: ["Дополнительно"] } }
+    AutoPage { page: "dock"; base: 3 }
+    readonly property string moreNote: size === "" ? L.t("Сейчас свой размер: ") + Settings.v.dock_size + " px" : ""
 }

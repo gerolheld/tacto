@@ -8,7 +8,8 @@ A desktop shell for Hyprland built with Quickshell: panel, island, dock, widgets
 
 | | |
 |---|---|
-| ![Glass style and quick settings](docs/img/en-glass.webp) | ![Widget menu in settings](docs/img/en-settings.webp) |
+| ![Glitch theme](docs/img/en-glitch.webp) | ![Light theme with a live background](docs/img/en-light.webp) |
+| ![Glass style and quick settings](docs/img/en-glass.webp) | ![Settings window](docs/img/en-settings.webp) |
 | ![Dashboard](docs/img/en-dash.webp) | ![Editing widgets](docs/img/en-widgets.webp) |
 
 ## Install
@@ -53,6 +54,7 @@ tacto switches apps (GTK) between light and dark along with its own theme. It co
 Or use the button: `Super+Z` → About → Check for updates. tacto never looks for updates on its own.
 
 - Settings, widgets, presets and wallpapers stay as they were. If a new version changes a default, you keep the old value.
+- If the new version needs more packages, it lists them and installs them with sudo.
 - A new shortcut never takes a key you already use: it waits in settings.
 - The new version goes to its own folder. If it does not start, the previous one comes back right away, with your settings.
 - To go back yourself: `~/.config/quickshell/tacto/update.sh --back`
@@ -88,7 +90,13 @@ Right-click an empty spot on the desktop, or press and hold, to start editing.
 - Put them anywhere: the grid runs from edge to edge. The panel and the dock always stay on top of widgets.
 - Resize by the right edge, the bottom edge or the corner. The arrow keys with `Shift` resize too.
 - `Super+Z` → Widgets: a menu that shows every widget the way it will look on the desktop, with its size, material and options.
-- Three widgets move with your music. When the sound stops, the waves settle to a flat line and stay still.
+- Spectrum, Pulse, Relief, Poster, Cassette, VU meters and Mixer go with your music. When the sound stops, the waves settle to a flat line and stay still.
+- Lyrics come from [LRCLIB](https://lrclib.net) and are off by default: nothing is requested until you turn them on.
+
+## Themes and PC load
+
+- `Super+Z` → Appearance: Dot, Glass, Blueprint and Glitch, light and dark. A theme can have a live background: Eclipse, Balls or Slice.
+- The island shows processor and graphics load. Click it for graphs, temperatures and the heaviest programs. When it appears and what it warns about: Island → PC load.
 
 ## Screen recording
 
@@ -109,7 +117,7 @@ When you open an issue, add the output of `qs log -p ~/.config/quickshell/tacto`
 
 ## What has been tested and what has not
 
-To be honest: tacto was made on one computer, and this is version 0.9.
+To be honest: tacto was made on one computer, and this is version 0.10.
 
 **Tested:** Hyprland 0.57.2, Quickshell 0.3.2 (both the Arch `quickshell` package and `quickshell-git`), Intel graphics, a desktop computer, CachyOS. Installing, installing again, updating, rolling back a broken update and uninstalling were tested with an empty home folder.
 
@@ -133,11 +141,11 @@ To be honest: tacto was made on one computer, and this is version 0.9.
 
 <details><summary>Arch packages, the installer takes care of them</summary>
 
-Required: `hyprland` `quickshell` `qt6-multimedia` `qt6-svg` `qt6-imageformats` `grim` `imagemagick` `wl-clipboard` `cliphist` `wtype` `hyprpicker` `libnotify` `cava` `curl` `python` `xdg-utils` `xdg-user-dirs` `glib2` `gtk3` `pipewire` `pipewire-pulse` `wireplumber` `upower` `hyprpolkitagent` `iproute2` `pciutils` `libsecret` `kitty` `procps-ng` `xdg-desktop-portal-hyprland`
+Required: `hyprland` `quickshell` `qt6-multimedia` `qt6-multimedia-ffmpeg` `qt6-svg` `qt6-imageformats` `grim` `imagemagick` `wl-clipboard` `cliphist` `wtype` `hyprpicker` `libnotify` `cava` `curl` `python` `xdg-utils` `xdg-user-dirs` `glib2` `gtk3` `pipewire` `pipewire-pulse` `wireplumber` `upower` `hyprpolkitagent` `iproute2` `pciutils` `libsecret` `kitty` `procps-ng` `xdg-desktop-portal-hyprland` `fontconfig`
 
-Unless you use a replacement: `power-profiles-daemon`. If you have an adapter: `bluez`. The installer does not add `networkmanager`, so as not to break your network: without it only the Wi-Fi list stays empty.
+Unless you use a replacement: `power-profiles-daemon`, `noto-fonts-emoji` (emoji font), `xdg-desktop-portal-gtk` (file dialogs), `noto-fonts-cjk` (if your system language is Chinese). If you have an adapter: `bluez`. The installer does not add `networkmanager`, so as not to break your network: without it only the Wi-Fi list stays empty.
 
-Optional: `swappy` (edit screenshots), `gpu-screen-recorder` (screen recording), `slurp` (recording an area), `ddcutil` (monitor brightness), `gnome-keyring` (keeps the Spotify sign-in if you have no other password store), `libarchive` (live wallpaper engine), `noto-fonts-cjk` (Chinese).
+Optional: `swappy` (edit screenshots), `gpu-screen-recorder` (screen recording), `slurp` (recording an area), `ddcutil` (monitor brightness), `gnome-keyring` (keeps the Spotify sign-in if you have no other password store), `libarchive` (live wallpaper engine), `pacman-contrib` (updates widget), `thunar` (if you have no file manager).
 
 </details>
 

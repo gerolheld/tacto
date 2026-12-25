@@ -1,9 +1,10 @@
 {
   "name": "Точка",
   "about": "Чёрный корпус, белые точки, одна красная деталь",
-  "order": 5,
+  "order": 6,
   "set": {
     "look.style": "nothing",
-    "look.mode": "dark"
+    "look.mode": "dark",
+    "wall.kind": "theme"
   }
 }

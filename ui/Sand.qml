@@ -66,6 +66,7 @@ Item {
         function onRunningChanged() { if (Countdown.running && Countdown.left === Countdown.total) root.turns++; root.wake(); }
     }
     Item {
+        layer.enabled: Theme.glitch > 0.01; layer.effect: Fringe { gap: root.cell * 0.24 * Math.min(1.5, Glitch.power) }
         width: root.cols * root.cell; height: root.rows * root.cell; anchors.centerIn: parent; rotation: rot.value
         scale: 1 - Math.abs(Math.sin(rot.value * Math.PI / 180)) * Math.max(0, 1 - (root.width - 20) / height)      // набок ложится целиком, не вылезая за края
         Repeater { // стекло

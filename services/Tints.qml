@@ -28,13 +28,16 @@ Singleton {
     function code(t) { if (!/^#?[0-9a-fA-F]{6}$/.test(t)) return false; set("#" + t.replace("#", "").toUpperCase()); return true; }
     function keep() { if (own && !saved.includes(now)) Settings.set("look.glassSaved", saved.concat([now])); }
     function drop(c) { Settings.set("look.glassSaved", saved.filter(x => x !== c)); if (now === c) set(base); }
-    function eye() { note = ""; dropper.running = true; }
-    function fromWall() { if (!wallFile) { note = L.t("У точечных обоев своего цвета нет"); return; } note = ""; wall.running = true; }
+    // Кому отдать найденный цвет. Без хозяина он становится цветом стекла
+    property var _to: null
+    function _got(c) { if (_to) _to(c.toUpperCase()); else code(c); }
+    function eye(to) { _to = to ?? null; note = ""; dropper.running = true; }
+    function fromWall(to) { _to = to ?? null; if (!wallFile) { note = L.t("У точечных обоев своего цвета нет"); return; } note = ""; wall.running = true; }
 
     Process {
         id: dropper
         command: ["hyprpicker", "--no-fancy", "--format=hex"]
-        stdout: StdioCollector { onStreamFinished: { const m = text.match(/#[0-9a-fA-F]{6}/); if (m) root.code(m[0]); } }
+        stdout: StdioCollector { onStreamFinished: { const m = text.match(/#[0-9a-fA-F]{6}/); if (m) root._got(m[0]); } }
     }
     // У обоев из мастерской берём картинку предпросмотра. Из восьми главных цветов выбираем самый заметный из насыщенных
     Process {
@@ -44,7 +47,7 @@ Singleton {
             onStreamFinished: {
                 let best = "", top = 0;
                 text.split("\n").forEach(l => { const m = l.match(/^\s*(\d+):.*(#[0-9a-fA-F]{6})/); if (!m) return; const q = Tint.hsl(m[2]), w = Number(m[1]) * (0.04 + q.s) * (q.l > 0.1 && q.l < 0.85 ? 1 : 0.15); if (w > top) { top = w; best = m[2]; } });
-                if (best) root.code(best); else root.note = L.t("Не получилось взять цвет с обоев");
+                if (best) root._got(best); else root.note = L.t("Не получилось взять цвет с обоев");
             }
         }
     }

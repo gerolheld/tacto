@@ -141,7 +141,7 @@ Item {
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: Qt.PointingHandCursor
-        onEntered: { root._point(mouseX, mouseY); root._aim(); if (Settings.v.sfx_hover) Sfx.play("tick"); }
+        onEntered: { root._point(mouseX, mouseY); root._aim(); Sfx.play("hover"); }
         onExited: root._aim()
         onPositionChanged: e => { root._point(e.x, e.y); root._aim(); }
         onPressed: e => {
@@ -153,7 +153,7 @@ Item {
         }
         onReleased: e => {
             hold.stop();
-            if (e.button === Qt.LeftButton) { Sfx.play(root.releaseSound); root.released(); }
+            if (e.button === Qt.LeftButton) { Sfx.play(root.releaseSound, 0, root); root.released(); }
             root._aim();
         }
         onCanceled: { hold.stop(); root._held = false; root.released(); root._aim(); }
@@ -167,8 +167,8 @@ Item {
         }
     }
     function touch(x, y) {
-        Sfx.play(pressSound);
-        pressedAt(x, y);
+        Sfx.play(pressSound, 0, root);
+        pressedAt(x, y); Glitch.tap(root.body);
         if (ripple && Motion.ripple) { wave.active = true; (wave.item as Ripple).start(x, y); }
     }
     Timer { id: hold; interval: root.holdMs; onTriggered: { root._held = true; Sfx.play("lift"); root.held(); root._aim(); } }
@@ -179,7 +179,7 @@ Item {
     }
     Keys.onReleased: e => {
         if (!_key || e.isAutoRepeat || (e.key !== Qt.Key_Space && e.key !== Qt.Key_Return && e.key !== Qt.Key_Enter)) return;
-        e.accepted = true; _key = false; Sfx.play(releaseSound); clicked(e);
+        e.accepted = true; _key = false; Sfx.play(releaseSound, 0, root); clicked(e);
     }
     onActiveFocusChanged: if (!activeFocus) _key = false
 }

@@ -13,6 +13,8 @@ Widget {
         anchors.fill: parent; anchors.margins: Theme.l; contentHeight: ed.height; clip: true; boundsBehavior: Flickable.DragOverBounds
         TextEdit {
             id: ed
+            Component.onCompleted: Glitch.guard(ed)
+            Component.onDestruction: Glitch.unguard(ed)
             width: fl.width; height: Math.max(implicitHeight, fl.height); text: root.o.text || ""; color: root.ink; selectionColor: root.mark; selectedTextColor: root.mat === "red" ? Theme.accent : Theme.inkAccent
             font.family: Theme.fontUi; font.pixelSize: Theme.tL; wrapMode: TextEdit.Wrap; selectByMouse: true
             onTextChanged: if (activeFocus) keep.restart()

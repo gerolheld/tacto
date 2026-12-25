@@ -9,6 +9,8 @@ Item {
     property var labels: ({})
     property var icons: ({})
     property bool toggles: true
+    property var heads: ({})         // ключи с # это неподвижные заголовки: { "#start": подпись }
+    readonly property int first: items.length && items[0][0][0] === "#" ? 1 : 0       // выше первого заголовка ставить нельзя
     property real rowH: 46
     signal changed(var items)
     implicitHeight: items.length * rowH
@@ -31,6 +33,7 @@ Item {
             required property string modelData
             readonly property var item: root.items.find(i => i[0] === modelData) ?? [modelData, true]
             readonly property bool mine: root.held === modelData
+            readonly property bool head: modelData[0] === "#"
             width: root.width; height: root.rowH - 4
             z: mine ? 2 : y_.running ? 1 : 0
             y: mine ? drag.py : y_.value
@@ -39,8 +42,9 @@ Item {
             // Наклон считаем от ширины: у длинной строки край уходит на те же несколько точек
             Spring { id: tilt; to: row.mine ? Phys.clamp(drag.vel * 0.02, -1, 1) * Math.min(2.5, 700 / Math.max(1, row.width)) * Motion.tilt / 8 : 0; eps: 0.004 }
             Timer { id: calm; interval: 70; onTriggered: drag.vel = 0 }
+            Txt { visible: row.head; text: root.heads[row.modelData] ?? ""; dim: true; font.pixelSize: Theme.tS; x: Theme.s; anchors.bottom: parent.bottom; anchors.bottomMargin: 6 }
             Rectangle {
-                anchors.fill: parent; radius: Theme.radiusS
+                visible: !row.head; anchors.fill: parent; radius: Theme.radiusS
                 color: row.mine ? Theme.control : over.hovered ? Theme.mix(Theme.raised, Theme.text, 0.05) : Theme.raised
                 Behavior on color { ColorAnimation { duration: Motion.ms(Motion.fastMs) } }
                 scale: 1 + lift.value * 0.025; rotation: tilt.value
@@ -55,12 +59,12 @@ Item {
                 property real py: 0
                 property real off: 0
                 property real vel: 0
-                anchors.fill: parent; anchors.rightMargin: root.toggles ? 70 : 0; preventStealing: true; cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                enabled: !row.head; anchors.fill: parent; anchors.rightMargin: root.toggles ? 70 : 0; preventStealing: true; cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                 onPressed: e => { off = e.y; py = y_.value; root.at = root.order.indexOf(row.modelData); root.held = row.modelData; Sfx.play("lift"); }
                 onPositionChanged: e => {
                     if (!row.mine) return;
                     const t = Phys.clamp(mapToItem(root, e.x, e.y).y - off, -8, root.height - root.rowH + 8); vel = vel * 0.7 + (t - py) * 6; py = t; calm.restart();
-                    const n = Phys.clamp(Math.round(t / root.rowH), 0, root.items.length - 1); if (n !== root.at) { root.at = n; Sfx.play("tick"); }
+                    const n = Phys.clamp(Math.round(t / root.rowH), root.first, root.items.length - 1); if (n !== root.at) { root.at = n; Sfx.play("tick"); }
                 }
                 onReleased: { y_.jump(py); vel = 0; root.drop(); }
                 onCanceled: { root.held = ""; root.at = -1; }

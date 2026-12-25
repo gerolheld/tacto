@@ -52,6 +52,39 @@ function custom(c) {
 }
 function spec(id) { for (var i = 0; i < bases.length; i++) if (bases[i].id === id) return bases[i]; return /^#[0-9a-fA-F]{6}$/.test(id) ? custom(id) : bases[0]; }
 
+// Палитра «Глитча»: a и b это два цвета, на которые расходится картинка, base даёт оттенок фону
+var pairs = [
+    { id: "neon", n: "Неон", a: "#3F78FF", b: "#FF2E55", base: "#4B3F9E" },
+    { id: "ice", n: "Лёд", a: "#35C6F0", b: "#F0476A", base: "#2E6C8C" },
+    { id: "mint", n: "Мята", a: "#3AD6BE", b: "#FF6A8E", base: "#4C6B62" },
+    { id: "sunset", n: "Закат", a: "#A06BFF", b: "#FF8A3D", base: "#7A3E5C" },
+    { id: "lime", n: "Лайм", a: "#8A7BFF", b: "#B4E34A", base: "#4A5640" },
+    { id: "wine", n: "Вино", a: "#FF9A5C", b: "#E5263A", base: "#8A2632" },
+    { id: "ash", n: "Пепел", a: "#8FA3BF", b: "#D8DEE8", base: "#7C828C" }
+];
+var triple = /^#[0-9a-fA-F]{6} #[0-9a-fA-F]{6} #[0-9a-fA-F]{6}$/;
+function pair(id) {
+    for (var i = 0; i < pairs.length; i++) if (pairs[i].id === id) return pairs[i];
+    if (!triple.test(id)) return pairs[0];
+    var p = id.split(" "); return { id: id, n: id, a: p[0], b: p[1], base: p[2] };
+}
+function hasPair(id) { return triple.test(id) || pairs.some(function (p) { return p.id === id; }); }
+// Сдвигает светлоту, пока краска не станет видна на фоне
+function seen(c, ground, need, up) { for (var i = 0; i < 40 && contrast(c, ground) < need; i++) { var q = hsl(c); c = fromHsl(q.h, q.s, Math.max(0, Math.min(1, q.l + (up ? 0.02 : -0.02)))); } return c; }
+// sample: палитра образца (неон) из стиля. У поверхностей меняются только оттенок и насыщенность, яркость прежняя, поэтому текст читается одинаково
+function split(id, dark, sample) {
+    var t = pair(id), out = {}, ref = hsl(pairs[0].base), to = hsl(t.base), k = Math.min(1.1, to.s / Math.max(0.01, ref.s));
+    for (var n in sample) {
+        var p = parse(sample[n]), q = hsl(sample[n]);
+        out[n] = t.id === "neon" ? sample[n] : atLum((to.h + q.h - ref.h + 360) % 360, Math.min(1, q.s * k), lumOf(p.r, p.g, p.b), p.a);
+    }
+    var a = seen(t.a, out.card, dark ? 3.4 : 3.6, dark), b = seen(t.b, out.card, dark ? 4 : 4.2, dark), q = hsl(b);
+    out.splitA = a; out.splitB = b;
+    // Ошибка и «занято»: красным, а рядом с красным акцентом янтарным
+    var warm = q.s > 0.3 && (q.h < 24 || q.h > 325);
+    return { pal: out, accent: b, warn: warm ? (dark ? "#FFB020" : "#8A5A00") : (dark ? "#FF5A68" : "#B3162A") };
+}
+
 // sample: палитра образца (тёмная или светлая) из стиля
 function make(id, dark, sample) {
     var t = spec(id), red = t.id === "red", out = {}, ref = hsl(bases[0].accent);

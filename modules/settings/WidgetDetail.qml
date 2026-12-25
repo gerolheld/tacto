@@ -52,7 +52,7 @@ Card {
     Column {
         id: side
         x: root.narrow ? Theme.l : stage.x + stage.width + Theme.l; y: root.narrow ? stage.y + stage.height + Theme.m : Theme.l; width: root.narrow ? stage.width : parent.width - x - Theme.l; spacing: Theme.xs
-        Txt { width: parent.width; text: root.t?.name ?? ""; kind: "head"; font.pixelSize: Theme.tL }
+        Head { width: parent.width; title: root.t?.name ?? ""; font.pixelSize: Theme.tL }
         Txt { visible: text !== ""; width: parent.width; text: root.t?.about ?? ""; dim: true; font.pixelSize: Theme.tS; wrapMode: Text.Wrap }
         Flow {
             visible: root.placed.length > 0; width: parent.width; spacing: 5; topPadding: Theme.xs

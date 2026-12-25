@@ -30,7 +30,9 @@ PanelWindow {
     readonly property bool whole: edit || !(Engine.showing && Settings.v.wall_engineMouse)
     mask: Region { item: win.whole ? all : null; regions: spots.instances }
     Variants { id: spots; model: win.whole ? [] : Widgets.list; Region { required property var modelData; x: grid.x + modelData.x * grid.step; y: grid.y + modelData.y * grid.step; width: grid.px(modelData.w); height: grid.px(modelData.h) } }
-    Item { id: all; anchors.fill: parent; HoverHandler { id: eye; onPointChanged: Widgets.cursor = eye.point.position; onHoveredChanged: if (!hovered) Widgets.cursor = Qt.point(-1, -1) } }
+    Item { id: all; anchors.fill: parent }
+    // Курсор над столом. Слушает само окно: соседние слои до отдельного элемента наведение не пропускают
+    HoverHandler { id: eye; parent: win.contentItem; onPointChanged: if (hovered) Widgets.cursor = eye.point.position; onHoveredChanged: if (!hovered) Widgets.cursor = Qt.point(-1, -1) }
     readonly property real dock: Settings.v.dock_on && Settings.v.dock_hide !== "always" ? Settings.v.dock_size * 1.36 + 7 : 0     // док стоит на пустом столе
     readonly property bool busy: edit && (grid.dragging || !!Widgets.preview || field.boxing)     // тащат или тянут: кнопки уступают место
     property string opened: ""       // чей раскрыт список настроек
@@ -192,7 +194,7 @@ PanelWindow {
         Column {
             id: col
             x: Theme.l; y: Theme.l; width: parent.width - Theme.l * 2; spacing: Theme.xs
-            Txt { text: opt.keepT?.name ?? ""; kind: "head"; font.pixelSize: Theme.tL }
+            Head { title: opt.keepT?.name ?? ""; font.pixelSize: Theme.tL }
             Repeater { model: (opt.keepT?.settings ?? []).concat(opt.keepT ? Widgets.common : []); OptRow { required property var modelData; it: modelData; val: Widgets.opts(Widgets.get(opt.keepId))[modelData.k]; onPut: v => Widgets.opt(opt.keepId, modelData.k, v) } }
         }
     }

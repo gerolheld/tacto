@@ -1,7 +1,7 @@
 {
   "name": "Минимум",
   "about": "Ничего лишнего: без островка, винтов и эффектов",
-  "order": 7,
+  "order": 8,
   "set": {
     "look.style": "nothing",
     "look.mode": "dark",

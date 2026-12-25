@@ -25,7 +25,7 @@ Singleton {
         "input.follow_mouse": "input.follow", "input.repeat_rate": "input.repeatRate", "input.repeat_delay": "input.repeatDelay", "input.numlock_by_default": "input.numlock" })
     readonly property var _all: ({
         "general.gaps_in": String(v.win_gapsIn), "general.gaps_out": String(v.win_gapsOut), "general.border_size": String(v.win_border),
-        "general.col.active_border": _col(Theme.glassTint ? Theme.want.accent : st.active), "general.col.inactive_border": _col(Theme.glassTint ? Theme.want.line : st.inactive), "general.layout": "'" + v.win_layout + "'",
+        "general.col.active_border": _col(Theme.tint ? Theme.want.accent : st.active), "general.col.inactive_border": _col(Theme.tint ? Theme.want.line : st.inactive), "general.layout": "'" + v.win_layout + "'",
         "decoration.rounding": String(v.win_rounding), "decoration.active_opacity": _n(v.win_activeOpacity), "decoration.inactive_opacity": _n(v.win_inactiveOpacity),
         "decoration.blur.enabled": String(v.win_blur), "decoration.blur.size": String(v.win_blurSize), "decoration.blur.passes": String(v.win_blurPasses),
         "decoration.shadow.enabled": String(v.win_shadow), "animations.enabled": String(v.win_anim),
