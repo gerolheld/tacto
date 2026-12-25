@@ -1,0 +1,11 @@
+{
+  "name": "Голубое стекло",
+  "about": "Прозрачное, с лёгким голубым оттенком",
+  "order": 1,
+  "set": {
+    "look.style": "glass",
+    "look.mode": "dark",
+    "look.glass": "blue",
+    "look.glassDensity": 0.9
+  }
+}

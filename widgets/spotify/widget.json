@@ -1,0 +1,1 @@
+{ "name": "Spotify", "icon": "note", "about": "Только Spotify: пластинка, перемотка, любимое", "sizes": [[1,1],[2,1],[2,2],[4,2]], "start": [4,2], "settings": [ { "k": "volume", "t": "bool", "d": true, "n": "Громкость внутри Spotify колесом" } ] }

@@ -1,0 +1,34 @@
+import QtQuick
+import qs.core
+import qs.ui
+
+// Маленький живой образец стиля: рисуется его же цветами и формами.
+TactileSurface {
+    id: root
+    property var info: ({})
+    property bool on: false
+    readonly property var st: info.raw
+    property var p: st.glass.on && Theme.glassTint ? Theme.pal : Theme.dark ? st.dark : st.light
+    property color mark: st.glass.on && Theme.glassTint ? Theme.accent : st.accent
+    readonly property real rr: st.round
+    width: 252; height: 178; radius: Theme.radiusL
+    color: Theme.card; lineColor: on ? Theme.text : Theme.clear
+    Rectangle {
+        x: Theme.s; y: Theme.s; width: parent.width - Theme.s * 2; height: 112; radius: Theme.radiusM; color: root.p.base; clip: true
+        Rectangle { width: 24; height: parent.height; color: root.p.bar
+            Column { x: 7; y: 10; spacing: 5; Repeater { model: 3; Rectangle { required property int index; width: 10; height: index === 1 ? 20 : 10; radius: 5 * root.rr; color: index === 1 ? root.p.solid : root.p.control } } }  // тема:ok форма образца
+            Rectangle { x: 8; y: 94; width: 8; height: 8; radius: 4 * root.rr; color: root.mark }  // тема:ok форма образца
+        }
+        Rectangle {
+            x: 38; y: 14; width: 112; height: 50; radius: root.st.radius.m * 0.7; color: root.p.card
+            DotText { visible: root.st.bar.clock === "dots"; anchors.centerIn: parent; text: "12:45"; cell: 3; onColor: root.p.text; accentColor: root.mark; redChars: ":" }
+            Text { visible: root.st.bar.clock !== "dots"; anchors.centerIn: parent; text: "12:45"; color: root.p.text; font.family: root.st.fonts.head; font.pixelSize: Theme.tL; font.bold: true }
+        }
+        Rectangle { x: 158; y: 14; width: 60; height: 50; radius: root.st.radius.m * 0.7; color: root.p.solid; Rectangle { anchors.centerIn: parent; width: 16; height: 16; radius: 8 * root.rr; color: root.mark } }  // тема:ok форма образца
+        Rectangle { x: 38; y: 74; width: 112; height: 18; radius: 9 * root.rr; color: root.p.control; Rectangle { width: 66; height: 18; radius: 9 * root.rr; color: root.p.solid } }  // тема:ok форма образца
+        Rectangle { x: 158; y: 74; width: 34; height: 18; radius: 9 * root.rr; color: root.p.solid; Rectangle { x: 18; y: 3; width: 12; height: 12; radius: 6 * root.rr; color: root.p.inkSolid } }  // тема:ok форма образца
+    }
+    Txt { x: Theme.m; y: 126; text: L.t(root.info.name); strong: true }
+    Txt { x: Theme.m; y: 146; width: parent.width - Theme.m * 2; text: L.t(root.info.about); dim: true; font.pixelSize: Theme.tS }
+    Icon { x: parent.width - width - Theme.m; y: 126; name: "check"; size: 18; color: Theme.accent; scale: root.on ? 1 : 0; Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutBack } } }
+}

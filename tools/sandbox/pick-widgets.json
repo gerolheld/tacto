@@ -1,0 +1,8 @@
+{ "title": "Виджеты", "side": "right", "walls": ["/usr/share/wallpapers/cachyos-wallpapers/Abstract.png", "/usr/share/wallpapers/cachyos-wallpapers/BlueFeathers.png", "/usr/share/wallpapers/cachyos-wallpapers/BlueLady.png"], "hint": "Води мышью, щёлкай, крути колесо. Пластинку можно вертеть рукой, песочные часы перевернуть.",
+  "items": [
+    { "n": "Приборы", "about": "Разные предметы: перфорация, белый пластик, металл, красная капсула", "weather": "rain", "set": { "widgets.look": "gear", "widgets.cell": 132, "widgets.gap": 14 },
+      "layout": [["clock",0,0,4,2],["media",0,2,2,2],["glyph",2,2,2,2],["calendar",0,4,2,2],["timer",2,4,1,2],["volume",3,4,1,1],["toggles",3,5,1,1,{"what":"dnd"}],["system",0,6,2,1],["weather",2,6,2,1]] },
+    { "n": "Рой", "about": "Без карточек: точки парят прямо на обоях", "weather": "snow", "set": { "widgets.look": "swarm", "widgets.cell": 132, "widgets.gap": 14 },
+      "layout": [["clock",0,0,6,2,{"grain":"2"}],["glyph",0,2.5,2,2],["media",2.5,2.5,4,2],["weather",0,5,4,2],["timer",4.5,5,1,2],["volume",5.5,5.5,1,1]] },
+    { "n": "Плакат", "about": "Плотный цветной блок, огромные цифры, прямые углы", "weather": "clear", "set": { "widgets.look": "poster", "widgets.cell": 144, "widgets.gap": 4 },
+      "layout": [["clock",0,0,3,4],["calendar",3,0,2,2,{"face":"leaf"}],["media",3,2,2,2],["glyph",0,4,2,2],["volume",2,4,1,2,{"face":"fill"}],["timer",3,4,1,2],["toggles",4,4,1,1,{"what":"dnd"}],["toggles",4,5,1,1,{"what":"mode"}],["system",0,6,2,1],["weather",2,6,2,1],["toggles",4,6,1,1,{"what":"wall"}]] } ] }

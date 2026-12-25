@@ -1,0 +1,5 @@
+{ "title": "Стекло", "side": "right", "stage": true, "hint": "Открой Alt+A, Alt+R, Alt+Z, Alt+B. Столы 1, 2, 4, 5 с окнами.",
+  "items": [
+    { "n": "Стекло", "about": "Тёмно-красное стекло, виджеты «Рой» как сейчас", "set": { "look.style": "glass", "widgets.look": "swarm" } },
+    { "n": "Стекло и карточки", "about": "То же, виджеты на стеклянных карточках", "set": { "look.style": "glass", "widgets.look": "plain" } },
+    { "n": "Как сейчас", "about": "Стиль «Точка», для сравнения", "set": { "look.style": "nothing", "widgets.look": "swarm" } } ] }

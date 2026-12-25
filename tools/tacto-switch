@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Скорая помощь / first aid: tacto-switch tacto | safe | restart | unlock | status
+#   tacto      включить tacto / turn tacto on
+#   safe       Hyprland с твоими сочетаниями, без оболочки / Hyprland with your own shortcuts, no shell
+#   restart    перезапустить оболочку / restart the shell
+#   unlock     открыть экран, если он закрыт и не открывается / open a lock screen that is stuck
+#   status     что работает сейчас / what is running now
+#   caelestia  вернуть Caelestia, если она была у тебя раньше и ещё установлена / go back to Caelestia, if you had it
+# Работает и из TTY (Ctrl+Alt+F3). Меняет одну-две строки в ~/.config/hypr, прежние файлы сначала копирует.
+set -euo pipefail
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/setup/lib.sh"
+H="${TACTO_HYPR_DIR:-$HYPR}"; HYPR="$H"; TEST="${TACTO_HYPR_DIR:+1}"      # с TACTO_HYPR_DIR работает на копии и сеанс не трогает
+MAIN="$H/hyprland.lua"; AUTO="$H/config/autostart.lua"
+OFF='-- выключил tacto-switch: '
+[ -f "$MAIN" ] || die "не нашёл $MAIN" "$MAIN not found"
+has_auto() { [ -f "$AUTO" ]; }        # файл с автозапуском Caelestia есть не у всех
+LIVE=""; [ -n "$TEST" ] || ! one_session || LIVE=1
+now() { if grep -qE '^[^-]*tacto/hypr' "$MAIN"; then echo tacto; elif has_auto && grep -E 'caelestia shell' "$AUTO" | grep -qvE '^\s*--'; then echo caelestia; else echo safe; fi; }
+again() { start_shell || { warn "Оболочка не запустилась. Прежняя версия: ~/.config/quickshell/tacto/update.sh --back, без оболочки: tacto-switch safe" "The shell did not start. Previous version: ~/.config/quickshell/tacto/update.sh --back, without the shell: tacto-switch safe"; return 1; }; }
+
+case "${1:-status}" in
+    status) say "Сейчас: $(now)" "Now: $(now)"
+        [ -z "$LIVE" ] || if [ -n "$(shell_pids)" ]; then say "Оболочка запущена" "The shell is running"; else say "Оболочка не запущена" "The shell is not running"; fi; exit 0;;
+    restart|unlock) [ -n "$LIVE" ] || die "Hyprland не запущен" "Hyprland is not running"
+        stop_shell
+        if [ "$1" = unlock ]; then
+            # Метка замка: пока она есть, новая оболочка снова закроет экран. Hyprland замечает уход прежней не сразу
+            rm -f -- "$STATE/locked"
+            for _ in 1 2 3 4 5 6; do sleep 0.5; hyprctl eval 'hl.clear_crashed_lockscreen()' >/dev/null || true; [ "$(hyprctl locked 2>/dev/null)" = true ] || break; done
+            if [ "$(hyprctl locked 2>/dev/null)" = true ]; then warn "Hyprland не снял замок. Останется войти заново: hyprctl dispatch 'hl.dsp.exit()'" "Hyprland did not release the lock. What remains is a new login: hyprctl dispatch 'hl.dsp.exit()'"; else say "Экран открыт" "The screen is open"; fi
+        fi
+        again || exit 1; say "Оболочка работает" "The shell is running"; exit 0;;
+    tacto|caelestia|safe) want="$1";;
+    *) sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 1;;
+esac
+[ "$want" != caelestia ] || [ -n "$TEST" ] || { has_auto && command -v caelestia >/dev/null; } || die "Caelestia не установлена, есть tacto и safe" "Caelestia is not installed, there are tacto and safe"
+[ "$want" != tacto ] || [ -f "$LINK/shell.qml" ] || die "нет ~/.config/quickshell/tacto" "no ~/.config/quickshell/tacto"
+[ "$want" != "$(now)" ] || { say "Уже $want" "Already $want"; exit 0; }
+[ "$want" = tacto ] || [ -z "$LIVE" ] || ! locked || die "Экран заблокирован tacto. Сначала tacto-switch unlock." "tacto is holding the screen lock. Run tacto-switch unlock first."
+[ -w "$MAIN" ] || die "$(short "$MAIN") только для чтения, строку tacto в нём поправь сам: $LINE" "$(short "$MAIN") is read-only, edit the tacto line in it yourself: $LINE"
+
+keep="$(backup_dir hypr)"; [ -z "$TEST" ] || keep="$H/keep-$(date +%s%N)"
+mkdir -p "$keep"; cp -p "$MAIN" "$keep/"; ! has_auto || cp -p "$AUTO" "$keep/"
+back() { cat "$keep/hyprland.lua" > "$MAIN"; ! has_auto || cat "$keep/autostart.lua" > "$AUTO"; die "$1. Вернул всё как было" "$2. Everything was put back"; }
+conf_check; ERR0="$CONF_ERR"
+
+# Наша строка в hyprland.lua, с меткой или без неё
+grep -vE '^[^-]*quickshell/tacto/hypr/live\.lua|-- tacto/hypr$' "$keep/hyprland.lua" > "$MAIN" || true; [ "$want" != tacto ] || printf '%s\n' "$LINE" >> "$MAIN"
+# Строка запуска Caelestia: закомментировать или вернуть
+if ! has_auto; then :; elif [ "$want" = caelestia ]; then sed "s|^\(\s*\)$OFF|\1|" "$keep/autostart.lua" > "$AUTO"; else sed "/^\s*hl\.exec_cmd(\"caelestia shell/s|^\(\s*\)|\1$OFF|" "$keep/autostart.lua" > "$AUTO"; fi
+[ "$(now)" = "$want" ] || back "Правка не сработала" "The edit did not work"
+# Мешают только новые ошибки: safe нужен как раз тогда, когда в настройках уже что-то сломано
+conf_same "$ERR0" || back "Hyprland не принял настройки" "Hyprland rejected the config"
+
+if [ -n "$LIVE" ]; then
+    [ "$want" = caelestia ] || qs -c caelestia kill >/dev/null 2>&1 || true
+    stop_shell; hyprctl reload >/dev/null || true; sleep 0.5
+    case "$want" in
+        tacto) again || true;;
+        caelestia) hyprctl dispatch "hl.dsp.exec_cmd('caelestia shell -d')" >/dev/null || true;;
+        safe) hyprctl dispatch "hl.dsp.exec_cmd('kitty')" >/dev/null || true;;
+    esac
+fi
+say "Готово: $want. Прежние файлы: $(short "$keep")" "Done: $want. Previous files: $(short "$keep")"

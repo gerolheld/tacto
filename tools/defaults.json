@@ -1,0 +1,551 @@
+{
+ "version": 1,
+ "set": {
+  "look.style": "nothing",
+  "look.glass": "red",
+  "look.glassSaved": [],
+  "look.glassDensity": 1,
+  "look.presetPrev": {},
+  "look.presetLayout": {},
+  "look.presetMine": {},
+  "look.lang": "auto",
+  "look.mode": "dark",
+  "look.accent": "",
+  "look.fontScale": 1,
+  "look.dotHeads": true,
+  "look.radius": 1,
+  "look.hardware": true,
+  "look.syncApps": true,
+  "wall.kind": "image",
+  "wall.path": "",
+  "wall.dir": "/usr/share/wallpapers",
+  "wall.fill": "crop",
+  "wall.dim": 0,
+  "wall.shuffleMin": 0,
+  "wall.playlist": [],
+  "wall.engineId": "",
+  "wall.engineLibrary": "~/.local/share/Steam",
+  "wall.engineVolume": 0,
+  "wall.engineMouse": true,
+  "wall.engineProps": {},
+  "bar.look": "drawers",
+  "bar.side": "left",
+  "bar.length": "full",
+  "bar.align": "center",
+  "bar.freeVert": false,
+  "bar.freeX": 0.5,
+  "bar.freeY": 0.94,
+  "bar.hide": "never",
+  "bar.hideMs": 500,
+  "bar.width": 26,
+  "bar.gap": 0,
+  "bar.space": 4,
+  "bar.round": 100,
+  "bar.opacity": 1,
+  "bar.titleMax": 260,
+  "bar.clock": "dots",
+  "bar.date": true,
+  "bar.lines": false,
+  "bar.dots": false,
+  "bar.wsLook": "dots",
+  "bar.lead": "layout",
+  "bar.calm": true,
+  "bar.wsCount": 8,
+  "bar.wsWindows": false,
+  "bar.wsScroll": true,
+  "bar.volScroll": true,
+  "bar.briScroll": true,
+  "bar.popouts": true,
+  "bar.trayMono": true,
+  "bar.trayHidden": [],
+  "bar.parts": [
+   {
+    "id": "clock",
+    "on": true,
+    "zone": "start"
+   },
+   {
+    "id": "title",
+    "on": true,
+    "zone": "start"
+   },
+   {
+    "id": "desks",
+    "on": true,
+    "zone": "center"
+   },
+   {
+    "id": "spotify",
+    "on": true,
+    "zone": "end"
+   },
+   {
+    "id": "discord",
+    "on": true,
+    "zone": "end"
+   },
+   {
+    "id": "tray",
+    "on": true,
+    "zone": "end"
+   },
+   {
+    "id": "logo",
+    "on": true,
+    "zone": "end"
+   },
+   {
+    "id": "power",
+    "on": true,
+    "zone": "end"
+   },
+   {
+    "id": "status",
+    "on": true,
+    "zone": "end"
+   }
+  ],
+  "bar.drawers": [
+   {
+    "id": "logo",
+    "on": false,
+    "zone": "start"
+   },
+   {
+    "id": "clock",
+    "on": true,
+    "zone": "start"
+   },
+   {
+    "id": "desks",
+    "on": true,
+    "zone": "center"
+   },
+   {
+    "id": "spotify",
+    "on": false,
+    "zone": "end"
+   },
+   {
+    "id": "discord",
+    "on": false,
+    "zone": "end"
+   },
+   {
+    "id": "volume",
+    "on": false,
+    "zone": "end"
+   },
+   {
+    "id": "net",
+    "on": false,
+    "zone": "end"
+   },
+   {
+    "id": "power",
+    "on": false,
+    "zone": "end"
+   },
+   {
+    "id": "status",
+    "on": true,
+    "zone": "end"
+   }
+  ],
+  "bar.sets": [],
+  "bar.status": [
+   [
+    "lock",
+    true
+   ],
+   [
+    "volume",
+    true
+   ],
+   [
+    "mic",
+    false
+   ],
+   [
+    "layout",
+    true
+   ],
+   [
+    "net",
+    true
+   ],
+   [
+    "bt",
+    false
+   ],
+   [
+    "perf",
+    true
+   ]
+  ],
+  "island.on": true,
+  "island.over": "strip",
+  "island.size": 38,
+  "island.bars": true,
+  "island.paused": 20,
+  "island.order": [
+   [
+    "notif",
+    true
+   ],
+   [
+    "osd",
+    true
+   ],
+   [
+    "record",
+    true
+   ],
+   [
+    "timer",
+    true
+   ],
+   [
+    "music",
+    true
+   ],
+   [
+    "discord",
+    true
+   ],
+   [
+    "mic",
+    true
+   ],
+   [
+    "layout",
+    true
+   ],
+   [
+    "desk",
+    true
+   ],
+   [
+    "perf",
+    true
+   ]
+  ],
+  "spotify.on": true,
+  "spotify.clientId": "",
+  "discord.on": true,
+  "dock.on": true,
+  "dock.hide": "always",
+  "dock.delay": 450,
+  "dock.size": 34,
+  "dock.zoom": 1.2,
+  "dock.mono": false,
+  "dock.launcher": true,
+  "dock.running": true,
+  "dock.games": true,
+  "dock.gamePins": [],
+  "dock.previews": true,
+  "dock.pins": [],
+  "quick.width": 420,
+  "quick.side": "left",
+  "quick.tiles": [
+   [
+    "net",
+    2
+   ],
+   [
+    "sound",
+    2
+   ],
+   [
+    "dnd",
+    1
+   ],
+   [
+    "mode",
+    1
+   ],
+   [
+    "perf",
+    1
+   ],
+   [
+    "awake",
+    1
+   ],
+   [
+    "record",
+    1
+   ],
+   [
+    "shot",
+    1
+   ],
+   [
+    "wall",
+    1
+   ],
+   [
+    "settings",
+    1
+   ]
+  ],
+  "quick.media": true,
+  "quick.sliders": true,
+  "launcher.width": 640,
+  "launcher.rows": 7,
+  "launcher.recent": true,
+  "launcher.calc": true,
+  "launcher.prefix": ">",
+  "widgets.on": true,
+  "widgets.look": "swarm",
+  "widgets.life": "full",
+  "widgets.shade": 0.5,
+  "widgets.cell": 132,
+  "widgets.gap": 14,
+  "widgets.density": "4",
+  "widgets.whole": false,
+  "widgets.sets": [],
+  "widgets.opacity": 0.94,
+  "widgets.layout": [
+   {
+    "id": "w1",
+    "type": "clock",
+    "x": 3.5,
+    "y": 1.5,
+    "w": 6,
+    "h": 2,
+    "o": {
+     "grain": "2"
+    }
+   },
+   {
+    "id": "w2",
+    "type": "volume",
+    "x": 12,
+    "y": 6.25,
+    "w": 1,
+    "h": 1,
+    "o": {}
+   }
+  ],
+  "weather.on": false,
+  "weather.city": "",
+  "weather.place": {},
+  "weather.unit": "c",
+  "win.own": false,
+  "win.leave": [],
+  "win.gapsIn": 4,
+  "win.gapsOut": 10,
+  "win.rounding": 16,
+  "win.border": 1,
+  "win.activeOpacity": 1,
+  "win.inactiveOpacity": 0.94,
+  "win.blur": true,
+  "win.blurSize": 6,
+  "win.blurPasses": 2,
+  "win.shadow": false,
+  "win.anim": true,
+  "win.layout": "dwindle",
+  "motion.on": true,
+  "motion.reduced": false,
+  "motion.speed": 1,
+  "motion.bounce": 1,
+  "motion.feel": "click",
+  "motion.tilt": true,
+  "motion.magnet": true,
+  "motion.ripple": true,
+  "sfx.on": true,
+  "sfx.volume": 0.35,
+  "sfx.ticks": true,
+  "sfx.hover": false,
+  "sfx.notify": true,
+  "perf.profile": "full",
+  "perf.pause": true,
+  "perf.enterMs": 1000,
+  "perf.exitMs": 800,
+  "perf.wallMs": 5000,
+  "keys.map": {},
+  "perf.apps": [],
+  "perf.matrix": {},
+  "display.mode": "",
+  "display.modes": {},
+  "display.briStep": 5,
+  "input.sensitivity": 0,
+  "input.accel": "flat",
+  "input.natural": false,
+  "input.follow": true,
+  "input.repeatRate": 25,
+  "input.repeatDelay": 600,
+  "input.numlock": false,
+  "notif.dnd": false,
+  "notif.place": "tr",
+  "notif.time": 6,
+  "notif.max": 4,
+  "notif.keep": 100,
+  "osd.on": true,
+  "osd.look": "glyph",
+  "idle.screen": 0,
+  "idle.lock": 0,
+  "idle.sleep": 0,
+  "idle.media": true,
+  "lock.media": true,
+  "lock.notifs": true,
+  "clip.watch": true,
+  "clip.max": 200,
+  "shot.dir": "~/Pictures/Screenshots",
+  "shot.copy": true,
+  "rec.area": "screen",
+  "rec.fps": "60",
+  "rec.quality": "very_high",
+  "rec.codec": "auto",
+  "rec.cursor": true,
+  "rec.sound": true,
+  "rec.mic": false,
+  "rec.tracks": false,
+  "rec.dir": "~/Videos"
+ },
+ "style": {
+  "blueprint": {
+   "bar.look": "drawers",
+   "bar.width": 26,
+   "bar.gap": 0,
+   "bar.round": 0,
+   "bar.clock": "text",
+   "win.gapsIn": 5,
+   "win.gapsOut": 12,
+   "win.rounding": 2,
+   "win.border": 1,
+   "win.activeOpacity": 1,
+   "win.inactiveOpacity": 0.96,
+   "win.blur": true,
+   "win.shadow": false
+  },
+  "glass": {
+   "bar.look": "drawers",
+   "bar.width": 26,
+   "bar.gap": 0,
+   "bar.round": 100,
+   "bar.clock": "dots",
+   "win.gapsIn": 4,
+   "win.gapsOut": 10,
+   "win.rounding": 16,
+   "win.border": 1,
+   "win.activeOpacity": 1,
+   "win.inactiveOpacity": 0.94,
+   "win.blur": true,
+   "win.shadow": false
+  },
+  "nothing": {
+   "bar.look": "drawers",
+   "bar.width": 26,
+   "bar.gap": 0,
+   "bar.round": 100,
+   "bar.clock": "dots",
+   "win.gapsIn": 4,
+   "win.gapsOut": 10,
+   "win.rounding": 16,
+   "win.border": 1,
+   "win.activeOpacity": 1,
+   "win.inactiveOpacity": 0.94,
+   "win.blur": true,
+   "win.shadow": false
+  }
+ },
+ "widget": {
+  "calendar": {
+   "face": "month"
+  },
+  "clock": {
+   "face": "digits",
+   "grain": "1",
+   "date": true
+  },
+  "discord": {},
+  "glyph": {
+   "face": "auto"
+  },
+  "media": {
+   "face": "disc"
+  },
+  "note": {},
+  "photo": {
+   "path": "",
+   "every": 0,
+   "mono": false
+  },
+  "pulse": {
+   "core": "art"
+  },
+  "relief": {
+   "grain": "1"
+  },
+  "spectrum": {
+   "face": "up",
+   "grain": "1"
+  },
+  "spotify": {
+   "volume": true
+  },
+  "system": {
+   "one": "cpu"
+  },
+  "timer": {},
+  "toggles": {
+   "what": "dnd"
+  },
+  "volume": {
+   "face": "knob",
+   "what": "volume"
+  },
+  "weather": {
+   "feels": false,
+   "days": true
+  }
+ },
+ "perf": {
+  "full": {
+   "shellAnim": "all",
+   "winFx": "all",
+   "gaps": "yes",
+   "widgets": "yes",
+   "visualizer": "yes",
+   "wall": "60",
+   "sounds": "yes",
+   "notifs": "all",
+   "power": "balanced"
+  },
+  "balance": {
+   "shellAnim": "all",
+   "winFx": "light",
+   "gaps": "yes",
+   "widgets": "yes",
+   "visualizer": "visible",
+   "wall": "30",
+   "sounds": "yes",
+   "notifs": "all",
+   "power": "balanced"
+  },
+  "game": {
+   "shellAnim": "short",
+   "winFx": "none",
+   "gaps": "no",
+   "widgets": "no",
+   "visualizer": "no",
+   "wall": "stop",
+   "sounds": "yes",
+   "notifs": "all",
+   "power": "performance"
+  },
+  "eco": {
+   "shellAnim": "short",
+   "winFx": "none",
+   "gaps": "yes",
+   "widgets": "rare",
+   "visualizer": "no",
+   "wall": "still",
+   "sounds": "yes",
+   "notifs": "all",
+   "power": "power-saver"
+  }
+ }
+}

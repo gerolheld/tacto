@@ -1,0 +1,119 @@
+//@ pragma AppId tacto
+//@ pragma Env QSG_DISTANCEFIELD_ANTIALIASING=gray
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Hyprland
+import qs.core
+import qs.services
+import "modules/showcase"
+import "modules/bar"
+import "modules/settings"
+import "modules/notifs"
+import "modules/osd"
+import "modules/quick"
+import "modules/launcher"
+import "modules/widgets"
+import "modules/dash"
+import "modules/wall"
+import "modules/clip"
+import "modules/emoji"
+import "modules/shot"
+import "modules/power"
+import "modules/lock"
+import "modules/island"
+import "modules/dock"
+import "core/phys.js" as Phys
+
+ShellRoot {
+    settings.watchFiles: true
+    Connections { target: Quickshell; function onReloadCompleted() { Quickshell.inhibitReloadPopup(); } }
+    Variants { model: Quickshell.screens; Backdrop {} }
+    LazyLoader { active: !Bars.drawers; Variants { model: Quickshell.screens; Bar {} } }
+    LazyLoader { active: Bars.drawers; Variants { model: Quickshell.screens; Drawers {} } }
+    LazyLoader { active: Widgets.shown; Variants { model: Quickshell.screens; Desk {} } }
+    LazyLoader { active: Ctl.showcase; Showcase {} }
+    LazyLoader { active: Env.sandbox; Pick {} }
+    LazyLoader { active: Ctl.settings; SettingsWindow {} }
+    LazyLoader { active: Isle.on; Island {} }
+    LazyLoader { active: Settings.v.dock_on; Dock {} }
+    Toasts {}
+    Osd {}
+    QuickPanel {}
+    Launcher {}
+    Dash {}
+    ClipPanel {}
+    EmojiPanel {}
+    PowerPanel {}
+    Shot {}
+    Lock {}
+    Idle {}
+    LazyLoader { active: Display.pending !== ""; ModeConfirm {} }
+    // После закрытия панели возвращаем память
+    Timer { interval: 4000; running: Ctl.panel === "" && !Ctl.settings; onTriggered: gc() }
+    Component.onCompleted: { Power.applied; Bright.available; Care.done; HyprConf.path; Games.want; Notifs.count; AppTheme.key; Battery.has; Helpers.seen; Binds.lua; }
+
+    // Горячие клавиши живут здесь, а не в синглтонах: иначе Quickshell падает при выходе
+    component Key: GlobalShortcut { appid: "tacto" }
+    Key { name: "dock"; description: "Показать док"; onPressed: Ctl.dock() }
+    Key { name: "perf"; description: "Режим производительности"; onPressed: Perf.toggle() }
+    Key { name: "island"; description: "Раскрыть островок"; onPressed: Isle.toggle() }
+    Key { name: "locks"; description: "Обновить Caps Lock и Num Lock"; onPressed: Hypr.refreshKeys(); onReleased: Hypr.refreshKeys() }
+    Key { name: "settings"; description: "Окно настроек"; onPressed: Ctl.toggleSettings() }
+    Key { name: "launcher"; description: "Лаунчер"; onPressed: Ctl.toggle("launcher") }
+    Key { name: "quick"; description: "Быстрые настройки и уведомления"; onPressed: Ctl.toggle("quick") }
+    Key { name: "dash"; description: "Дашборд"; onPressed: Ctl.toggle("dash") }
+    Key { name: "clipboard"; description: "Буфер обмена"; onPressed: Ctl.toggle("clip") }
+    Key { name: "emoji"; description: "Эмодзи"; onPressed: Ctl.toggle("emoji") }
+    Key { name: "power"; description: "Меню питания"; onPressed: Ctl.toggle("power") }
+    Key { name: "lock"; description: "Заблокировать экран"; onPressed: Ctl.locked = true }
+    Key { name: "shotArea"; description: "Снимок области"; onPressed: Ctl.shot("area") }
+    Key { name: "shotScreen"; description: "Снимок экрана"; onPressed: Ctl.shot("screen") }
+    Key { name: "wallpaper"; description: "Сменить обои"; onPressed: Ctl.nextWallpaper() }
+    Key { name: "playPause"; description: "Пауза плеера"; onPressed: Players.toggle() }
+    Key { name: "playNext"; description: "Следующий трек"; onPressed: Players.next() }
+    Key { name: "playPrev"; description: "Предыдущий трек"; onPressed: Players.prev() }
+    Key { name: "brightUp"; description: "Ярче"; onPressed: Bright.add(Bright.step) }
+    Key { name: "brightDown"; description: "Темнее"; onPressed: Bright.add(-Bright.step) }
+
+    Timer { running: true; interval: 2500; onTriggered: Launch.warm = true }        // служба лаунчера и значки готовы до первого открытия
+
+    // Замер плавности: qs ipc call tacto probe, подвигать, qs ipc call tacto probed
+    FrameAnimation { id: meter; running: false; property var list: []; onTriggered: if (frameTime > 0) list.push(frameTime * 1000) }
+
+    IpcHandler {
+        target: "tacto"
+        function preset(name: string): void { const p = Presets.list.find(x => x.id === name || x.name === name); if (p) Presets.apply(p); }
+        function presetfile(path: string): void { Presets.load(path); }
+        function presetnote(): string { return Presets.note; }
+        function music(): string { return Players.has ? Players.active.identity + (Players.playing ? " играет" : " пауза") + " из " + Players.list.length : "нет"; }
+        function probe(): void { meter.list = []; meter.start(); }
+        function probed(): string {
+            meter.stop();
+            const l = meter.list.slice(3).sort((a, b) => a - b), n = l.length; if (!n) return L.t("нет кадров");
+            const at = k => l[Math.min(n - 1, Math.floor(n * k))].toFixed(1);
+            return L.t("кадров ") + n + L.t(", середина ") + at(0.5) + L.t(" мс, 95% ") + at(0.95) + L.t(" мс, 99% ") + at(0.99) + L.t(" мс, хуже всего ") + at(1) + L.t(" мс, дольше 15 мс: ") + l.filter(x => x > 15).length;
+        }
+        function timer(secs: int): void { Countdown.reset(); Countdown.total = secs; Countdown.left = secs; Countdown.toggle(); }
+        function dock(): void { Ctl.dock(); }
+        function perf(): string { Perf.toggle(); return Perf.title; }
+        function paused(): string { return (Perf.paused ? L.t("пауза: ") + Perf.gameName : L.t("без паузы")) + L.t(", профиль ") + Perf.title + L.t(", обои ") + (Engine.showing ? Engine.hold ? L.t("стоят") : L.t("идут") : Wall.kind) + L.t(", анимации ") + (Motion.on ? L.t("есть") : L.t("стоят")); }
+        function island(): void { Isle.toggle(); }
+        function isle(): string { return Isle.state; }
+        function busy(): string { return [...Phys.busy].map(s => s.toString() + " " + s.value.toFixed(3) + " → " + Number(s.to).toFixed(3) + " v " + s.velocity.toFixed(3)).join("\n") || L.t("всё спит"); }
+        function open(name: string): void { Ctl.open(name); }
+        function toggle(name: string): void { Ctl.toggle(name); }
+        function close(): void { Ctl.close(); }
+        function settings(page: string): void { Ctl.openSettings(page); }
+        function bar(): void { Ctl.editBar = !Ctl.editBar; }
+        function barset(name: string): void { Bars.use(name); }
+        function layout(name: string): void { Widgets.apply(name); }
+        function widgets(): void { Ctl.editWidgets = !Ctl.editWidgets; }
+        function showcase(): void { Ctl.showcase = !Ctl.showcase; }
+        function get(key: string): string { return JSON.stringify(Settings.value(key)); }
+        function set(key: string, json: string): string { let v; try { v = JSON.parse(json); } catch (e) { v = json; } return Settings.set(key, v) ? "ok" : L.t("нет"); }
+        function reset(key: string): void { Settings.reset(key); }
+        function problems(): string { return JSON.stringify([Settings.problems, Style.problems]); }
+        function sounds(): string { return Sfx.played + " " + Sfx.last; }
+    }
+}

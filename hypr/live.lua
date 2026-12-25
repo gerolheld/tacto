@@ -1,0 +1,97 @@
+-- tacto в живом сеансе. Подключается последней строкой ~/.config/hypr/hyprland.lua, её дописывает install.sh.
+-- Файлы пользователя не меняются: занятые сочетания здесь снимаются и назначаются заново. Какие оставить прежними,
+-- говорит ~/.config/tacto/binds-keep.lua, его пишет установщик по ответам пользователя.
+local home = os.getenv("HOME")
+local shell = home .. "/.config/quickshell/tacto"
+local conf = os.getenv("TACTO_CONFIG_DIR") or (home .. "/.config/tacto")
+local M = "SUPER"
+local function key(n) return hl.dsp.global("tacto:" .. n) end
+
+-- Список сочетаний для окна настроек. Не загрузится: сочетания работают как в файлах, только менять их нельзя
+local here = debug and debug.getinfo(1, "S").source:match("^@(.*/)") or (shell .. "/hypr/")
+local ok, K = pcall(dofile, here .. "keys.lua")
+if ok then K.read(home .. "/.config/hypr/config/binds.lua") else K = nil end
+-- { ["super+v"] = true }: это сочетание остаётся за пользователем, наше действие ждёт в настройках без клавиш
+local kept, keep = pcall(dofile, conf .. "/binds-keep.lua"); if not kept or type(keep) ~= "table" then keep = {} end
+if K then local s = {}; for k, v in pairs(keep) do if v and type(k) == "string" then s[K.same(k)] = true end end; keep = s end
+local function put(k, what, act, flags)
+    flags = flags or {}; flags.description = what
+    if K and keep[K.same(k)] then K.spare("tacto:" .. K.norm(k), act, flags); return end
+    if K then K.put(k, act, flags) else hl.unbind(k); hl.bind(k, act, flags) end
+end
+local function digit(d) return "code:" .. (d == 0 and 19 or (9 + d)) end
+
+put(M .. " + Z", "Окно настроек", key("settings"))
+put(M .. " + X", "Дашборд", key("dash"))
+put(M .. " + R", "Лаунчер", key("launcher"))
+put(M .. " + A", "Уведомления и быстрые настройки", key("quick"))
+put(M .. " + V", "Буфер обмена", key("clipboard"))
+put(M .. " + period", "Эмодзи", key("emoji"))
+put(M .. " + L", "Заблокировать экран", key("lock"))
+put(M .. " + ALT + C", "Меню питания", key("power"))
+put("Print", "Снимок области", key("shotArea"))
+put(M .. " + Print", "Снимок экрана", key("shotScreen"))
+put(M .. " + SHIFT + W", "Сменить обои", key("wallpaper"))
+put("XF86AudioPlay", "Пауза плеера", key("playPause"), { locked = true })
+put("XF86AudioPause", "Пауза плеера", key("playPause"), { locked = true })
+put("XF86AudioNext", "Следующий трек", key("playNext"), { locked = true })
+put("XF86AudioPrev", "Предыдущий трек", key("playPrev"), { locked = true })
+put("XF86MonBrightnessUp", "Ярче", key("brightUp"), { locked = true, repeating = true })
+put("XF86MonBrightnessDown", "Темнее", key("brightDown"), { locked = true, repeating = true })
+
+-- Caps Lock и Num Lock: клавиша работает как обычно, оболочка только узнаёт о ней. Раньше их добавляла сама Caelestia
+for _, k in ipairs({ "Caps_Lock", "Num_Lock", "code:66" }) do
+    put(k, "Показать Caps Lock и Num Lock", key("locks"), { locked = true, release = true, non_consuming = true })
+end
+
+-- Новые, раньше были свободны
+put(M .. " + B", "Показать док", key("dock"))
+put(M .. " + I", "Раскрыть островок", key("island"))
+
+-- Если в своих файлах столы уже ходят по Alt и Ctrl с цифрой, ниже эти же сочетания получат и остальные столы
+local more = {}
+for _, m in ipairs({ " + ALT + ", " + CONTROL + ", " + SHIFT + CONTROL + ", " + SHIFT + ALT + " }) do more[m] = not K or K.has(M .. m .. digit(1)) end
+
+-- Цифры: рабочие столы. С Alt и Ctrl всё остаётся как было.
+for d = 1, 10 do
+    local k = digit(d % 10)
+    put(M .. " + " .. k, "Стол " .. d, hl.dsp.focus({ workspace = d }))
+    put(M .. " + SHIFT + " .. k, "Перенести окно на стол " .. d, hl.dsp.window.move({ workspace = d }))
+end
+
+-- Файлы пользователя могут знать только первые столы. Остальным те же сочетания: перейти, унести окно с собой, отправить окно.
+-- Занятое не трогаем
+for d = 4, 10 do
+    local function also(m, what, act) local k = M .. m .. digit(d % 10); if more[m] and not (K and K.has(k)) then put(k, what .. d, act) end end
+    also(" + ALT + ", "Стол ", hl.dsp.focus({ workspace = d }))
+    also(" + CONTROL + ", "Стол ", hl.dsp.focus({ workspace = d }))
+    also(" + SHIFT + CONTROL + ", "Перенести окно на стол ", hl.dsp.window.move({ workspace = d }))
+    also(" + SHIFT + ALT + ", "Отправить окно на стол ", hl.dsp.window.move({ workspace = d, follow = false }))
+end
+
+-- Лупа: Super и клавиша «=» без Shift, обратно Super и «-», если эти клавиши свободны
+local function zoom(d) return function() hl.config({ cursor = { zoom_factor = math.max(1.0, math.min(3.0, hl.get_config("cursor:zoom_factor") + d)) } }) end end
+put(M .. " + code:21", "Лупа ближе", zoom(0.3), { repeating = true })
+if K and not K.has(M .. " + minus") then put(M .. " + code:20", "Лупа дальше", zoom(-0.3), { repeating = true }) end
+
+-- Пока без клавиш: назначить можно в настройках
+if K then K.spare("tacto:perf", key("perf"), { description = "Режим производительности" }) end
+
+-- Сочетания, которые пользователь поменял в настройках
+tacto_keys = K
+if K then K.load(conf .. "/keys.lua") end
+
+-- Если оболочка упадёт на замке, новая копия сможет его подхватить и принять пароль
+hl.config({ misc = { allow_session_lock_restore = true } })
+
+-- Погашенный экран включают мышь и клавиши, даже если оболочка в этот миг не отвечает
+hl.config({ misc = { mouse_move_enables_dpms = true, key_press_enables_dpms = true } })
+
+-- Настройки окон, которые пишет оболочка
+local f = io.open(conf .. "/hypr.lua"); if f then f:close(); dofile(conf .. "/hypr.lua") end
+hl.layer_rule({ match = { namespace = "tacto-.*" }, no_anim = true })
+local start = "'" .. (shell .. "/tools/start.sh"):gsub("'", "'\\''") .. "'"
+hl.on("hyprland.start", function () hl.exec_cmd(start) end)
+
+-- Установщик проверяет, что Hyprland дошёл досюда
+local probe = os.getenv("TACTO_PROBE"); if probe then local p = io.open(probe, "w"); if p then p:close() end end

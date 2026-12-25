@@ -1,0 +1,34 @@
+{
+  "name": "Точка",
+  "about": "Чёрный корпус, белые точки, одна красная деталь",
+  "version": 1,
+  "dark": {
+    "base": "#000000", "bar": "#0B0B0B", "panel": "#101010", "card": "#1B1B1B", "raised": "#262626", "control": "#303030",
+    "line": "#2C2C2C", "text": "#FFFFFF", "text2": "#A8A8A8", "text3": "#707070", "solid": "#FFFFFF", "inkSolid": "#0B0B0B",
+    "scrim": "#A6000000", "dotOff": "#262626", "good": "#FFFFFF"
+  },
+  "light": {
+    "base": "#DADADA", "bar": "#F0F0F0", "panel": "#E6E6E6", "card": "#FBFBFB", "raised": "#EFEFEF", "control": "#DCDCDC",
+    "line": "#CFCFCF", "text": "#0B0B0B", "text2": "#5A5A5A", "text3": "#8C8C8C", "solid": "#111111", "inkSolid": "#FFFFFF",
+    "scrim": "#66000000", "dotOff": "#D9D9D9", "good": "#111111"
+  },
+  "accent": "#D71921",
+  "inkAccent": "#FFFFFF",
+  "fonts": { "ui": "Geist", "mono": "Geist Mono", "dot": "Doto", "head": "Matrix Sans Print" },
+  "size": { "xs": 11, "s": 12, "m": 14, "l": 17, "xl": 24, "xxl": 40 },
+  "radius": { "s": 10, "m": 16, "l": 24, "xl": 32 },
+  "space": { "xs": 4, "s": 8, "m": 12, "l": 18, "xl": 28 },
+  "line": 1,
+  "focusLine": 2,
+  "round": 1,
+  "dots": { "size": 0.8, "off": 0.42, "round": 1 },
+  "press": { "depth": 1, "tilt": 1, "lift": 1 },
+  "motion": { "space": [260, 0.74], "snap": [520, 0.78], "gentle": [120, 0.95], "fast": 120, "normal": 220, "slow": 420, "stagger": 26 },
+  "hardware": true,
+  "icons": { "stroke": 1.7, "accent": true },
+  "sounds": "default",
+  "caps": false,
+  "hypr": { "gapsIn": 4, "gapsOut": 10, "rounding": 16, "border": 1, "active": "#FFFFFF", "inactive": "#2A2A2A", "activeOpacity": 1, "inactiveOpacity": 0.94, "shadow": false, "blur": true },
+  "bar": { "look": "drawers", "width": 26, "gap": 0, "round": 100, "clock": "dots" },
+  "components": {}
+}

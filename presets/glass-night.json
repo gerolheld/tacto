@@ -1,0 +1,14 @@
+{
+  "name": "Ночное стекло",
+  "about": "Плотное тёмно-синее, движения спокойнее",
+  "order": 3,
+  "set": {
+    "look.style": "glass",
+    "look.mode": "dark",
+    "look.glass": "#3B4A9C",
+    "look.glassDensity": 1.15,
+    "motion.speed": 0.8,
+    "motion.bounce": 0.6,
+    "widgets.shade": 0.65
+  }
+}

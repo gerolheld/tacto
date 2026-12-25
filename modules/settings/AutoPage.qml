@@ -1,0 +1,43 @@
+import QtQuick
+import qs.core
+import qs.ui
+import qs.services
+import "../../core/schema.js" as Schema
+
+// Страница из схемы: группы и строки. skip убирает группы, которые страница рисует сама.
+Column {
+    id: root
+    property string page: ""
+    property var skip: []
+    property var only: []            // если задано, только эти группы
+    property int base: 0
+    property string note: ""
+    property bool off: false
+    readonly property var groups: {
+        const g = [];
+        Schema.items.filter(i => i.p === page && !i.hid && !skip.includes(i.g) && (!only.length || only.includes(i.g)) && !(i.old && Bars.drawers)).forEach(i => { let q = g.find(x => x.n === i.g); if (!q) g.push(q = { n: i.g, keys: [] }); q.keys.push(i.k); });
+        return g;
+    }
+    width: parent ? parent.width : 600
+    spacing: Theme.l
+    Txt { visible: root.note !== ""; width: parent.width; text: root.note; dim: true; wrapMode: Text.Wrap; leftPadding: Theme.s }
+    Repeater {
+        model: root.groups
+        Group {
+            id: gr
+            required property var modelData
+            required property int index
+            title: L.t(modelData.n); order: root.base + index
+            Repeater {
+                model: gr.modelData.keys
+                Column {
+                    required property string modelData
+                    required property int index
+                    width: parent ? parent.width : 0
+                    Rectangle { visible: parent.index > 0; x: Theme.l; width: parent.width - Theme.l * 2; height: Theme.lineW; color: Theme.line; opacity: 0.7 }
+                    SetRow { key: parent.modelData; objectName: "row:" + key; off: root.off || root.page === "windows" && Settings.v.win_own && key !== "win.own" }
+                }
+            }
+        }
+    }
+}

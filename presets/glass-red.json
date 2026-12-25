@@ -1,0 +1,10 @@
+{
+  "name": "Тёмно-красное стекло",
+  "about": "Вино и красный свет по кромке",
+  "order": 2,
+  "set": {
+    "look.style": "glass",
+    "look.mode": "dark",
+    "look.glass": "red"
+  }
+}

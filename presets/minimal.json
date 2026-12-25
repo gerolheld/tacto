@@ -1,0 +1,18 @@
+{
+  "name": "Минимум",
+  "about": "Ничего лишнего: без островка, винтов и эффектов",
+  "order": 7,
+  "set": {
+    "look.style": "nothing",
+    "look.mode": "dark",
+    "look.hardware": false,
+    "look.dotHeads": false,
+    "bar.clock": "text",
+    "widgets.look": "plain",
+    "widgets.life": "off",
+    "motion.tilt": false,
+    "motion.magnet": false,
+    "motion.ripple": false,
+    "island.on": false
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Матовое стекло",
+  "about": "Без размытия, видеокарта отдыхает",
+  "order": 4,
+  "set": {
+    "look.style": "glass",
+    "look.mode": "dark",
+    "look.glass": "graphite",
+    "win.blur": false
+  }
+}

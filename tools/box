@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Короткие команды песочницы. tools/box up|down|sh|keys|log|shot ФАЙЛ [x,y ШxВ]|m <мышь>|spotify [обложка|off]|talk [сек]|ipc <...>|run <...>
+cd "$(dirname "$0")/.."; R=tools/nested-run.sh; LOG="$XDG_RUNTIME_DIR/tacto-sandbox/shell.log"
+export TACTO_SPOTIFY_ACC=http://127.0.0.1:18077 TACTO_SPOTIFY_API=http://127.0.0.1:18077/v1   # вход в песочнице только к поддельному серверу
+# Живая оболочка зовётся так же, поэтому свою узнаём только по метке TACTO_SANDBOX в её окружении
+own() { for p in $(pgrep -x 'quickshell|qs'); do { tr '\0' '\n' < /proc/$p/environ | grep -q '^TACTO_SANDBOX=1' && echo $p; } 2>/dev/null; done; }
+# Движок обоев песочницы переживает оболочку и держит имя на шине. Узнаём свой по пути, живой лежит в другом месте
+wall() { for p in $(pgrep -x waywallen); do tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | grep -q '^[^ ]*/tacto-sandbox/config/engine/' && kill $p; done; }
+stop() { wall; for p in $(own); do kill $p 2>/dev/null; done; for i in 1 2 3 4 5 6 7 8 9 10; do [ -z "$(own)" ] && return; sleep 0.1; done; }
+c="$1"; shift
+case "$c" in
+  up) mkdir -p "$XDG_RUNTIME_DIR/tacto-sandbox"
+      $R true 2>/dev/null || { setsid tools/nested.sh > "$XDG_RUNTIME_DIR/tacto-sandbox/hypr.log" 2>&1 < /dev/null &
+        for i in $(seq 1 40); do $R hyprctl version >/dev/null 2>&1 && break; sleep 0.2; done
+        [ -n "${TACTO_SCREEN:-}" ] || { $R hyprctl output create headless tacto-test >/dev/null; sleep 0.4; $R hyprctl dispatch "hl.dsp.focus({ monitor = 'tacto-test' })" >/dev/null; }
+        w=$(hyprctl clients -j | jq -r '.[]|select(.class=="aquamarine")|.address'); [ -n "$w" ] && hyprctl dispatch "hl.dsp.window.move({ window = 'address:$w', workspace = 'special:tacto', follow = false })" >/dev/null; }
+      echo "песочница готова";;
+  keys) # настоящие сочетания в песочницу: файл пользователя и наш live.lua
+      $R hyprctl reload >/dev/null; sleep 0.5      # иначе второй вызов назначит всё ещё раз
+      $R hyprctl eval "dofile('$HOME/.config/hypr/config/variables.lua'); dofile('$HOME/.config/hypr/config/binds.lua'); dofile('$PWD/hypr/live.lua')";;
+  sh) printf "auth required pam_exec.so quiet expose_authtok %s\naccount required pam_permit.so\n" "$PWD/tools/sandbox/pam-check.sh" > "$XDG_RUNTIME_DIR/tacto-sandbox/state/tacto"
+      stop
+      $R setsid tools/start.sh > "$LOG" 2>&1 < /dev/null & 
+      for i in $(seq 1 40); do grep -qE 'Configuration Loaded|Failed to load' "$LOG" 2>/dev/null && break; sleep 0.15; done; sleep "${1:-0.6}"; grep -avE 'INFO|host portal|^\s*$' "$LOG" | head -${2:-40};;
+  fakes) # поддельные программы в трее и плеер, старые свои останавливает
+      for f in "$XDG_RUNTIME_DIR"/tacto-sandbox/fake-*.pid; do [ -f "$f" ] && { p=$(cat "$f"); grep -qa 'tools/sandbox/' /proc/$p/cmdline 2>/dev/null && kill $p; rm -f "$f"; }; done
+      n=0; for a in 'tray.py Терминал kitty' 'tray.py Музыка audio-x-generic' "player.py $1" 'tray.py Телеграм org.telegram.desktop' 'tray.py Дискорд discord' 'tray.py Стим steam'; do n=$((n+1)); $R setsid python3 tools/sandbox/$a > "$XDG_RUNTIME_DIR/tacto-sandbox/fake-$n.log" 2>&1 < /dev/null & echo $! > "$XDG_RUNTIME_DIR/tacto-sandbox/fake-$n.pid"; done; sleep 0.8;;
+  spotify) # поддельные Spotify: плеер и сервер Web API, старые свои останавливает
+      for i in 9 10; do f="$XDG_RUNTIME_DIR/tacto-sandbox/fake-$i.pid"; [ -f "$f" ] && { p=$(cat "$f"); grep -qa 'tools/sandbox/' /proc/$p/cmdline 2>/dev/null && kill $p; rm -f "$f"; }; done; [ "$1" = off ] && exit 0
+      n=8; for a in "player.py $1" 'spotify_server.py 18077'; do n=$((n+1)); FAKE=spotify $R setsid python3 tools/sandbox/$a > "$XDG_RUNTIME_DIR/tacto-sandbox/fake-$n.log" 2>&1 < /dev/null & echo $! > "$XDG_RUNTIME_DIR/tacto-sandbox/fake-$n.pid"; done; sleep 0.8;;
+  talk) # поддельный разговор в Discord: поток записи на столько секунд
+      $R timeout "${1:-20}" pw-record -P '{ application.name = "WEBRTC VoiceEngine", application.process.binary = "Discord", node.name = "Discord", media.name = "RecordStream" }' /dev/null >/dev/null 2>&1 & ;;
+  log) grep -avE ' INFO|host portal' "$LOG" | tail -${1:-30};;
+  shot) f="$1"; shift; if [ -n "$1" ]; then ox=$($R hyprctl monitors -j | jq '[.[]|select(.name=="tacto-test" or .name=="WAYLAND-1")]|max_by(.name)|.x'); IFS=, read -r x y <<< "$1"; $R timeout 5 grim -g "$((x+ox)),$y $2" "$f"; else $R timeout 5 grim -o "$($R hyprctl monitors -j | jq -r 'max_by(.name).name')" "$f"; fi;;
+  m) $R python3 tools/sandbox/mouse.py "$@";;
+  ipc) p=$(own | tail -1); [ -n "$p" ] || { echo "в песочнице оболочка не запущена" >&2; exit 1; }; $R qs ipc --pid "$p" call "$@";;
+  run) $R "$@";;
+  pid) own | tail -1;;
+  down) stop; P="$XDG_RUNTIME_DIR/tacto-sandbox/state/hyprland.pid"; pid=$(cat "$P" 2>/dev/null)
+        # только свой процесс: номер записан при запуске, а команда сверяется
+        if [ -n "$pid" ] && tr '\0' ' ' < /proc/$pid/cmdline 2>/dev/null | grep -q 'hypr/nested.lua'; then kill "$pid"; rm -f "$P"; echo ok; else echo "песочница не запущена"; fi;;
+esac
