@@ -4,6 +4,12 @@ num_lock	num_lock	Показать Caps Lock и Num Lock	global(tacto:locks)
 print	print	Снимок области	global(tacto:shotArea)
 super+a	super+a	Уведомления и быстрые настройки	global(tacto:quick)
 super+alt+c	super+alt+c	Меню питания	global(tacto:power)
+super+alt+down	super+alt+down	Лента: окно уже	function
+super+alt+left	super+alt+left	Лента: переставить влево	function
+super+alt+mouse_down	super+alt+mouse_down	Лента: следующее окно	function
+super+alt+mouse_up	super+alt+mouse_up	Лента: предыдущее окно	function
+super+alt+right	super+alt+right	Лента: переставить вправо	function
+super+alt+up	super+alt+up	Лента: окно шире	function
 super+b	super+b	Показать док	global(tacto:dock)
 super+code:10	super+1	Стол 1	focus({workspace=1})
 super+code:11	super+2	Стол 2	focus({workspace=2})
@@ -20,6 +26,8 @@ super+code:21	super+equal	Лупа ближе	function
 super+g	super+g	Обзор окон	global(tacto:overview)
 super+i	super+i	Раскрыть островок	global(tacto:island)
 super+l	super+l	Заблокировать экран	global(tacto:lock)
+super+mouse_left	super+mouse_left	Лента: окно слева	function
+super+mouse_right	super+mouse_right	Лента: окно справа	function
 super+period	super+period	Эмодзи	global(tacto:emoji)
 super+print	super+print	Снимок экрана	global(tacto:shotScreen)
 super+r	super+r	Лаунчер	global(tacto:launcher)
@@ -36,6 +44,7 @@ super+shift+code:19	super+shift+0	Перенести окно на стол 10	w
 super+shift+w	super+shift+w	Сменить обои	global(tacto:wallpaper)
 super+v	super+v	Буфер обмена	global(tacto:clipboard)
 super+x	super+x	Дашборд	global(tacto:dash)
+super+y	super+y	Лента окон	global(tacto:tape)
 super+z	super+z	Окно настроек	global(tacto:settings)
 tacto:perf	-	Режим производительности	global(tacto:perf)
 xf86audionext	xf86audionext	Следующий трек	global(tacto:playNext)

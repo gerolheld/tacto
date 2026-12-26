@@ -27,6 +27,6 @@ Singleton {
     function wheel(n) { const now = Date.now(); if (now - _at < 90) return; _at = now; step((n > 0 ? -1 : 1) * (Settings.v.desks_wheel === "down" ? 1 : -1)); }
     property real _at: 0
     // Упёрлись в край: d в какую сторону
-    signal edge(int d)
-    Connections { target: Hyprland; function onRawEvent(e) { if (e.name === "custom" && e.data.startsWith("tacto-edge,")) { Sfx.play("stop"); root.edge(Number(e.data.split(",")[1])); } } }
+    signal edge(int d, bool side)
+    Connections { target: Hyprland; function onRawEvent(e) { if (e.name === "custom" && e.data.startsWith("tacto-edge,")) { Sfx.play("stop"); const p = e.data.split(","); root.edge(Number(p[1]), p[2] === "side"); } } }
 }

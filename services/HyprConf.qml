@@ -17,15 +17,16 @@ Singleton {
     // ключ Hyprland -> значение Lua по настройкам пользователя
     readonly property var base: {
         const o = Object.assign({}, _all), _ = Settings.revision;
-        for (const k in o) if (v.win_own && /^(general|decoration|animations)\./.test(k) || k in _keys && v.win_leave.includes(_keys[k]) && !Settings.isUser(_keys[k])) delete o[k];
+        for (const k in o) if (k.startsWith("scrolling.") && v.win_layout !== "scrolling" || v.win_own && /^(general|decoration|animations|scrolling)\./.test(k) || k in _keys && v.win_leave.includes(_keys[k]) && !Settings.isUser(_keys[k])) delete o[k];
         return o;
     }
     // Чего в настройках не выразить (своя раскладка из плагина, особый режим фокуса), то при первом запуске попадает в win.leave
-    readonly property var _keys: ({ "general.layout": "win.layout", "animations.enabled": "win.anim", "input.sensitivity": "input.sensitivity", "input.accel_profile": "input.accel", "input.natural_scroll": "input.natural",
+    readonly property var _keys: ({ "general.layout": "win.layout", "scrolling.column_width": "win.layout", "scrolling.focus_fit_method": "win.layout", "animations.enabled": "win.anim", "input.sensitivity": "input.sensitivity", "input.accel_profile": "input.accel", "input.natural_scroll": "input.natural",
         "input.follow_mouse": "input.follow", "input.repeat_rate": "input.repeatRate", "input.repeat_delay": "input.repeatDelay", "input.numlock_by_default": "input.numlock" })
     readonly property var _all: ({
         "general.gaps_in": String(v.win_gapsIn), "general.gaps_out": String(v.win_gapsOut), "general.border_size": String(v.win_border),
         "general.col.active_border": _col(Theme.tint ? Theme.want.accent : st.active), "general.col.inactive_border": _col(Theme.tint ? Theme.want.line : st.inactive), "general.layout": "'" + v.win_layout + "'",
+        "scrolling.column_width": v.tape_width, "scrolling.focus_fit_method": v.tape_center ? "0" : "1",
         "decoration.rounding": String(v.win_rounding), "decoration.active_opacity": _n(v.win_activeOpacity), "decoration.inactive_opacity": _n(v.win_inactiveOpacity),
         "decoration.blur.enabled": String(v.win_blur), "decoration.blur.size": String(v.win_blurSize), "decoration.blur.passes": String(v.win_blurPasses),
         "decoration.shadow.enabled": String(v.win_shadow), "animations.enabled": String(v.win_anim),
@@ -49,7 +50,7 @@ Singleton {
     property string _desks: ""
     // Листание столов: как едет экран и что делать на краю. Порядок столов знает hypr/spaces.lua
     readonly property bool deskVert: v.desks_way === "auto" ? Place.vert : v.desks_way === "vert"
-    readonly property string turn: "if tacto_spaces then tacto_spaces.set({ count = " + v.bar_wsCount + ", loop = " + v.desks_loop + ", skip = " + v.desks_skip + ", wheel = " + (v.desks_wheel === "down" ? 1 : -1) + ", vert = " + deskVert + ", bounce = " + (!v.win_own && v.win_anim && v.motion_on && !v.motion_reduced) + " }) end" + (v.win_own ? "" : "; " + _dress)
+    readonly property string turn: "if tacto_spaces then tacto_spaces.set({ count = " + v.bar_wsCount + ", loop = " + v.desks_loop + ", skip = " + v.desks_skip + ", wrap = " + v.tape_loop + ", wheel = " + (v.desks_wheel === "down" ? 1 : -1) + ", vert = " + deskVert + ", bounce = " + (!v.win_own && v.win_anim && v.motion_on && !v.motion_reduced) + " }) end" + (v.win_own ? "" : "; " + _dress)
     readonly property string _dress: {
         const look = v.motion_reduced && v.desks_look !== "none" ? "fade" : v.desks_look, s = v.desks_speed * (v.motion_reduced ? 1.8 : 1), k = 210 * s * s, side = look === "slide" || look === "mix", bouncy = v.desks_spring && side && !v.motion_reduced;
         const style = look === "slide" ? (deskVert ? "slidevert" : "slide") : look === "mix" ? (deskVert ? "slidefadevert 30%" : "slidefade 30%") : "fade";

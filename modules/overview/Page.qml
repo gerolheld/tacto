@@ -26,6 +26,14 @@ Item {
 
     function realOf(t) { const o = t?.lastIpcObject, m = t?.monitor ?? monitor; if (!o?.size) return { x: width * 0.3, y: height * 0.3, w: width * 0.4, h: height * 0.4 }; return { x: o.at[0] - (m?.x ?? 0), y: o.at[1] - (m?.y ?? 0), w: Math.max(1, o.size[0]), h: Math.max(1, o.size[1]) }; }
 
+    // То же место, но для маленького стола: лента окон длиннее экрана, поэтому она ужимается целиком
+    function fitOf(t) {
+        const r = realOf(t); let a = 0, b = width;
+        Survey.on(Survey.keyOf(t?.workspace)).forEach(w => { if (w.lastIpcObject.floating) return; const q = realOf(w); a = Math.min(a, q.x - 12); b = Math.max(b, q.x + q.w + 12); });
+        if (a > -30 && b < width + 30) return r;
+        const q = width / (b - a); return { x: (r.x - a) * q, y: r.y * q + height * (1 - q) / 2, w: r.w * q, h: r.h * q };
+    }
+
     // ---- картинки окон: одна на окно, её показывают и раскладка, и лента
     property var views: ({})
     property var pointed: null
@@ -69,7 +77,7 @@ Item {
             readonly property var o: page.realOf(modelData)
             readonly property real b: Settings.v.win_border + 1         // вместе с рамкой
             readonly property var r: ({ x: o.x - b, y: o.y - b, w: o.w + 2 * b, h: o.h + 2 * b })
-            x: Math.max(0, r.x); y: Math.max(0, r.y); width: Math.min(page.width, r.x + r.w) - x; height: Math.min(page.height, r.y + r.h) - y; clip: true
+            x: Math.max(0, r.x); y: Math.max(0, r.y); width: Math.max(0, Math.min(page.width, r.x + r.w) - x); height: Math.max(0, Math.min(page.height, r.y + r.h) - y); clip: true
             ShaderEffect { property var source: paper_; x: -parent.x; y: -parent.y; width: page.width; height: page.height }
         }
     }
@@ -102,7 +110,7 @@ Item {
         o.cols = c; return o;
     }
     function slotOf(key) { return (Survey.view === "all" ? board : strip)[key] ?? { x: width / 2, y: height / 2, w: 10, h: 10 / ratio }; }
-    function miniOf(t) { const s = slotOf(Survey.keyOf(t.workspace)), r = realOf(t), q = s.w / width; return { x: s.x + r.x * q, y: s.y + r.y * q, w: r.w * q, h: r.h * q }; }
+    function miniOf(t) { const s = slotOf(Survey.keyOf(t.workspace)), r = fitOf(t), q = s.w / width; return { x: s.x + r.x * q, y: s.y + r.y * q, w: r.w * q, h: r.h * q }; }
     // Место под окна: всё, что осталось от ленты и поиска
     readonly property var room: {
         const s = strip.size + 18, l = Math.max(Place.left_, 30) + (side === "left" ? s : 0) + 34, r = Math.max(Place.right_, 30) + (side === "right" ? s : 0) + 34, t = Math.max(Place.top_, 14) + (side === "top" ? s + 14 : 0) + 78, b = Math.max(Place.bottom_, 14) + (side === "bottom" ? s : 0) + 22;

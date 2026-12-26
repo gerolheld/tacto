@@ -1,7 +1,7 @@
 -- Листание рабочих столов. Один путь для клавиш, колеса, панели, островка и обзора: порядок столов и края решаются только здесь.
 -- Подключает live.lua, оболочка зовёт tacto_spaces.step(1) и настраивает через tacto_spaces.set({ ... }).
 -- Работает и без оболочки: тогда нет только звука и дуги на краю.
-local S = { count = 8, loop = false, skip = false, wheel = 1, vert = false, bounce = true, style = nil }
+local S = { count = 8, loop = false, skip = false, wrap = false, wheel = 1, vert = false, bounce = true, style = nil }
 
 function S.set(o) for k, v in pairs(o) do S[k] = v end end
 
@@ -37,11 +37,12 @@ end
 
 -- Упёрлись: окна коротко уходят в сторону и возвращаются. Размер у них не меняется, программы ничего не перерисовывают
 local bent
-function S.edge(d)
-    hl.dispatch(hl.dsp.event("tacto-edge," .. d))
+function S.edge(d, side)      -- side: упёрлись вбок, хотя столы едут вверх и вниз (конец ленты окон)
+    local vert = S.vert and not side
+    hl.dispatch(hl.dsp.event("tacto-edge," .. d .. (side and ",side" or "")))
     if not S.bounce or bent then return end
     local g = hl.get_config("general.gaps_out"); if type(g) ~= "table" then return end
-    local a, b = S.vert and "top" or "left", S.vert and "bottom" or "right"
+    local a, b = vert and "top" or "left", vert and "bottom" or "right"
     local n = math.min(14, d > 0 and g[a] or g[b]); if n < 2 then return end
     local was, now = {}, {}
     for _, s in ipairs({ "top", "right", "bottom", "left" }) do was[s] = g[s]; now[s] = g[s] end
@@ -91,6 +92,27 @@ end
 -- Колесо: down значит, что крутнули на себя. Лишние щелчки отсекает сам Hyprland: binds.scroll_event_delay, его ставит оболочка
 function S.roll(down) S.step((down and 1 or -1) * S.wheel) end
 function S.rollCarry(down) S.carry((down and 1 or -1) * S.wheel) end
+
+-- Лента: окна стола стоят в ряд и листаются вбок. Раскладку делает сам Hyprland (scrolling), здесь только шаг и края.
+-- На столе с обычной раскладкой те же клавиши переводят фокус и меняют окна местами
+function S.taped() local w = hl.get_active_workspace(); return w ~= nil and w.tiled_layout == "scrolling" end
+-- Есть ли столбец с той стороны. Окна одного столбца стоят на одном x
+local function beyond(d)
+    local w, a = hl.get_active_workspace(), hl.get_active_window(); if not w or not a or a.floating then return true end
+    for _, t in ipairs(w:get_windows()) do if not t.floating and (t.at.x - a.at.x) * d > 2 then return true end end
+    return false
+end
+function S.slide(d, carry)
+    local dir = d > 0 and "r" or "l"
+    if not S.taped() then hl.dispatch(carry and hl.dsp.window.swap({ direction = dir }) or hl.dsp.focus({ direction = dir })); return end
+    if not S.wrap and not beyond(d) then S.edge(d, true); return end
+    hl.dispatch(hl.dsp.layout((carry and "swapcol " or "focus ") .. dir))
+end
+function S.slideRoll(down) S.slide((down and 1 or -1) * S.wheel) end
+-- Ширина столбца: по кругу треть, половина, две трети, весь экран
+function S.widen(d) if S.taped() then hl.dispatch(hl.dsp.layout("colresize " .. (d > 0 and "+" or "-") .. "conf")) end end
+-- Новая ширина сразу всем столбцам этого стола
+function S.even(k) if S.taped() then hl.dispatch(hl.dsp.layout("colresize all " .. k)) end end
 
 -- Сочетания «на соседний стол» из файлов пользователя переводим на общий путь. Клавиши остаются теми же
 function S.adopt(K)

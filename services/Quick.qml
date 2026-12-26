@@ -6,7 +6,7 @@ import qs.core
 // Быстрые переключатели: одни и те же в панели и на рабочем столе.
 Singleton {
     id: root
-    readonly property var ids: ["net", "bt", "sound", "mic", "dnd", "mode", "perf", "awake", "record", "shot", "picker", "wall", "lock", "settings"]
+    readonly property var ids: ["net", "bt", "sound", "mic", "dnd", "mode", "perf", "tape", "awake", "record", "shot", "picker", "wall", "lock", "settings"]
     property bool awake: false
     property string menu: ""         // раскрытое меню плитки в быстрых настройках
     Connections { target: Ctl; function onPanelChanged() { if (Ctl.panel !== "quick") root.menu = ""; } }
@@ -23,7 +23,7 @@ Singleton {
     function get(id) { return map[id] ?? null; }
     function press(id) { const t = get(id); if (!t || !t.ok) return; if (t.shuts) Ctl.close(); t.act(); }
     function more(id) { const t = get(id); if (t && t.page) Ctl.openSettings(t.page); }
-    readonly property var map: ({ net: net, bt: bt, sound: sound, mic: mic, dnd: dnd, mode: mode, perf: perf, awake: awake_, record: record, shot: shot, picker: picker, wall: wall, lock: lock, settings: settings })
+    readonly property var map: ({ net: net, bt: bt, sound: sound, mic: mic, dnd: dnd, mode: mode, perf: perf, tape: tape, awake: awake_, record: record, shot: shot, picker: picker, wall: wall, lock: lock, settings: settings })
     Tile { id: net; name: L.t("Интернет"); icon: Net.icon; sub: Net.title; on: Net.online; page: "net"; onAct: Ctl.openSettings("net") }
     Tile { id: bt; name: "Bluetooth"; icon: "bluetooth"; sub: Bt.title; on: Bt.on; ok: Bt.available; page: "bt"; onAct: Bt.toggle() }
     Tile { id: sound; name: L.t("Звук"); icon: Audio.icon; sub: Audio.title(Audio.sink); on: Audio.ready && !Audio.muted; page: "audio"; onAct: Audio.toggleMute() }
@@ -34,6 +34,7 @@ Singleton {
         id: perf; name: L.t("Производительность"); icon: Perf.icons.game; sub: Perf.active === "game" ? L.t("Лишнее выключено") : L.t("Сейчас: ") + Perf.title.toLowerCase(); on: Perf.active === "game"; page: "perf"
         onAct: Perf.toggle()
     }
+    Tile { id: tape; name: L.t("Лента окон"); icon: "tiles"; sub: Tape.on ? L.t("Листаются вбок") : L.t("Выключено"); on: Tape.on; ok: Tape.ok; page: "windows"; onAct: Tape.toggle() }
     Tile { id: awake_; name: L.t("Не спать"); icon: "cup"; sub: root.awake ? L.t("Экран не гаснет") : L.t("Выключено"); on: root.awake; page: "idle"; onAct: root.awake = !root.awake }
     Tile { id: record; name: Recorder.on ? L.t("Идёт запись") : L.t("Запись экрана"); icon: "record"; sub: Recorder.on ? L.t("Нажми, чтобы закончить") : Recorder.what; on: Recorder.on; page: "rec"; shuts: Recorder.on; onAct: { if (Recorder.on) Recorder.stop(); else if (Ctl.panel === "quick") root.menu = root.menu === "record" ? "" : "record"; else { Ctl.open("quick"); root.menu = "record"; } } }
     Tile { id: shot; name: L.t("Снимок"); icon: "crop"; sub: L.t("Выбрать область"); page: "about"; shuts: true; onAct: Ctl.shot("area") }

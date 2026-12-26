@@ -9,9 +9,10 @@ import qs.services
 Scope {
     id: root
     property int dir: 1
-    readonly property bool vert: HyprConf.deskVert
+    property bool side: false             // конец ленты окон: она всегда едет вбок
+    readonly property bool vert: HyprConf.deskVert && !side
     property bool live: false
-    Connections { target: Spaces; function onEdge(d) { if (!Motion.on || Motion.brief) return; root.dir = d; root.live = true; lip.kick(30); } }
+    Connections { target: Spaces; function onEdge(d, side) { if (!Motion.on || Motion.brief) return; root.side = side; root.dir = d; root.live = true; lip.kick(30); } }
     Spring { id: lip; to: 0; kind: Motion.spring(420, 0.55); eps: 0.01; onSettled: root.live = false }
     LazyLoader {
         active: root.live

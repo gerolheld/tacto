@@ -43,7 +43,7 @@ ShellRoot {
     LazyLoader { active: Settings.v.dock_on && order.on; Dock {} }
     LazyLoader { active: Glitch.on; Noise {} }
     Variants { model: Quickshell.screens; Overview {} }
-    Variants { model: Quickshell.screens; Corner {} }
+    LazyLoader { active: Settings.v.over_corner !== "off" && order.on; Variants { model: Quickshell.screens; Corner {} } }
     Toasts {}
     Osd {}
     DeskEdge {}
@@ -65,6 +65,7 @@ ShellRoot {
     component Key: GlobalShortcut { appid: "tacto" }
     Key { name: "dock"; description: "Показать док"; onPressed: Ctl.dock() }
     Key { name: "overview"; description: "Обзор окон"; onPressed: Survey.toggle() }
+    Key { name: "tape"; description: "Лента окон"; onPressed: Tape.toggle() }
     Key { name: "perf"; description: "Режим производительности"; onPressed: Perf.toggle() }
     Key { name: "island"; description: "Раскрыть островок"; onPressed: Isle.toggle() }
     Key { name: "locks"; description: "Обновить Caps Lock и Num Lock"; onPressed: Hypr.refreshKeys(); onReleased: Hypr.refreshKeys() }

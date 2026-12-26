@@ -46,6 +46,8 @@ Singleton {
             cmd("wall", L.t("Выбрать обои"), L.t("Галерея"), "image", L.t("обои фон галерея wallpaper"), () => Ctl.openSettings("wall")),
             cmd("widgets", L.t("Расставить виджеты"), L.t("Рабочий стол"), "widgets", L.t("виджеты рабочий стол widgets"), () => Ctl.editWidgets = true),
             cmd("bar", L.t("Переставить панель"), L.t("Место, порядок, облик"), "sidebar", L.t("панель перенести переставить модули bar"), () => Ctl.editBar = true),
+            cmd("tape", Tape.on ? L.t("Выключить ленту окон") : L.t("Лента окон"), L.t("Окна в ряд, листаются вбок"), "tiles", L.t("лента окна раскладка вбок scrolling"), () => Tape.toggle()),
+            cmd("overview", L.t("Обзор окон"), L.t("Все окна стола"), "window", L.t("обзор окна столы overview"), () => Survey.toggle()),
             cmd("dnd", Settings.v.notif_dnd ? L.t("Вернуть уведомления") : L.t("Не беспокоить"), L.t("Уведомления"), "bellOff", L.t("не беспокоить тихо dnd"), () => Settings.toggle("notif.dnd"), true),
             cmd("shot", L.t("Снимок области"), L.t("Скриншот"), "crop", L.t("снимок скриншот область screenshot"), () => Ctl.shot("area")),
             cmd("shotfull", L.t("Снимок экрана"), L.t("Скриншот"), "display", L.t("снимок скриншот экран screenshot"), () => Ctl.shot("screen")),

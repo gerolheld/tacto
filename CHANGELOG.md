@@ -1,5 +1,25 @@
 # Что изменилось / Changelog
 
+## 0.12.0
+
+Настройки, виджеты, сочетания и обои остаются как были. / Your settings, widgets, shortcuts and wallpaper stay as they were.
+
+### ru
+
+- Лента окон: окна стола стоят в ряд и листаются вбок. Включает и выключает `Super+Y`, плитка в быстрых настройках или команда в лаунчере. Листать: `Super+Alt+колесо`, `Super+стрелки` или наклон колеса с `Super`. Переставить окно: `Super+Alt+влево` и `вправо`, поменять ширину: `Super+Alt+вверх` и `вниз`. Ширина, выбранное окно посередине и «по кругу» лежат в настройках: «Окна» → «Раскладка».
+- Угол экрана, как в KDE Plasma: довёл мышь до угла, открылся обзор окон, довёл ещё раз, закрылся. Угол выбирается в настройках: «Окна» → «Обзор окон» → «Угол экрана». При первой установке включён левый верхний, у тех, кто обновился, остаётся как было.
+- Обзор показывает ленту целиком, даже если она длиннее экрана.
+- Ленту окон можно повесить на щелчок или колесо панели.
+- Исправлено: если закрыть обзор, не убирая мышь из угла, он открывался снова.
+
+### en
+
+- Window ribbon: the windows of a workspace stand in a row and scroll sideways. Turn it on and off with `Super+Y`, the quick settings tile or a launcher command. Scroll with `Super+Alt+wheel`, `Super+arrows`, or by tilting the wheel with `Super`. Move a window with `Super+Alt+Left` and `Right`, change its width with `Super+Alt+Up` and `Down`. Width, centering and wrapping are in settings: Windows → Layout.
+- Screen corner, like in KDE Plasma: move the mouse to the corner to open the window overview, once more to close it. Pick the corner in settings: Windows → Window overview → Screen corner. New installs start with the top left one, updated ones stay as they were.
+- The overview shows the whole ribbon, even when it is longer than the screen.
+- The window ribbon can be put on a panel click or wheel.
+- Fixed: closing the overview with the mouse still in the corner opened it again.
+
 ## 0.11.0
 
 Настройки, виджеты, сочетания и обои остаются как были. / Your settings, widgets, shortcuts and wallpaper stay as they were.

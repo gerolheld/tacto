@@ -75,6 +75,7 @@ Removes the line from `hyprland.lua`, the link and the program. Settings stay by
 | `Super+Z` | settings |
 | `Super+R` | launcher: apps, windows, settings, maths, commands |
 | `Super+G`, `Super+G` again | overview of this workspace, of all workspaces |
+| `Super+Y`, `Super+Alt+wheel` | window ribbon, scroll it sideways |
 | `Super+A` | quick settings and notifications |
 | `Super+X` | dashboard |
 | `Super+V`, `Super+.` | clipboard, emoji |
@@ -98,7 +99,8 @@ Right-click an empty spot on the desktop, or press and hold, to start editing.
 ## Window overview and workspaces
 
 - `Super+G` shows every window of the workspace, with a strip of workspaces below. Drag a window to another workspace, close it, or just start typing to find it.
-- It also opens from a dock button, a four-finger swipe up on the touchpad and a screen corner: `Super+Z` → Windows → Window overview.
+- It also opens from a dock button, a four-finger swipe up on the touchpad and, like in KDE, a screen corner: move the mouse there to open it, once more to close it. Pick the corner here: `Super+Z` → Windows → Window overview.
+- `Super+Y` puts windows on a ribbon: they stand in a row and scroll sideways with `Super+Alt+wheel` or `Super+arrows`. `Super+Alt+arrows` move a window and change its width.
 - How workspaces switch (direction, look, speed, spring, wrap around) is set in the same place: Switching desktops.
 
 ## Themes and PC load
@@ -125,7 +127,7 @@ When you open an issue, add the output of `qs log -p ~/.config/quickshell/tacto`
 
 ## What has been tested and what has not
 
-To be honest: tacto was made on one computer, and this is version 0.11.
+To be honest: tacto was made on one computer, and this is version 0.12.
 
 **Tested:** Hyprland 0.57.2, Quickshell 0.3.2 (both the Arch `quickshell` package and `quickshell-git`), Intel graphics, a desktop computer, CachyOS. Installing, installing again, updating, rolling back a broken update and uninstalling were tested with an empty home folder.
 

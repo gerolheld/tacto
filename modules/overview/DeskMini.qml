@@ -48,7 +48,7 @@ Item {
         Item {
             id: th
             required property var modelData
-            readonly property var r: root.host.realOf(modelData)
+            readonly property var r: root.host.fitOf(modelData)
             readonly property real q: root.width / root.host.width
             readonly property var pic: root.host.view(modelData)
             readonly property bool held: Survey.carry === modelData

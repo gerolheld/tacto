@@ -30,7 +30,7 @@ subprocess.run(["bash", "tools/sandbox/windows.sh"]); time.sleep(.6)
 
 show(); ok("Super+G открыл", S()["open"]); M("click", *win("Почта")); ok("щелчок по окну закрыл обзор", shut()); ok("и дал фокус окну", foc(), "проба Почта")
 show(); M("move", *win("Музыка"), "wait", 80, "move", win("Музыка")[0] + 9, win("Музыка")[1] + 9, "wait", 120); ok("наведение выбирает", S()["title"], "проба Музыка"); M("key", "enter"); shut(); ok("Enter открывает выбранное", foc(), "проба Музыка")
-show(); M("key", "esc"); ok("Esc закрывает", shut()); ok("фокус остался прежним", foc(), "проба Музыка")
+M("move", 1200, 1050, "wait", 200); f0 = foc(); show(); M("key", "esc"); ok("Esc закрывает", shut()); ok("фокус остался прежним", foc(), f0)      # мышь сама могла сменить фокус до обзора
 show(); M("click", 1000, 1060); ok("щелчок по пустому месту закрывает", shut())
 show(); M("click", *mini("3")); time.sleep(.6); ok("щелчок по столу в ленте ведёт на него", (at(), S()["open"]), ("3", True)); M("click", *win("Чат")); shut(); ok("окно на другом столе", foc(), "проба Чат")
 show(); M("wheel", -1, "wait", 300); ok("колесо листает столы внутри", (at(), S()["open"]), ("2", True)); M("key", "pageup", "wait", 250); ok("PageUp назад", at(), "1"); M("key", "super+2", "wait", 250); ok("Super+2 внутри обзора", (at(), S()["open"]), ("2", True)); M("key", "esc"); shut()
@@ -52,5 +52,5 @@ for x, y in ((6, 400), (960, 1074), (6, 400), (1200, 1050)):
 show(); M("key", "super+g", "wait", 450, "key", "super+g"); ok("третья Super+G закрывает", shut())
 show(); M("key", "super+g", "wait", 450); s = S()["desks"]; q = s["2"]; W = next(w for w in wins() if w["title"] == "проба Документ"); m = next(m for m in json.loads(H("monitors", "-j")) if m["name"] == "tacto-test"); k = q["w"] / m["width"]
 p = (q["x"] + (W["at"][0] - m["x"] + W["size"][0] / 2) * k, q["y"] + (W["at"][1] - m["y"] + W["size"][1] / 2) * k); M("drag", *p, *mid(s["7"]), 300); time.sleep(.35); ok("сетка: перенос между столами", desk("Документ"), "7"); M("key", "esc"); shut()
-ok("всё спит после закрытия", wait(lambda: I("busy") == "всё спит", 8)); print(I("busy"))
+ok("всё спит после закрытия", wait(lambda: I("busy") in ("всё спит", "all asleep"), 8)); print(I("busy"))
 raise SystemExit(bad > 0)

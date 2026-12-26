@@ -12,7 +12,7 @@ local here = debug and debug.getinfo(1, "S").source:match("^@(.*/)") or (shell .
 local ok, K = pcall(dofile, here .. "keys.lua")
 if ok then K.read(home .. "/.config/hypr/config/binds.lua") else K = nil end
 -- Листание столов: одно на клавиши, колесо и панель
-local okS, S = pcall(dofile, here .. "spaces.lua"); if okS then tacto_spaces = S; if K and not tacto_clash then S.adopt(K) end end
+local okS, S = pcall(dofile, here .. "spaces.lua"); if not okS then S = nil else tacto_spaces = S; if K and not tacto_clash then S.adopt(K) end end
 -- { ["super+v"] = true }: это сочетание остаётся за пользователем, наше действие ждёт в настройках без клавиш
 local kept, keep = pcall(dofile, conf .. "/binds-keep.lua"); if not kept or type(keep) ~= "table" then keep = {} end
 if K then local s = {}; for k, v in pairs(keep) do if v and type(k) == "string" then s[K.same(k)] = true end end; keep = s end
@@ -50,6 +50,18 @@ end
 put(M .. " + B", "Показать док", key("dock"))
 put(M .. " + I", "Раскрыть островок", key("island"))
 put(M .. " + G", "Обзор окон", key("overview"))
+-- Лента окон: включить, листать вбок, переставить, ширина
+put(M .. " + Y", "Лента окон", key("tape"))
+if S then
+    put(M .. " + ALT + mouse_down", "Лента: следующее окно", function() S.slideRoll(true) end)
+    put(M .. " + ALT + mouse_up", "Лента: предыдущее окно", function() S.slideRoll(false) end)
+    put(M .. " + mouse_right", "Лента: окно справа", function() S.slide(1) end)
+    put(M .. " + mouse_left", "Лента: окно слева", function() S.slide(-1) end)
+    put(M .. " + ALT + Right", "Лента: переставить вправо", function() S.slide(1, true) end)
+    put(M .. " + ALT + Left", "Лента: переставить влево", function() S.slide(-1, true) end)
+    put(M .. " + ALT + Up", "Лента: окно шире", function() S.widen(1) end)
+    put(M .. " + ALT + Down", "Лента: окно уже", function() S.widen(-1) end)
+end
 -- Четыре пальца вверх по тачпаду. Если жест уже занят в своих файлах, Hyprland оставит оба, поэтому pcall
 pcall(function() hl.gesture({ fingers = 4, direction = "up", action = function() hl.dispatch(key("overview")) end }) end)
 

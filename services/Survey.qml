@@ -68,7 +68,8 @@ Singleton {
         if (!target) { target = was && keyOf(was.workspace) === k ? was : byAddr(_first(k)) ?? null; if (target) Hypr.focusStill(target); }
         goal = k; _left = Date.now(); leave();
     }
-    function leave() { if (!open) return; if (_left < born) goal = ""; was = null; carry = null; over = ""; Sfx.play("close"); Ctl.overview = false; }
+    property real shut: 0                // когда закрыли: мышь, оставшаяся в углу экрана, не должна открыть его снова
+    function leave() { if (!open) return; shut = Date.now(); if (_left < born) goal = ""; was = null; carry = null; over = ""; Sfx.play("close"); Ctl.overview = false; }
     // Та же клавиша: окна этого стола, потом все столы, потом закрыть
     function toggle() { if (!open) show(); else if (view === "desk" && !seeking) { view = "all"; Sfx.play("tick"); } else hide(); }
 
