@@ -35,7 +35,7 @@ vec4 ball(int i) { return i == 0 ? b0 : i == 1 ? b1 : i == 2 ? b2 : i == 3 ? b3 
 float shadow(vec3 p, vec3 l, vec4 s) { vec3 o = p - s.xyz; float b = dot(o, l), c = dot(o, o) - s.w * s.w, h = b * b - c; float d = sqrt(max(0., s.w * s.w - h)) - s.w, k = -b - sqrt(max(h, 0.)); return k < 0. ? 1. : smoothstep(0., 1., 2.5 * 5.5 * d / k + .08); }
 float occ(vec3 p, vec3 n, vec4 s) { vec3 d = s.xyz - p; float l = length(d), nl = dot(n, d / l), h = l / s.w, k = clamp(.5 * (nl * h + 1.), 0., 1.); return k * k * (3. - 2. * k) / (h * h) * step(1., h * 1.02); }
 vec3 shade(vec2 uv) {
-    vec3 paper = mix(lin(base), vec3(1.), .62) * vec3(.93, .92, .905), hot = lin(accent);
+    vec3 paper = mix(lin(base) * 1.5 + .022, mix(lin(base), vec3(1.), .62) * vec3(.93, .92, .905), lamp), hot = lin(accent);
     vec3 ro = vec3(0., 2.5, -6.2), f = normalize(vec3(.25, .75, 0.) - ro), r = normalize(cross(vec3(0, 1, 0), f)), u = cross(f, r), rd = normalize(uv.x * r - uv.y * u + 2.5 * f);
     float a = .52 * sin(t * .11), ca = cos(a), sa = sin(a); vec3 l = normalize(vec3(-.62 * ca + .42 * sa, .8, -.42 * ca - .62 * sa));   // солнце медленно ходит, за ним тени
     float T = -ro.y / rd.y; int id = -1;
@@ -43,17 +43,17 @@ vec3 shade(vec2 uv) {
     vec3 p = ro + rd * T, n = id < 0 ? vec3(0, 1, 0) : normalize(p - ball(id).xyz);
     float sh = 1., ao = 1.; vec3 glow = vec3(0.);
     for (int i = 0; i < 5; i++) if (i != id) { vec4 s = ball(i); sh *= shadow(p + n * .002, l, s); float k = clamp(occ(p, n, s), 0., 1.); ao *= 1. - k; if (i == 1) glow = hot * k * .55; }
-    float dif = max(dot(n, l), 0.); vec3 sun = vec3(1.02, .99, .95) * .84, sky = vec3(.36, .375, .40);
+    float dif = max(dot(n, l), 0.); vec3 sun = vec3(1.02, .99, .95) * .84, sky = vec3(.36, .375, .40); sun *= mix(.80, 1., lamp); sky *= mix(.42, 1., lamp);       // тёмная тема: та же студия, но свет приглушён
     if (id < 0) {
         float far = smoothstep(.2, 9., p.z); vec3 alb = paper;
         vec2 g = p.xz / .17, c = (floor(g) + .5) * .17; float w = T / (2.5 * res.y) / .17 * (.6 + .5 / max(-rd.y, .08));
         vec3 cd = normalize(cur.x * r - cur.y * u + 2.5 * f); vec2 cp = (ro - cd * ro.y / cd.y).xz; float wave = near_ * exp(-dot(c - cp, c - cp) * 3.2);
-        float q = length(c - b1.xz) - (1. - beat) * 3.4; wave += beat * .9 * exp(-q * q * 9.);
+        float q = length(c - b1.xz) - (1. - beat) * 3.4; wave += beat * smoothstep(0., .18, 1. - beat) * .9 * exp(-q * q * 9.);
         float R = .13 + .15 * min(wave, 1.); alb = mix(alb, mix(lin(ink), hot, clamp(wave * 1.2 - .25, 0., 1.)), smoothstep(R + w, R - w, dotd(fract(g) - .5)) * (.42 + .4 * min(wave, 1.)) * smoothstep(5.2, 1., p.z));
         vec3 col = alb * (dif * sh * sun + ao * sky) + glow * alb;
         return mix(col, paper * mix(.99, .70, smoothstep(-.2, -.52, uv.y)), far);
     }
-    vec3 alb = id == 1 ? hot * 1.05 : vec3(.92, .915, .9); if (id == 1) alb = mix(alb, vec3(.93), smoothstep(.955, .962, dot(n, spot.xyz)));
+    vec3 alb = id == 1 ? hot * 1.05 : mix(vec3(.62, .615, .61), vec3(.92, .915, .9), lamp); if (id == 1) alb = mix(alb, vec3(.93), smoothstep(.955, .962, dot(n, spot.xyz)));
     ao *= mix(.42, 1., smoothstep(-1., .3, n.y));
     vec3 col = alb * (dif * sh * sun + ao * sky * (.72 + .28 * n.y) + .30 * paper * clamp(-n.y * .6 + .4, 0., 1.) * mix(.35, 1., smoothstep(0., .5, p.y / ball(id).w))) + glow * alb;
     vec3 hv = normalize(l - rd); col += pow(max(dot(n, hv), 0.), id == 1 ? 90. : 26.) * sh * (id == 1 ? .55 : .09); return col + pow(1. - max(dot(n, -rd), 0.), 4.) * .12 * ao;

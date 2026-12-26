@@ -30,7 +30,7 @@ Item {
     Spring { id: ww; to: root.px(root.w?.w ?? 1); eps: 0.1 }
     Spring { id: vv; to: root.px(root.w?.h ?? 1); eps: 0.1 }
     Spring { id: born; to: 0; eps: 0.003; Component.onCompleted: start(0) }
-    Timer { running: !!root.type; interval: 60 + Math.min(10, (root.w?.x ?? 0) + (root.w?.y ?? 0)) * Motion.ms(Motion.staggerMs * 1.5); onTriggered: born.to = 1 }
+    Timer { running: !!root.type; interval: root.carried ? 1 : 60 + Math.min(10, (root.w?.x ?? 0) + (root.w?.y ?? 0)) * Motion.ms(Motion.staggerMs * 1.5); onTriggered: born.to = 1 }
     Spring { id: lift; kind: Motion.press; to: root.carried || root.sizing ? 1 : 0; eps: 0.004 }
     Spring { id: em; kind: Motion.snap; to: root.edit ? 1 : 0; eps: 0.004 }
     Spring { id: sel; kind: Motion.snap; to: root.on ? 1 : 0; eps: 0.004 }

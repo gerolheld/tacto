@@ -8,28 +8,13 @@ import ".."
 Column {
     id: root
     width: parent ? parent.width : 600; spacing: Theme.l
-    Component.onDestruction: Presets.leave()
-    Txt { text: L.t("Пресеты"); dim: true; leftPadding: Theme.s; font.pixelSize: Theme.tS }
-    Grid {
-        id: grid
-        readonly property real side: (width - Theme.m * (columns - 1)) / columns
-        width: parent.width; columns: Math.max(3, Math.floor((width + Theme.m) / 160)); spacing: Theme.m
-        Repeater {
-            model: Presets.list
-            Appear {
-                id: ap
-                required property var modelData
-                required property int index
-                order: index * 0.6; width: grid.side; height: card.height
-                PresetCard { id: card; preset: ap.modelData; mini: true; width: grid.side; height: 40 + 112 * k }
-            }
-        }
-    }
+    StyleShelf { width: parent.width; mini: true; mine: true }
     Flow {
         width: parent.width; spacing: Theme.s
         Btn { icon: "edit"; text: L.t("Править панель"); look: "solid"; onClicked: { Ctl.settings = false; Ctl.editBar = true; } }
         Btn { icon: "widgets"; text: L.t("Расставить виджеты"); look: "solid"; onClicked: { Ctl.settings = false; Ctl.editWidgets = true; } }
-        Btn { icon: "undo"; text: L.t("Вернуть предыдущий пресет"); visible: Presets.canBack; onClicked: Presets.back() }
+        Btn { icon: "image"; text: L.t("Сменить обои"); onClicked: Ctl.openSettings("wall") }
+        Btn { icon: "undo"; text: L.t("Вернуть прежний вид"); visible: Presets.canBack; onClicked: Presets.back() }
     }
     component Rows: Group {
         id: g

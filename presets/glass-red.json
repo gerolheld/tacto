@@ -5,7 +5,6 @@
   "set": {
     "look.style": "glass",
     "look.mode": "dark",
-    "look.glass": "red",
-    "wall.kind": "theme"
+    "look.glass": "red"
   }
 }

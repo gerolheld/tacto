@@ -2,6 +2,7 @@
 // Значения стиля по умолчанию. Если в style.json чего-то нет или оно неправильное, берётся отсюда.
 var style = {
     name: "Без имени", about: "", version: 1,
+    hidden: false,         // убран из списков, но у тех, кто его уже поставил, работает
     // accent и inkAccent внутри dark и light: свой акцент для этого вида, пусто значит общий. veil: вуаль под открытым окном, пусто значит scrim
     dark: { accent: "", inkAccent: "", veil: "", base: "#000000", bar: "#0B0B0B", panel: "#101010", card: "#1B1B1B", raised: "#262626", control: "#303030", line: "#2C2C2C", text: "#FFFFFF", text2: "#A8A8A8", text3: "#707070", solid: "#FFFFFF", inkSolid: "#0B0B0B", scrim: "#A6000000", dotOff: "#262626", good: "#FFFFFF", rim: "#00FFFFFF", glint: "#00FFFFFF", splitA: "#00FFFFFF", splitB: "#00FFFFFF" },
     light: { accent: "", inkAccent: "", veil: "", base: "#DADADA", bar: "#F0F0F0", panel: "#E8E8E8", card: "#FFFFFF", raised: "#F2F2F2", control: "#DEDEDE", line: "#D0D0D0", text: "#0B0B0B", text2: "#5A5A5A", text3: "#8C8C8C", solid: "#111111", inkSolid: "#FFFFFF", scrim: "#66000000", dotOff: "#D9D9D9", good: "#111111", rim: "#00FFFFFF", glint: "#00FFFFFF", splitA: "#00FFFFFF", splitB: "#00FFFFFF" },

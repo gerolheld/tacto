@@ -34,6 +34,7 @@ M("move", 1200, 1050, "wait", 200); f0 = foc(); show(); M("key", "esc"); ok("Esc
 show(); M("click", 1000, 1060); ok("щелчок по пустому месту закрывает", shut())
 show(); M("click", *mini("3")); time.sleep(.6); ok("щелчок по столу в ленте ведёт на него", (at(), S()["open"]), ("3", True)); M("click", *win("Чат")); shut(); ok("окно на другом столе", foc(), "проба Чат")
 show(); M("wheel", -1, "wait", 300); ok("колесо листает столы внутри", (at(), S()["open"]), ("2", True)); M("key", "pageup", "wait", 250); ok("PageUp назад", at(), "1"); M("key", "super+2", "wait", 250); ok("Super+2 внутри обзора", (at(), S()["open"]), ("2", True)); M("key", "esc"); shut()
+show(); M("key", "super+2", "wait", 60, "key", "super+3", "wait", 60, "key", "super+2", "wait", 60, "key", "super+1"); ok("листали быстро: прежние столы не остались позади", wait(lambda: S()["stages"] == 1 and S()["calm"], 4)); M("key", "esc"); shut()
 show(); a, b = win("Почта"), mini("4"); M("drag", *a, *b, 300); time.sleep(.35); ok("перенос на стол в ленте", desk("Почта"), "4"); ok("обзор остался открыт, стол прежний", (S()["open"], at()), (True, "1"))
 a, b = win("Калькулятор"), mini("+"); M("drag", *a, *b, 300); time.sleep(.35); ok("перенос на «+»: первый пустой стол", desk("Калькулятор"), "6")
 a = win("Код"); M("drag", *a, a[0] + 200, a[1] + 60, 300); time.sleep(.3); ok("бросили мимо: окно осталось", (desk("Код"), S()["open"]), ("1", True)); M("key", "esc"); shut()

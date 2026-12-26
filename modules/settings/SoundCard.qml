@@ -32,7 +32,7 @@ TactileSurface {
         Component { id: ball; Item { Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 48; width: 40; height: 4; radius: height / 2; color: Theme.alpha(art.ink, 0.3) } Rectangle { readonly property real q: Math.max(-0.3, Math.min(0.5, k.value)); anchors.horizontalCenter: parent.horizontalCenter; width: 38 * (1 + q * 0.4); height: 38 * (1 - q * 0.5); y: 47 - height; radius: Math.min(width, height) / 2; color: art.ink; Rectangle { x: parent.width * 0.2; y: parent.height * 0.18; width: 9; height: 6; radius: height / 2; color: Theme.accent } } } }
         Component { id: hush; Item { Row { anchors.centerIn: parent; spacing: 7; Repeater { model: 5; Rectangle { width: 5; height: 5; radius: Theme.pill(5); color: Theme.alpha(art.ink, 0.5) } } } } }
     }
-    Btn { visible: !root.mute; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Theme.s; size: 34; icon: "play"; onClicked: root.listen() }
+    Btn { parent: root; z: 2; visible: !root.mute; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Theme.s; size: 34; icon: "play"; onClicked: root.listen() }
     Column {
         x: Theme.l; width: parent.width - Theme.l - Theme.s; anchors.bottom: parent.bottom; anchors.bottomMargin: Theme.m; spacing: 1
         Txt { width: parent.width; text: root.name; strong: true; elide: Text.ElideRight }

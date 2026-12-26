@@ -7,7 +7,8 @@ import "../core/schema.js" as Schema
 import "../core/tint.js" as Tint
 
 // Пресет это весь облик сразу. Файл с данными, без кода: { name, about, set: { ключ настройки: значение } }.
-// Расстановку виджетов, закрепления, громкость и прочее личное пресет не трогает.
+// Расстановку виджетов, закрепления, громкость и прочее личное пресет не трогает. Обои тоже: они выбираются отдельно.
+// Готовые пресеты это виды стиля (families): одна карточка на стиль, виды кружками на ней.
 Singleton {
     id: root
     // Облик: чего нет в пресете, то возвращается к умолчанию стиля, иначе от прежнего облика остаются хвосты
@@ -17,9 +18,7 @@ Singleton {
         "win.gapsIn", "win.gapsOut", "win.rounding", "win.border", "win.activeOpacity", "win.inactiveOpacity", "win.blur", "win.shadow"]
     // Расстановка: меняется, только если пресет прямо это называет
     readonly property var layout: ["bar.side", "bar.hide", "bar.width", "island.on", "dock.size", "dock.zoom", "dock.mono", "widgets.cell", "widgets.gap"]
-    readonly property var walls: ["wall.kind", "wall.path", "wall.engineId"]
-    // Двигают окна и саму карточку под курсором: при предпросмотре не трогаем
-    readonly property var still: ["bar.side", "bar.hide", "bar.width", "win.gapsIn", "win.gapsOut", "win.border", "island.on", "dock.size", "dock.zoom", "widgets.cell", "widgets.gap"].concat(walls)
+    readonly property var walls: ["wall.kind", "wall.path", "wall.engineId", "scene.kind", "scene.paint"]
 
     readonly property string dir: Env.configDir + "/presets"
     property var builtin: []
@@ -29,67 +28,58 @@ Singleton {
     Process { running: true; command: ["xdg-user-dir", "DOWNLOAD"]; stdout: StdioCollector { onStreamFinished: if (text.trim()) root.downloads = text.trim() } }
     readonly property var mine: Object.keys(Settings.v.look_presetMine).length ? { id: "mine", name: L.t("Мой прежний"), about: L.t("Облик, который был до первого пресета"), exact: Settings.v.look_presetMine } : null
     readonly property var list: builtin.map(p => Object.assign({}, p, { name: L.t(p.name), about: L.t(p.about) })).concat(mine ? [mine] : [], own.map(p => Object.assign({}, p, { about: L.t(p.about) })))
+    readonly property var saved: list.filter(p => p.path || p.exact)
+    // Стили карточками. Скрытый стиль в списки не попадает
+    readonly property var families: Style.styles.filter(s => !s.raw.hidden).map(s => { const l = list.filter(p => !p.path && !p.exact && p.set["look.style"] === s.id); return { id: s.id, name: L.t(s.name), about: L.t(s.about), raw: s.raw, kinds: l, order: l[0]?.order ?? 99, set: { "look.style": s.id } }; }).sort((a, z) => a.order - z.order)
+    // Какой вид стиля стоит: из подходящих самый подробный. Если точного нет (плотность или скорость поправили руками), то по стилю, теме и цвету
+    readonly property string kind: { const _ = Settings.revision, l = list.filter(p => !_own(p)), fits = keys => l.filter(p => keys(p).every(k => _value(k) === p.set[k])).sort((a, z) => Object.keys(z.set).length - Object.keys(a.set).length)[0];
+        return (fits(p => Object.keys(p.set)) ?? fits(p => kept.filter(k => k in p.set)))?.id ?? ""; }
+    readonly property string style: Settings.v.look_style
     readonly property bool canBack: !!Settings.v.look_presetPrev.set
-    readonly property string current: { const _ = Settings.revision; if (Settings.previewing) return _last; return list.find(p => _matches(p))?.id ?? ""; }
-    property string _last: ""
+    readonly property string current: { const _ = Settings.revision; return list.find(p => _matches(p))?.id ?? ""; }
 
     function _value(k) { return Settings.value(k); }
     function _matches(p) {
         if (p.exact) return look.every(k => Settings.isUser(k) ? p.exact[k] === _value(k) : p.exact[k] === null || p.exact[k] === undefined);
-        return look.every(k => _value(k) === (k in p.set ? p.set[k] : Settings.def(k))) && Object.keys(p.set).every(k => k === "wall.kind" && p.set[k] === "theme" || _value(k) === p.set[k]);
+        return look.every(k => _value(k) === (k in p.set ? p.set[k] : Settings.def(k))) && Object.keys(p.set).every(k => _value(k) === p.set[k]);
     }
-    // Фон темы: свои обои и того, кто живой фон выключил сам, пресет не трогает
-    function _spare(k, v) { return k === "wall.kind" && v === "theme" && !Wall.free; }
+    function _own(p) { return !!(p.path || p.exact); }
     // Что пресет сделает: { ключ: значение или null («по умолчанию») }
     function plan(p) {
         if (p.exact) return p.exact;
+        if (!_own(p)) return Object.assign({}, p.set);       // стиль и его вид меняют только то, что называют
         const m = {};
         look.forEach(k => m[k] = k in p.set ? p.set[k] : null);
-        for (const k in p.set) if (!_spare(k, p.set[k])) m[k] = p.set[k];
+        for (const k in p.set) m[k] = p.set[k];
         return m;
     }
     function _now(keys) { const m = {}; keys.forEach(k => m[k] = Settings.isUser(k) ? Settings.user[k] : null); return m; }
     function _put(m) { for (const k in m) if (m[k] === null) Settings.reset(k); else Settings.set(k, m[k]); }
 
-    // Расстановку, которую поменял прошлый пресет, возвращаем, если с тех пор её не трогали руками
+    // Стиль и цвет вид меняет насовсем, а остальное, что он поменял, вернётся вместе со сменой вида
+    readonly property var kept: ["look.style", "look.mode", "look.glass"]
+    // То, что поменял прошлый пресет, возвращаем, если с тех пор её не трогали руками
     function _undo(m) {
         const held = Settings.v.look_presetLayout;
-        for (const k in held) if (!(k in m) && _value(k) === held[k].put) m[k] = held[k].was;
+        for (const k in held) if (!(k in m) && !walls.includes(k) && _value(k) === held[k].put) m[k] = held[k].was;
         return m;
     }
     function apply(p) {
-        leave();
         const m = _undo(Object.assign({}, plan(p))), held = Settings.v.look_presetLayout, next = {};
         if (!mine) Settings.set("look.presetMine", _now(look.concat(layout)));      // самый первый раз: запомнить, как было
         Settings.set("look.presetPrev", { set: _now(Object.keys(m)), held: held });
-        if (!p.exact) layout.concat("wall.kind").forEach(k => { if (k in p.set && (k !== "wall.kind" || p.set[k] === "theme" && !_spare(k, p.set[k]))) next[k] = { was: k in held && _value(k) === held[k].put ? held[k].was : _now([k])[k], put: p.set[k] }; });
+        if (!p.exact) (_own(p) ? layout : Object.keys(p.set).filter(k => !kept.includes(k))).forEach(k => { if (k in p.set) next[k] = { was: k in held && _value(k) === held[k].put ? held[k].was : _now([k])[k], put: p.set[k] }; });
         Settings.set("look.presetLayout", next);
         _put(m);
     }
     function back() {
         if (!canBack) return;
-        const prev = Settings.v.look_presetPrev, now = { set: _now(Object.keys(prev.set)), held: Settings.v.look_presetLayout };
-        _put(prev.set);
+        const prev = Settings.v.look_presetPrev, set = Object.assign({}, prev.set); if (prev.held && prev.held["wall.kind"]) delete set["wall.kind"];      // до 0.12.2 пресет менял и обои
+        const now = { set: _now(Object.keys(set)), held: Settings.v.look_presetLayout };
+        _put(set);
         Settings.set("look.presetLayout", prev.held);
         Settings.set("look.presetPrev", now);       // ещё раз «назад» вернёт обратно
     }
-
-    // Наведение: смотрим после паузы, уход возвращает как было
-    property var _want: null
-    function hover(p) { _want = p; off.stop(); on.restart(); }
-    function unhover() { on.stop(); off.restart(); }
-    function leave() { on.stop(); off.stop(); if (Settings.previewing) Settings.preview({}); }
-    Timer {
-        id: on
-        interval: 350
-        onTriggered: {
-            if (!Settings.previewing) root._last = root.current;
-            const m = root._undo(Object.assign({}, root.plan(root._want))), out = {};
-            for (const k in m) if (!root.still.includes(k)) out[k] = m[k];
-            Settings.preview(out);
-        }
-    }
-    Timer { id: off; interval: 160; onTriggered: root.leave() }
 
     // Проверка чужого файла: только известные ключи и допустимые значения
     function clean(o, foreign) {

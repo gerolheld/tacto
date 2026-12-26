@@ -120,6 +120,18 @@ Singleton {
         let n = 1; while (saved.some(w => w.id === "w" + n)) n++;
         save(saved.concat([{ id: "w" + n, type: type, x: s.x, y: s.y, w: z[0], h: z[1], o: o ?? {} }])); picked = ["w" + n]; return true;
     }
+    // Новый виджет прямо под рукой: он сразу на столе и едет за мышью. Отпустили, где тесно: будто и не брали. В истории это один шаг
+    property var _ahead: []
+    function fetch(type, x, y) {
+        const t = types[type]; if (!t) return null; const z = t.start || t.sizes[0]; if (z[0] > cols || z[1] > rows) return null;
+        let n = 1; while (saved.some(w => w.id === "w" + n)) n++;
+        const w = { id: "w" + n, type: type, x: snap(Math.max(0, Math.min(cols - z[0], x - z[0] / 2))), y: snap(Math.max(0, Math.min(rows - z[1], y - z[1] / 2))), w: z[0], h: z[1], o: {} };
+        _ahead = future; keepPast(); _set(saved.concat([w])); picked = [w.id]; return w;
+    }
+    function land() {
+        const l = list, ok = !bad; preview = null; if (ok) { _set(l); return true; }
+        const s = past[past.length - 1]; past = past.slice(0, -1); future = _ahead; _back(s); return false;
+    }
     // Размер любой, меньше самого маленького из widget.json нельзя. Шаг как у сетки
     function least(type) { const l = types[type]?.sizes ?? [[1, 1]]; return [Math.min(...l.map(s => s[0])), Math.min(...l.map(s => s[1]))]; }
     function size(type, w, h) { const m = least(type), f = (v, a) => Math.max(a, Math.round(v / unit) * unit); return [f(w, m[0]), f(h, m[1])]; }

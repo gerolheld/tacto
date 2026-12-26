@@ -23,6 +23,8 @@
   "look.glitchRate": "rare",
   "look.syncApps": true,
   "wall.kind": "theme",
+  "scene.kind": "auto",
+  "scene.paint": "own",
   "scene.move": "always",
   "scene.side": "auto",
   "scene.react": true,

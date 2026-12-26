@@ -107,7 +107,7 @@ less install.sh
 
 ## Темы и нагрузка ПК
 
-- `Super+Z` → «Внешний вид»: «Точка», «Стекло», «Чертёж», «Глитч» и «Пластилин», светлые и тёмные. К теме можно взять живой фон: «Затмение», «Шары», «Срез» или «Комки».
+- `Super+Z` → «Внешний вид»: «Точка», «Стекло», «Глитч» и «Пластилин», светлые и тёмные. Обои выбираются отдельно, любые к любому стилю. Есть и свои живые фоны: «Затмение», «Шары», «Срез» или «Комки».
 - Островок показывает загрузку процессора и видеокарты. Нажми на него: там графики, температуры и самые тяжёлые программы. Когда его показывать и о чём предупреждать: «Островок» → «Нагрузка ПК».
 
 ## Запись экрана
@@ -153,7 +153,7 @@ less install.sh
 
 <details><summary>Пакеты Arch, их поставит установщик</summary>
 
-Обязательные: `hyprland` `quickshell` `qt6-multimedia` `qt6-multimedia-ffmpeg` `qt6-svg` `qt6-imageformats` `grim` `imagemagick` `wl-clipboard` `cliphist` `wtype` `hyprpicker` `libnotify` `cava` `curl` `python` `xdg-utils` `xdg-user-dirs` `glib2` `gtk3` `pipewire` `pipewire-pulse` `wireplumber` `upower` `hyprpolkitagent` `iproute2` `pciutils` `libsecret` `kitty` `procps-ng` `xdg-desktop-portal-hyprland` `fontconfig`
+Обязательные: `hyprland` `quickshell` `qt6-multimedia` `qt6-multimedia-ffmpeg` `qt6-svg` `qt6-imageformats` `grim` `imagemagick` `wl-clipboard` `cliphist` `hyprpicker` `libnotify` `cava` `curl` `python` `xdg-utils` `xdg-user-dirs` `glib2` `gtk3` `pipewire` `pipewire-pulse` `wireplumber` `upower` `hyprpolkitagent` `iproute2` `pciutils` `libsecret` `kitty` `procps-ng` `xdg-desktop-portal-hyprland` `fontconfig`
 
 Если нет замены: `power-profiles-daemon`, `noto-fonts-emoji` (шрифт эмодзи), `xdg-desktop-portal-gtk` (окна выбора файла), `noto-fonts-cjk` (если язык системы китайский). Если есть адаптер: `bluez`. `networkmanager` установщик сам не ставит, чтобы не сломать твою сеть: без него пуст только список Wi-Fi.
 

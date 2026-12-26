@@ -40,7 +40,7 @@ Scope {
             if (_onA) _b = goal; else _a = goal;
             _busy = true; go();
         }
-        function go() { const p = _onA ? b : a; if (!_busy || turn.running || !p.ready) return; turn.start(); }
+        function go() { const p = _onA ? b : a; if (!_busy || turn.running || !p.ready) return; turn.start(); sa.scheduleUpdate(); sb.scheduleUpdate(); }     // снимки каждый раз новые: когда переходы идут подряд, прежний остаётся в памяти
         NumberAnimation {
             id: turn
             target: win; property: "t"; from: 0; to: 1; duration: Math.max(1, Motion.ms(1100)); easing.type: Easing.InOutSine
@@ -54,7 +54,7 @@ Scope {
             anchors.fill: parent
             onReadyChanged: if (ready) win.go()
             Rectangle { anchors.fill: parent; color: Theme.base }
-            Loader { active: slot.own; anchors.fill: parent; sourceComponent: Scene { id: sc; Component.onCompleted: if (slot.visible) Wall.live = Object.assign({}, Wall.live, { [win.screen.name]: sc }); scene: slot.path.split(":")[1]; mirror: slot.path.endsWith(":left"); run: win.calm && slot.visible; ws: win.ws } }
+            Loader { active: slot.own; anchors.fill: parent; sourceComponent: Scene { id: sc; Component.onCompleted: if (slot.visible) Wall.live = Object.assign({}, Wall.live, { [win.screen.name]: sc }); scene: slot.path.split(":")[1]; paint: slot.path.split(":")[2] ?? "style"; mirror: slot.path.endsWith(":left"); run: win.calm && slot.visible; ws: win.ws } }
             Loader { active: slot.path === "" || !slot.own && pic.status === Image.Error; anchors.fill: parent; sourceComponent: Dots {} }
             Image {
                 id: pic

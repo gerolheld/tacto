@@ -115,7 +115,12 @@ Item {
     }
     Card { // пульт
         id: desk
-        anchors.centerIn: parent; width: 620; height: col.implicitHeight + Theme.l * 2; radius: Theme.radiusXl; color: Theme.panel; border.width: Theme.lineW; border.color: Theme.line; screws: true; inset: Theme.s
+        // Верх пульта стоит на месте, пока его не закроют: добавили модуль, строк стало меньше, и по середине «Отменить» уезжало из-под курсора
+        property real head: 0
+        function settle() { head = (root.height - height) / 2; }
+        Connections { target: root; function onEditChanged() { if (root.edit) desk.settle(); } function onHeightChanged() { desk.settle(); } }
+        Component.onCompleted: settle()
+        anchors.horizontalCenter: parent.horizontalCenter; y: Math.max(Theme.m, Math.min(head, root.height - height - Theme.m)); width: 620; height: col.implicitHeight + Theme.l * 2; radius: Theme.radiusXl; color: Theme.panel; border.width: Theme.lineW; border.color: Theme.line; screws: true; inset: Theme.s
         opacity: root.moving || root.bar.heldPart ? 0.25 : Math.min(1, k.value * 1.3); scale: 0.9 + 0.1 * k.value
         Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.fastMs) } }
         MouseArea { anchors.fill: parent }

@@ -24,8 +24,8 @@ Widget {
         ScriptAction { script: { root.swap(); turn.angle = -90; Sfx.play("drop"); } }
         NumberAnimation { target: turn; property: "angle"; to: 0; duration: Motion.ms(Motion.slowMs); easing.type: Easing.OutBack; easing.overshoot: 1.1 }
     }
-    HoverHandler { id: over; enabled: root.alive }
-    Spring { id: soft; kind: Motion.gentle; to: over.hovered ? 1 : 0; eps: 0.004 }
+    HoverHandler { id: over; enabled: root.live }        // и с выключенной живостью: по наведению выходят «назад» и «дальше»
+    Spring { id: soft; kind: Motion.gentle; to: over.hovered && root.alive ? 1 : 0; eps: 0.004 }
     Item {
         id: shell
         readonly property real space: root.mat === "air" ? 0 : root.low ? Theme.s : Theme.m

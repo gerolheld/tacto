@@ -49,12 +49,17 @@ Item {
     function leave(item) {
         if (item && wait.running && wait.item !== item) return;
         if (item && !wait.running && source !== item) return;
-        wait.stop(); if (!pinned) closing.restart();
+        wait.stop(); if (!pinned) _bye();
     }
+    // Открыли вложенное меню, карточка стала ниже и сама ушла из-под курсора: ждём, пока до неё доведут мышь
+    function _bye() { closing.interval = shrunk.running ? 2500 : 240; closing.restart(); }
+    property real _tall: 0
+    onWantHChanged: { if (open && wantH < _tall - 4) shrunk.restart(); _tall = wantH; }
+    Timer { id: shrunk; interval: 700 }
     function close() { wait.stop(); open = false; pinned = false; }
     Timer { id: wait; property string n; property Item item; interval: 90; onTriggered: root._show(n, item) }
     Timer { id: closing; interval: 240; onTriggered: if (!over.hovered && !root.stay) root.close() }
-    onBarHoveredChanged: if (!barHovered) { pinned = false; closing.restart(); }
+    onBarHoveredChanged: if (!barHovered) { pinned = false; _bye(); }
 
     onVertChanged: close()
     readonly property real wantH: Math.min(height - (vert ? 0 : bar.t + Place.edge) - Theme.s * 3, stack.contentH + footH + Theme.m * 2)

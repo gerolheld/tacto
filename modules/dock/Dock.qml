@@ -198,7 +198,7 @@ Scope {
                     }
                     MouseArea {
                         id: touch
-                        anchors.fill: parent; anchors.margins: -win.gap / 2; anchors.bottomMargin: -14; enabled: !it.line; hoverEnabled: true; preventStealing: true; acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton; cursorShape: drag.on ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+                        anchors.fill: parent; anchors.margins: -win.gap / 2; anchors.bottomMargin: -20 - it.lift; enabled: !it.line; hoverEnabled: true; preventStealing: true; acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton; cursorShape: drag.on ? Qt.ClosedHandCursor : Qt.PointingHandCursor
                         QtObject { id: drag; property bool on: false; property bool was: false; property bool away: false; property real gx: 0; property real gy: 0; property point from: Qt.point(0, 0) }
                         onEntered: { Sfx.play("tick", it.index / Math.max(1, root.ids.length - 1)); if (!root.held) tip.request(it); }
                         onExited: tip.leave(it)
@@ -258,7 +258,7 @@ Scope {
             Column {
                 id: body
                 x: Theme.m; y: Theme.s; spacing: Theme.s
-                Txt { text: tip.at?.name ?? ""; strong: true; anchors.horizontalCenter: tip.asMenu ? undefined : parent.horizontalCenter }
+                Txt { text: tip.at?.name ?? ""; strong: true; x: tip.asMenu ? 0 : (parent.width - width) / 2 }
                 Row { // живые превью
                     visible: tip.live; spacing: Theme.s; bottomPadding: Theme.xs
                     Repeater {
@@ -278,7 +278,7 @@ Scope {
                                 }
                             }
                             Txt { x: 8; y: 94; width: parent.width - 16; text: pv.modelData.title; font.pixelSize: Theme.tS; dim: true }
-                            Btn { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 4; size: 26; icon: "close"; look: "solid"; scale: pv.hovered ? 1 : 0; visible: scale > 0.01; onClicked: Hypr.closeWindow(pv.modelData); Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.fastMs); easing.type: Easing.OutBack } } }
+                            Btn { id: shut; parent: pv; z: 2; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 4; size: 26; icon: "close"; look: "solid"; scale: pv.hovered || shut.hovered ? 1 : 0; visible: scale > 0.01; onClicked: Hypr.closeWindow(pv.modelData); Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.fastMs); easing.type: Easing.OutBack } } }
                         }
                     }
                 }

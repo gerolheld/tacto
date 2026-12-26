@@ -12,6 +12,7 @@ FloatingWindow {
     id: win
     title: L.t("Настройки tacto")
     color: Theme.panel
+    surfaceFormat.opaque: false      // решается при создании: окно, открытое в плотном стиле, после перехода на «Стекло» оставалось без размытия
     implicitWidth: 1120; implicitHeight: 780
     minimumSize: Qt.size(760, 520)
     onClosed: Ctl.settings = false
@@ -34,13 +35,16 @@ FloatingWindow {
     function _find(it, name) { if (it.objectName === name) return it; for (const c of it.children) { const r = _find(c, name); if (r) return r; } return null; }
     function _reveal() {
         if (!Ctl.settingsKey) return;
-        const r = _find(scroll.holder, "row:" + Ctl.settingsKey); Ctl.settingsKey = "";
+        const key = Ctl.settingsKey; Ctl.settingsKey = "";
+        // Строка есть только у другого вида обоев: показываем, где он выбирается
+        const r = _find(scroll.holder, "row:" + key) ?? (key.startsWith("wall.") ? _find(scroll.holder, "row:wall.kind") : null);
         if (!r) return;
         if (r.height > scroll.height - 100) scroll.scrollTo(r.mapToItem(scroll.holder, 0, 0).y - 24); else scroll.reveal(r, 80);
         (r as SetRow)?.flash();
     }
 
     Item {
+        id: top
         anchors.fill: parent
         focus: true
         Keys.onPressed: e => {
@@ -130,8 +134,8 @@ FloatingWindow {
             contentHeight: page_.height + Theme.xl * 2
             Column {
                 id: page_
-                x: Math.max(Theme.xl, (scroll.width - width) / 2); y: Theme.xl
-                width: Math.min(820, scroll.width - Theme.xl * 2); spacing: Theme.l
+                x: Math.max(Theme.xl, (scroll.width - width) / 2); y: 28
+                width: Math.min(820, scroll.width - Theme.xl * 2); spacing: 18      // верх страницы не зависит от темы: стиль меняют прямо здесь, и карточки не должны уезжать из-под мыши
                 Item {
                     width: parent.width; height: 58
                     SwapTxt { width: parent.width - resetBtn.width; text: L.t(win.info.n); kind: "head"; pixelSize: Theme.tXl; height: 32 }
@@ -169,6 +173,17 @@ FloatingWindow {
                     Connections { target: win; function onPageChanged() { fold.open = false; } }
                     Loader { width: parent.width; sourceComponent: fold.extra; visible: !!fold.extra }
                     AutoPage { page: win.page; rare: true }
+                }
+            }
+        }
+        // Щелчок мимо поля ввода заканчивает правку: поле теряет фокус и сохраняет набранное. Сам щелчок идёт дальше
+        Item {
+            anchors.fill: parent; z: 10
+            PointHandler {
+                acceptedButtons: Qt.LeftButton
+                onActiveChanged: {
+                    const f = active ? win.contentItem.Window.activeFocusItem : null; if (!(f instanceof TextInput)) return;
+                    const p = f.mapFromItem(null, point.scenePosition.x, point.scenePosition.y); if (p.x < -40 || p.y < -12 || p.x > f.width + 20 || p.y > f.height + 12) top.forceActiveFocus();
                 }
             }
         }

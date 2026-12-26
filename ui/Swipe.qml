@@ -25,7 +25,7 @@ Item {
         scale: 1 - tap.value * 0.02
         Spring { id: tap; kind: Motion.press; to: th.pressed && !drag.active ? 1 : 0; eps: 0.01 }
     }
-    TapHandler { id: th; gesturePolicy: TapHandler.DragThreshold; onTapped: root.tapped(); onPressedChanged: if (pressed) Sfx.play("press") }
+    TapHandler { id: th; gesturePolicy: TapHandler.DragThreshold; onTapped: if (!root.gone) root.tapped(); onPressedChanged: if (pressed) Sfx.play("press") }
     DragHandler {
         id: drag
         target: null; yAxis.enabled: false; cursorShape: Qt.ClosedHandCursor

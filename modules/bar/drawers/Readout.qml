@@ -18,6 +18,8 @@ Row {
     property bool two: false         // дата в две строки
     readonly property real px: 18
     readonly property real cell: 30
+    // Строка стоит серединой или правым краем: пусть её длина не зависит от надписи, иначе после «дальше» кнопки уезжают из-под курсора
+    readonly property bool drift: bar.dial ? bar.cornerX > 0 : !bar.vert || bar.far
     spacing: 2; height: h
     component Tap: TactileSurface { width: root.cell; height: root.cell; anchors.verticalCenter: parent.verticalCenter; radius: Theme.pill(height); color: Theme.clear; hoverColor: Theme.alpha(root.ink, 0.12); downColor: Theme.alpha(root.ink, 0.2); rippleColor: root.ink; scale: 0; Component.onCompleted: scale = 1; Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutBack } } }
     component Pic: Item { // чужая иконка без цвета
@@ -123,10 +125,10 @@ Row {
         model: root.kind === "spotify" && Spotify.running ? ["prev", "play", "next"] : []
         Tap { id: mu; required property string modelData; onClicked: modelData === "prev" ? Spotify.prev() : modelData === "next" ? Spotify.next() : Spotify.toggle(); Icon { anchors.centerIn: parent; size: root.px; color: root.ink; name: mu.modelData === "play" && Spotify.playing ? "pause" : mu.modelData } }
     }
-    Txt { visible: root.kind === "spotify"; anchors.verticalCenter: parent.verticalCenter; leftPadding: Theme.xs; rightPadding: Theme.s; width: Math.min(implicitWidth, 240); color: root.ink; text: Spotify.title + (Spotify.artist ? " · " + Spotify.artist : "") }
+    Txt { visible: root.kind === "spotify"; anchors.verticalCenter: parent.verticalCenter; leftPadding: Theme.xs; rightPadding: Theme.s; width: root.drift && Spotify.running ? 220 : Math.min(implicitWidth, 240); color: root.ink; text: Spotify.title + (Spotify.artist ? " · " + Spotify.artist : "") }
     // Discord: микрофон в разговоре, иначе что там сейчас
     Tap { id: mi; visible: root.kind === "discord" && Discord.talking; onClicked: Discord.toggleMic(); Icon { anchors.centerIn: parent; size: root.px; color: root.ink; name: Discord.micOff ? "micOff" : "mic" } }
-    Txt { visible: root.kind === "discord"; anchors.verticalCenter: parent.verticalCenter; leftPadding: Theme.xs; rightPadding: Theme.s; color: root.ink; text: Discord.unread > 0 && !Discord.talking ? L.count(Discord.unread, L.t("новое сообщение"), L.t("новых сообщения"), L.t("новых сообщений")) : Discord.state }
+    Txt { visible: root.kind === "discord"; anchors.verticalCenter: parent.verticalCenter; leftPadding: Theme.xs; rightPadding: Theme.s; width: root.drift && Discord.talking ? 220 : implicitWidth; color: root.ink; text: Discord.unread > 0 && !Discord.talking ? L.count(Discord.unread, L.t("новое сообщение"), L.t("новых сообщения"), L.t("новых сообщений")) : Discord.state }
     Txt { visible: root.kind === "logo"; anchors.verticalCenter: parent.verticalCenter; leftPadding: Theme.xs; rightPadding: Theme.s; color: root.ink; text: L.t("Поиск и программы") }
     // Питание: безопасное сразу, выключение и перезагрузка в своём окне, где их надо удержать
     Repeater {

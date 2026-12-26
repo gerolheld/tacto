@@ -32,7 +32,7 @@ Singleton {
     readonly property var list: preview ?? saved
     readonly property var zones: ["start", "center", "end"]
     function get(id) { return list.find(p => p.id === id) ?? null; }
-    function calm(p) { return !Settings.v.bar_calm || (p.show ? p.show === "always" : !!defs[p.id].calm); }
+    function calm(p) { return !Settings.v.bar_calm || (p.show ? p.show === "always" : !!defs[p.id]?.calm); }
     function put(l) { Settings.set(drawers ? "bar.drawers" : "bar.parts", l); }
     function opt(id, k, v) { put(saved.map(p => p.id === id ? Object.assign({}, p, { [k]: v }) : p)); }
     // Новое место: зона и сосед, перед которым встать

@@ -20,7 +20,10 @@ Singleton {
     function wins(key) { return ws(key)?.toplevels.values ?? []; }
     function urgent(key) { return ws(key)?.urgent ?? false; }
     function mark(key) { return /^\d+$/.test(key) ? key : key.slice(0, 1).toUpperCase(); }
-    function go(key) { Hypr.goto(/^\d+$/.test(key) ? Number(key) : "name:" + key); }
+    // Повторное нажатие возвращает на прежний стол, поэтому двойной щелчок уводил и тут же приводил назад: второй щелчок подряд не в счёт
+    function go(key) { const now = Date.now(); if (key === _to && now - _went < 450) return; _to = key; _went = now; Hypr.goto(/^\d+$/.test(key) ? Number(key) : "name:" + key); }
+    property string _to: ""
+    property real _went: 0
     // Сосед: 1 следующий, -1 предыдущий. Порядок, края и «по кругу» решает hypr/spaces.lua, один на клавиши, колесо и панель
     function step(d) { const i = keys.indexOf(current) + d; if (Settings.v.desks_loop || i >= 0 && i < keys.length) Sfx.play("tick"); Hypr.evalLua("if tacto_spaces then tacto_spaces.step(" + d + ") else hl.dispatch(hl.dsp.focus({ workspace = 'm" + (d > 0 ? "+" : "-") + "1' })) end"); }
     // Колесо: n больше нуля значит «от себя»
@@ -28,5 +31,6 @@ Singleton {
     property real _at: 0
     // Упёрлись в край: d в какую сторону
     signal edge(int d, bool side)
-    Connections { target: Hyprland; function onRawEvent(e) { if (e.name === "custom" && e.data.startsWith("tacto-edge,")) { Sfx.play("stop"); const p = e.data.split(","); root.edge(Number(p[1]), p[2] === "side"); } } }
+    property real _hit: 0        // когда упёрлись в край: пока держат клавишу или крутят колесо, стук один, а не очередь
+    Connections { target: Hyprland; function onRawEvent(e) { if (e.name === "custom" && e.data.startsWith("tacto-edge,")) { const now = Date.now(); if (now - root._hit > 350) Sfx.play("stop"); root._hit = now; const p = e.data.split(","); root.edge(Number(p[1]), p[2] === "side"); } } }
 }

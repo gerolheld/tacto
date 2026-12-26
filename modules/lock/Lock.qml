@@ -54,7 +54,7 @@ Scope {
                 // Фон: та же картинка, размытая, или поле точек
                 DotField { id: dots; anchors.fill: parent; visible: Wall.still === ""; Timer { running: true; interval: 30; onTriggered: dots.wave(dots.width / 2, dots.height * 0.3) } Connections { target: root; function onNope() { dots.wave(dots.width / 2, box.y + 32); } function onLeavingChanged() { if (root.leaving) dots.wave(dots.width / 2, box.y + 32); } } }
                 Image { id: pic; anchors.fill: parent; source: Wall.url(Wall.still); sourceSize: Qt.size(480, 270); fillMode: Image.PreserveAspectCrop; asynchronous: true; visible: false }
-                Loader { id: own; active: Wall.still.startsWith("theme:"); width: 480; height: 270; visible: false; sourceComponent: Scene { width: 480; height: 270; scene: Wall.scene; mirror: Wall.left; layer.enabled: true } }
+                Loader { id: own; active: Wall.still.startsWith("theme:"); width: 480; height: 270; visible: false; sourceComponent: Scene { width: 480; height: 270; scene: Wall.scene; paint: Wall.paint; mirror: Wall.left; layer.enabled: true } }
                 MultiEffect { anchors.fill: parent; source: own.active ? own.item as Item : pic; visible: own.active || pic.status === Image.Ready; blurEnabled: true; blur: 0.9; blurMax: 40; autoPaddingEnabled: false; opacity: page.k * 0.55; scale: 1.12 - 0.08 * page.k }
                 TextInput {
                     id: catcher
@@ -94,7 +94,7 @@ Scope {
                         }
                     }
                 }
-                SwapTxt { anchors.horizontalCenter: parent.horizontalCenter; y: box.y + 78; width: 560; height: 22; align: Text.AlignHCenter; opacity: page.k; text: root.say || (Hypr.caps ? L.t("Включён Caps Lock") : ""); color: Theme.accent }
+                SwapTxt { anchors.horizontalCenter: parent.horizontalCenter; y: box.y + 78; width: 560; height: 22; align: Text.AlignHCenter; opacity: page.k; text: root.say || (Hypr.caps ? L.t("Включён Caps Lock") : ""); color: Theme.text }
                 Row { // низ: раскладка, уведомления, плеер, питание
                     anchors.horizontalCenter: parent.horizontalCenter; y: parent.height - 96 + (1 - page.k) * 90; spacing: Theme.m; opacity: page.k
                     Rectangle { width: 56; height: 56; radius: Theme.pill(56); color: Theme.card; Coat {} SwapTxt { anchors.centerIn: parent; width: 40; height: 20; align: Text.AlignHCenter; text: Hypr.layout.toUpperCase().replace("US", "EN"); strong: true } }

@@ -145,6 +145,7 @@ Item {
             clip: true; visible: it.vert ? it.ext > it.t + 4 : it.wide
             x: it.vert ? it.far ? 1 : it.t : it.bx - slab.x; width: it.vert ? parent.width - it.t - 1 : it.bw
             y: it.vert ? 0 : it.far ? 0 : it.ext; height: it.vert ? parent.height : it.deep - it.ext
+            Catch { bar: it.bar; enabled: it.hot && !it.bar.edit; anchors.fill: parent; anchors.leftMargin: it.vert && !it.far ? 6 : 0; anchors.rightMargin: it.vert && it.far ? 6 : 0 }      // у самого края ловит полоса панели
             Readout {
                 id: read
                 bar: it.bar; kind: it.hot || it.was ? it.part : ""; key: it.mid; h: it.vert ? it.h : it.tall; two: it.vert && it.part === "clock"; ink: it.ink; ink2: Theme.alpha(it.ink, 0.65)

@@ -46,6 +46,20 @@ Overlay {
                         Spring { id: mk; to: Quick.menu === "record" && !page.edit ? 1 : 0; eps: 0.003 }
                         RecordMenu { id: rm; width: parent.width; scale: 0.96 + 0.04 * mk.value; transformOrigin: Item.Top }
                     }
+                    Flickable { // стили и свои пресеты одной строкой, листаются колесом. Стоят над цветами: у других стилей цветов нет, и кнопки бы прыгали
+                        id: looks
+                        width: parent.width; height: 30; contentWidth: chips.width; clip: true; boundsBehavior: Flickable.StopAtBounds; flickableDirection: Flickable.HorizontalFlick
+                        Behavior on contentX { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutCubic } }
+                        WheelHandler { onWheel: e => looks.contentX = Math.max(0, Math.min(looks.contentWidth - looks.width, looks.contentX - (e.angleDelta.y || e.angleDelta.x))) }
+                        Row {
+                            id: chips
+                            spacing: Theme.s
+                            Repeater {
+                                model: Presets.families.concat(Presets.saved.filter(p => p.path))
+                                Btn { required property var modelData; size: 30; text: modelData.name; look: (modelData.raw ? Presets.style : Presets.current) === modelData.id ? "accent" : "soft"; onClicked: Presets.apply(modelData) }
+                            }
+                        }
+                    }
                     Loader { // цвет стекла, только когда включено стекло
                         active: !!Theme.glassTint; visible: active; width: parent.width
                         sourceComponent: TintSwatches { width: top_.width; side: 32; onMore: Ctl.openSettings("look") }
@@ -53,21 +67,6 @@ Overlay {
                     Loader { // палитра глитча
                         active: !!Theme.glitchTint; visible: active; width: parent.width
                         sourceComponent: SplitSwatches { width: top_.width; side: 27; onMore: Ctl.openSettings("look") }
-                    }
-                    Flickable { // пресеты одной строкой, листаются колесом
-                        id: looks
-                        width: parent.width; height: 30; contentWidth: chips.width; clip: true; boundsBehavior: Flickable.StopAtBounds; flickableDirection: Flickable.HorizontalFlick
-                        Component.onDestruction: Presets.leave()
-                        Behavior on contentX { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutCubic } }
-                        WheelHandler { onWheel: e => looks.contentX = Math.max(0, Math.min(looks.contentWidth - looks.width, looks.contentX - (e.angleDelta.y || e.angleDelta.x))) }
-                        Row {
-                            id: chips
-                            spacing: Theme.s
-                            Repeater {
-                                model: Presets.list
-                                Btn { required property var modelData; size: 30; text: modelData.name; look: Presets.current === modelData.id ? "accent" : "soft"; onClicked: Presets.apply(modelData); onHoveredChanged: if (hovered) Presets.hover(modelData); else Presets.unhover() }
-                            }
-                        }
                     }
                     // Что ещё можно добавить
                     Item {

@@ -24,6 +24,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 spot;       // пятнышко на красном шаре
     float aa;
     vec2 shift;      // середина стола занята: сцена отъезжает к краю
+    float pump;      // тот же удар с разгоном
 };
 layout(binding = 1) uniform sampler2D wave;   // полосы звука
 vec3 lin(vec4 c) { return pow(c.rgb, vec3(2.2)); }
@@ -41,13 +42,17 @@ vec3 shade(vec2 uv) {
     vec2 q = uv - c; float r = length(q); float s = .0125; vec2 id = floor(uv / s), cc = (id + .5) * s, f = (uv - cc) / s, qc = cc - c; float rc = length(qc), an = dot(qc / rc, ld);
     float th = atan(qc.y, qc.x), rel = mod(th - a0 + 3.14159265, 6.2831853) - 3.14159265; vec2 dir = qc / rc;
     float ray = .62 + .85 * ns(dir * 2.6 + vec2(t * .10, rc * 2.2 - t * .16)) * (.6 + .8 * ns(dir * 6. - vec2(t * .07, t * .05) + rc));
-    float snd = band(rel); float glow = exp(-(rc - R) * (5.6 - 1.5 * snd - .5 * beat)) * smoothstep(-.78, 1., an) * ray * (1. + .55 * snd + .18 * beat);
-    float ring = exp(-pow((rc - R - (1. - beat) * .55) * 11., 2.)) * beat * .30; glow += ring; glow *= .03 + .97 * smoothstep(-.16, .26, cc.x - shift.x * .75);
+    float snd = band(rel); float glow = exp(-(rc - R) * (5.6 - 1.5 * snd - .5 * pump)) * smoothstep(-.78, 1., an) * ray * (1. + .55 * snd + .18 * pump);
+    float ring = exp(-pow((rc - R - (1. - beat) * .55) * 11., 2.)) * beat * smoothstep(0., .18, 1. - beat) * .30; glow += ring; glow *= .03 + .97 * smoothstep(-.16, .26, cc.x - shift.x * .75);
     float rd = .47 * clamp(pow(glow, .62) * 1.1, 0., 1.) * smoothstep(R - .002, R + .012, rc); float w = .8 / (res.y * s); float d = smoothstep(rd + w, rd - w, dotd(f)) * step(.035, rd);
-    float g = clamp(glow * 1.4, 0., 1.); vec3 dc = mix(mix(bg, in_, .32), in_, g); float hotk = smoothstep(.955, .992, an) * smoothstep(R + .13 + .05 * snd, R + .02, rc); dc = mix(dc, hot * 1.25, hotk);
+    float g = clamp(glow * 1.4, 0., 1.); vec3 glw = mix(in_, hot, lamp); vec3 dc = mix(mix(bg, glw, .32), glw, g);      // на светлом корона цветная: чёрные точки выглядели грязью
+    float hotk = smoothstep(.955, .992, an) * smoothstep(R + .13 + .05 * snd, R + .02, rc); dc = mix(dc, hot * 1.25, hotk);
     vec3 col = bg + in_ * .003 * exp(-max(r - R, 0.) * 2.2) * smoothstep(-.6, 1., dot(q / max(r, 1e-4), ld)); col = mix(col, dc, d * (.2 + .8 * g));
     float z = sqrt(max(R * R - r * r, 0.)) / R; vec3 n = vec3(q / R, z); float rim = pow(1. - z, 3.) * smoothstep(-.1, 1., dot(q / max(r, 1e-4), ld));
     vec3 body = bg * .8 + in_ * .5 * rim + in_ * .010 * max(dot(n, normalize(vec3(ld, .5))), 0.) + hot * .35 * rim * smoothstep(.90, 1., dot(q / max(r, 1e-4), ld));
+    // На светлом диск это жемчужина: светлая со стороны луча, с цветным краем и мягкой тенью
+    float lit = dot(n, normalize(vec3(ld, .62))); vec3 pearl = mix(bg * .74, mix(bg, vec3(1.), .82), smoothstep(-.35, .95, lit)) + hot * .10 * smoothstep(.2, 1., rim) + vec3(.10) * pow(max(dot(n, normalize(vec3(ld, 1.7))), 0.), 40.);
+    pearl = mix(pearl, mix(bg, hot, .55), rim * .8); body = mix(body, pearl, lamp); col *= 1. - lamp * .16 * smoothstep(.16, 0., r - R) * smoothstep(.3, -1., dot(q / max(r, 1e-4), ld));
     return mix(col, body, smoothstep(R + .0012, R - .0012, r));
 }
 void main() {

@@ -26,7 +26,7 @@ Widget {
     Column {
         id: label
         x: root.gw === 1 ? (root.width - width) / 2 : root.pad; y: root.gw === 1 ? root.height - height - 26 : root.big ? root.pad : (root.height - height) / 2; spacing: Theme.xs
-        DotText { visible: !!root.w; anchors.horizontalCenter: root.gw === 1 ? parent.horizontalCenter : undefined; text: Weather.deg(root.t); cell: root.big ? 7.5 : root.gw === 1 ? 4 : 6; onColor: root.ink }
+        DotText { visible: !!root.w; x: root.gw === 1 ? (label.width - width) / 2 : 0; text: Weather.deg(root.t); cell: root.big ? 7.5 : root.gw === 1 ? 4 : 6; onColor: root.ink }
         Txt { visible: root.gw > 1; text: root.w ? Weather.names[root.w.code] ?? "" : Weather.state || (Weather.on ? L.t("Загружаю") : L.t("Какой город?")); color: root.ink; strong: true }
         Txt { visible: root.gw > 1 && root.big; text: root.w ? Weather.place.n ?? "" : L.t("Нажми, чтобы назвать"); color: root.ink2; font.pixelSize: Theme.tS }
         TapHandler { enabled: !root.w; onTapped: Ctl.openSettings("widgets", Weather.on ? "" : "weather.on") }

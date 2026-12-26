@@ -3,29 +3,27 @@ import qs.core
 import qs.ui
 import qs.services
 
-// «Пресеты» в начале страницы «Внешний вид».
+// Свои пресеты: сохранить облик, поделиться, вернуть. Готовые стили рисует StyleShelf.
 Column {
     id: root
     property var picked: null        // свой пресет под кнопками «переименовать, поделиться, удалить»
     property bool withWall: false
     spacing: Theme.m
-    Component.onDestruction: Presets.leave()
     Flow {
         width: parent.width; spacing: Theme.m
         Repeater {
-            model: Presets.list
+            model: Presets.saved
             Appear {
                 id: ap
                 required property var modelData
                 required property int index
-                order: index; width: 252; height: 178
-                PresetCard { preset: ap.modelData; onSecondary: root.picked = ap.modelData }
+                order: index; width: 170; height: card.height
+                PresetCard { id: card; mini: true; width: ap.width; preset: ap.modelData; onSecondary: root.picked = ap.modelData }
             }
         }
     }
     Flow {
         width: parent.width; spacing: Theme.s
-        Btn { size: 34; icon: "undo"; text: L.t("Вернуть предыдущий"); enabled: Presets.canBack; onClicked: Presets.back() }
         Field { id: name; width: 220; thick: 34; hint: root.picked?.path ? L.t("Новое имя") : L.t("Имя своего пресета"); onAccepted: t => { root.picked?.path ? Presets.rename(root.picked, t) : Presets.save(t, root.withWall); text = ""; root.picked = null; } }
         Btn { size: 34; icon: "check"; text: root.picked?.path ? L.t("Переименовать «") + root.picked.name + L.t("»") : L.t("Сохранить как свой"); onClicked: name.accepted(name.input.text) }
         Btn { size: 34; visible: !root.picked?.path; icon: "image"; text: L.t("С обоями"); look: root.withWall ? "accent" : "soft"; onClicked: root.withWall = !root.withWall }

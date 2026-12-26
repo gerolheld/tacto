@@ -7,7 +7,7 @@ import ".."
 Source {
     id: root
     sid: "timer"; icon: "timer"; holds: true; wideMs: 6000; strip: Countdown.progress
-    on: Countdown.running || Countdown.done || Countdown.left < Countdown.total
+    on: Countdown.running || Countdown.done || Countdown.held || Countdown.left < Countdown.total
     alert: Countdown.done
     Connections { target: Countdown; function onDoneChanged() { if (Countdown.done) root.poke(); } }
     function middle() { Countdown.toggle(); }

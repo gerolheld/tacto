@@ -114,6 +114,7 @@ Item {
         Component.onCompleted: Qt.callLater(() => root.bar.slab = cap)
         HoverHandler { enabled: cap.open; onHoveredChanged: root.bar.over = hovered ? 1 : 0 }
         Glass {}
+        Catch { bar: root.bar; enabled: cap.open && !root.bar.edit; anchors.fill: parent }
         Readout { id: read; bar: root.bar; kind: g.value > 0.01 || cap.open ? cap.s?.part ?? "" : ""; key: cap.s?.id ?? ""; h: 40; x: (parent.width - width) / 2 }
     }
 }

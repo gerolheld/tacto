@@ -35,7 +35,11 @@ Singleton {
     property int _warm: 0
     Timer { interval: 60; repeat: true; running: root.warm && root._warm < root.apps.length; onTriggered: { const e = root.apps[root._warm++]?.e; if (e?.icon) Quickshell.iconPath(e.icon, true); } }
     function _app(e, s) { return { id: "app:" + e.id, kind: L.t("Программа"), title: e.name, sub: e.genericName || e.comment || "", image: e.icon ? Quickshell.iconPath(e.icon, true) : "", icon: "apps", s: s, g: "app", app: e.id, more: true, run: () => start(e) }; }
-    function _win(t, s) { const c = t.lastIpcObject?.class || ""; return { id: "win:" + t.address, kind: L.t("Окно"), title: t.title || Hypr.nameFor(c), sub: L.t("Перейти, стол ") + (t.workspace?.name ?? ""), icon: "window", image: Hypr.iconFor(c), s: s, g: "win", more: true, run: () => Hypr.focusWindow(t) }; }
+    // Лаунчер отпускает клавиатуру, и Hyprland отдаёт её окну под курсором. Если выбранное лежит под плавающим, называем его ещё раз
+    property var _aim: null
+    function goTo(t) { _aim = t; Hypr.focusWindow(t); sure.restart(); }
+    Timer { id: sure; interval: 200; onTriggered: { const t = root._aim; root._aim = null; if (Hyprland.toplevels.values.includes(t) && Hypr.active !== t) Hypr.focusStill(t); } }
+    function _win(t, s) { const c = t.lastIpcObject?.class || ""; return { id: "win:" + t.address, kind: L.t("Окно"), title: t.title || Hypr.nameFor(c), sub: L.t("Перейти, стол ") + (t.workspace?.name ?? ""), icon: "window", image: Hypr.iconFor(c), s: s, g: "win", more: true, run: () => goTo(t) }; }
     function _set(h, s) { return { id: "set:" + h.id, kind: L.t("Настройка"), title: h.n, sub: h.sub, icon: h.id.startsWith("page:") ? Schema.page(h.page).i : "settings", image: "", s: s, g: "set", more: true, run: () => Ctl.openSettings(h.page, h.k) }; }
     function cmd(id, title, sub, icon, words, run, keep) { return { id: "cmd:" + id, kind: L.t("Команда"), title: title, sub: sub, icon: icon, image: "", g: "cmd", more: true, keep: !!keep, words: Fuzzy.norm(words), f: [[Fuzzy.norm(title), 0.85], [Fuzzy.norm(words), 0.75]], run: run }; }
 
@@ -65,7 +69,7 @@ Singleton {
         return c;
     }
     // Настройки по запросу, без строк, которых при нынешнем облике нет на странице
-    function settingsFor(q, strict) { return Schema.search(q, L.t, strict).filter(h => { const it = Schema.get(h.k); return !(it && (it.old && Bars.drawers || it.glitch && !Theme.style.glitch.on)); }); }
+    function settingsFor(q, strict) { return Schema.search(q, L.t, strict).filter(h => { const it = Schema.get(h.k); return !(it && (it.old && Bars.drawers || it.glitch && !Theme.style.glitch.on || it.k === "look.glassDensity" && !Theme.glassTint)); }); }
     // Закреплённое: имена вида app:firefox, cmd:lock, set:look.mode. Чего больше нет, то не показываем, но и не забываем
     readonly property var pins: Settings.v.launcher_pins
     function byId(id) {
@@ -132,7 +136,7 @@ Singleton {
         const out = [_head("acts", r.title)];
         if (r.g === "win") {
             const t = Hyprland.toplevels.values.find(x => "win:" + x.address === r.id); if (!t) return out;
-            return out.concat([it("go", L.t("Перейти к окну"), "window", () => Hypr.focusWindow(t)), it("here", L.t("Перенести сюда"), "down", () => Hypr.bring(t)), it("close", L.t("Закрыть окно"), "close", () => Hypr.closeWindow(t))]);
+            return out.concat([it("go", L.t("Перейти к окну"), "window", () => goTo(t)), it("here", L.t("Перенести сюда"), "down", () => Hypr.bring(t)), it("close", L.t("Закрыть окно"), "close", () => Hypr.closeWindow(t))]);
         }
         out.push(it("run", r.g === "cmd" ? L.t("Выполнить") : L.t("Открыть"), r.icon, () => go(r), r.keep));
         const e = r.g === "app" ? apps.find(a => a.e.id === r.app)?.e : null;

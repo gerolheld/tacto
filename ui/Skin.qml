@@ -1,5 +1,6 @@
 import QtQuick
 import qs.core
+import qs.services
 
 // Подложка виджета. mat: card, dark, mesh (перфорация), metal, white, red, air (только тень). shape: какие углы.
 Item {
@@ -33,7 +34,7 @@ Item {
         property vector2d px: Qt.vector2d(width, height)
         property vector2d cursor: Qt.vector2d(root.last.x, root.last.y)
         property vector4d radii: root.mat === "air" ? Qt.vector4d(feather, feather, feather, feather) : root.radii
-        property color base: Theme.alpha(root.mat === "white" ? Theme.mix(Theme.solid, Theme.base, 0.04) : root.mat === "red" ? Theme.accent : root.mat === "dark" ? Theme.bar : root.mat === "metal" ? Theme.raised : root.mat === "air" ? Theme.dark ? Theme.base : Theme.inkSolid.hslLightness > 0.5 ? Theme.inkSolid : Theme.card : Theme.card, root.mat === "air" ? Settings.v.widgets_shade : root.mat === "white" || root.mat === "red" ? 1 : root.strength)
+        property color base: Theme.alpha(root.mat === "white" ? Theme.mix(Theme.solid, Theme.base, 0.04) : root.mat === "red" ? Theme.accent : root.mat === "dark" ? Theme.bar : root.mat === "metal" ? Theme.raised : root.mat === "air" ? Wall.air : Theme.card, root.mat === "air" ? Settings.v.widgets_shade : root.mat === "white" || root.mat === "red" ? 1 : root.strength)
         property color line: Theme.line
         property color ink: root.mat === "white" ? Theme.inkSolid : root.mat === "red" ? Theme.inkAccent : Theme.text
         Behavior on base { ColorAnimation { duration: Motion.ms(Motion.normalMs) } }

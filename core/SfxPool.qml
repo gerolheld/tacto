@@ -13,7 +13,8 @@ Scope {
         return o;
     }
     readonly property bool ready: { const l = all.instances; return l.length === files.length && l[0].status === SoundEffect.Ready && l[l.length - 1].status === SoundEffect.Ready; }
-    function play(file, f) { const i = files.indexOf(file); if (i < 0) return; const s = all.instances[i]; s.volume = Settings.v.sfx_volume * f; s.play(); }
+    // Тот же звук ещё звучит: не начинать заново, обрыв на полуслове слышен как треск
+    function play(file, f) { const i = files.indexOf(file); if (i < 0) return; const s = all.instances[i]; if (s.playing) return; s.volume = Settings.v.sfx_volume * f; s.play(); }
     Variants {
         id: all
         model: root.files

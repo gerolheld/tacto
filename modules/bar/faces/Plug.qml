@@ -39,6 +39,11 @@ Item {
         id: dip
         anchors.fill: parent
         NumberAnimation { id: blink; target: dip; property: "opacity"; from: 0; to: 1; duration: Motion.ms(Motion.slowMs) }
+        Catch { // у самого края ловит полоса панели
+            readonly property real skip: Math.max(0, root.bar.t + 6 - root.drop.y + root.drop.w)
+            bar: root.bar; enabled: root.open && !root.bar.edit; anchors.fill: parent
+            anchors.leftMargin: root.vert && !root.bar.far ? skip : 0; anchors.rightMargin: root.vert && root.bar.far ? skip : 0; anchors.topMargin: !root.vert && !root.bar.far ? skip : 0; anchors.bottomMargin: !root.vert && root.bar.far ? skip : 0
+        }
         Readout {
             id: read
             bar: root.bar; kind: root.open || root.grown > 0.02 ? root.kind : ""; key: root.bar.spot?.id ?? ""; h: root.tall; two: root.two

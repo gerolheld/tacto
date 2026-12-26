@@ -72,6 +72,9 @@ Singleton {
     }
     function nameFor(cls) { return cls === "tacto" ? "tacto" : entryFor(cls)?.name ?? cls; }
 
+    // Виртуальные клавиатуры (wtype, экранная) на миг становятся главными и приносят свою раскладку. На язык они не влияют
+    property string _main: ""
+    function _virtual(name) { return name.startsWith("hl-virtual-keyboard"); }
     function refreshKeys() { devices.running = true; }
     Process {
         id: devices
@@ -80,7 +83,8 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 let o; try { o = JSON.parse(text); } catch (e) { return; }
-                const k = (o.keyboards || []).find(x => x.main) || (o.keyboards || [])[0]; if (!k) return;
+                const l = (o.keyboards || []).filter(x => !root._virtual(x.name)), k = l.find(x => x.main) || l.find(x => x.name === root._main) || l[0]; if (!k) return;
+                root._main = k.name;
                 root.layouts = k.layout.split(",").map(x => x.trim());
                 root.keymapName = k.active_keymap;
                 root.layout = root.layouts[k.active_layout_index ?? 0] || root._code(k.active_keymap);
@@ -92,7 +96,7 @@ Singleton {
     Connections {
         target: Hyprland
         function onRawEvent(e) {
-            if (e.name === "activelayout") { const p = e.data.split(","); root.keymapName = p[p.length - 1]; root.refreshKeys(); }
+            if (e.name === "activelayout") { const p = e.data.split(","); if (root._virtual(p[0])) return; root.keymapName = p[p.length - 1]; root.refreshKeys(); }
             else if (e.name === "submap") root.submap = e.data;
             else if (e.name === "activespecial") root.special = e.data.split(",")[0].replace(/^special:?/, "") || (e.data.startsWith("special") ? L.t("особый") : "");
             else if (["openwindow", "closewindow", "movewindow", "windowtitle", "fullscreen", "changefloatingmode", "activewindow"].includes(e.name)) late.restart();

@@ -1,5 +1,57 @@
 # Что изменилось / Changelog
 
+## 0.12.2
+
+Настройки, виджеты, сочетания и обои остаются как были. / Your settings, widgets, shortcuts and wallpaper stay as they were.
+
+### ru
+
+- Обои больше не привязаны к стилю. На странице «Обои» есть «Фоны tacto»: «Затмение», «Шары», «Срез» и «Комки» ставятся к любому стилю, в родных красках или в красках стиля. Смена стиля обои не трогает.
+- Стили собраны в четыре карточки: «Стекло», «Глитч», «Точка», «Пластилин». Цвета и виды стиля это кружки на карточке. Свои пресеты лежат под строкой «Свои пресеты».
+- Вид стиля меняет только своё: отступы, скорость анимаций и остальное, что ты настроил сам, остаётся.
+- Стиль «Чертёж» убран из списков. У тех, кто его уже поставил, он работает.
+- Исправлено: после вставки эмодзи сбивались язык ввода и его значок.
+- Поиск эмодзи прощает забытую раскладку: «rjn» находит кота.
+- Исправлено: при смене стола в обзоре окон прежний стол оставался позади нового.
+- Исправлено: плюс на картинке обоев ставил обои вместо того, чтобы добавить их в плейлист.
+- Полка виджетов выдвигается снизу за язычок: видны все сразу. Виджет ставится щелчком или вытаскивается мышью прямо на место.
+- Фоны tacto двигаются под музыку плавно и в такт: оболочка сама считает темп песни.
+- У каждого фона есть светлый и тёмный вид, краски подобраны под все стили. Подложка часов и виджетов берёт цвет фона и больше не видна пятном.
+- Исправлено: при быстрой смене стиля или фона картинка на столе застывала на прежней.
+- Исправлено: угол экрана переставал открывать обзор после правки виджетов.
+- У последнего стола стук один и мягкий, а не очередь с треском, когда держишь клавишу или крутишь колесо.
+- Исправлено: в «Стекле» и «Глитче» с другим цветом стол под окнами оболочки становился сплошь чёрным.
+- Лаунчер: щелчок по закреплённой программе её открывает, стрелка у строки раскрывает действия, «Перейти к окну» ведёт к нужному окну.
+- Тумблеры переключаются, даже если рука при щелчке чуть сползла. Щелчок мимо поля ввода сохраняет набранное.
+- Исправлено, щелчки попадали не туда: крестик на превью окна в доке, крестик в плейлисте обоев, надписи выехавших ящиков, второе дело подряд, кружок в островке, строки текста песни, самый край экрана под доком.
+- Исправлено: на паузе «+1 мин» убирала таймер, меню трея закрывалось под курсором, двойной щелчок по столу на панели возвращал назад.
+- Исправлено: переход на «Стекло» прямо в окне настроек оставлял его без размытия.
+- Исправлено: двойной щелчок по крестику в буфере обмена копировал удалённое; прицел снимка оставался на экране; текст на своём ярком цвете и на экране блокировки плохо читался.
+
+### en
+
+- Wallpaper is no longer tied to the style. The Wallpaper page has tacto scenes: Eclipse, Balls, Slice and Blobs work with any style, in their own colors or in the colors of the style. Changing the style leaves the wallpaper alone.
+- Styles are four cards now: Glass, Glitch, Dot and Clay. Colors and variants of a style are dots on its card. Your own presets are under “My presets”.
+- A variant changes only its own settings: gaps, animation speed and everything else you set yourself stay.
+- The Blueprint style is gone from the lists. It keeps working if you already use it.
+- Fixed: inserting an emoji broke the keyboard layout and its indicator.
+- Emoji search forgives a forgotten keyboard layout.
+- Fixed: when switching workspaces in the overview, the previous one stayed behind the new one.
+- Fixed: the plus on a wallpaper picture set the wallpaper instead of adding it to the playlist.
+- The widget shelf slides up from the bottom by its tab and shows every widget at once. Click a widget to place it, or drag it straight to its place.
+- tacto scenes move with the music smoothly and on the beat: the shell works out the tempo of the song.
+- Every scene has a light and a dark look, with colors tuned for all styles. The backing of the clock and widgets takes the color of the background and no longer shows as a patch.
+- Fixed: after quick style or scene changes the picture on the desktop froze on the old one.
+- Fixed: the screen corner stopped opening the overview after editing widgets.
+- At the last workspace there is one soft knock instead of a crackling burst while you hold the key or turn the wheel.
+- Fixed: in Glass and Glitch with another color the desktop behind the shell's windows turned solid black.
+- Launcher: clicking a pinned app opens it, the arrow on a row shows its actions, “Go to window” goes to the right window.
+- Switches flip even if your hand slips a little while clicking. Clicking away from a text field saves what you typed.
+- Fixed clicks that went to the wrong place: the cross on a window preview in the dock, the cross in the wallpaper playlist, labels of opened drawers, the second to-do in a row, the island bubble, lyrics lines, the very edge of the screen below the dock.
+- Fixed: “+1 min” on pause removed the timer, the tray menu closed under the cursor, a double click on a workspace in the bar went back.
+- Fixed: switching to Glass from the settings window left the window without blur.
+- Fixed: a double click on the cross in the clipboard copied the deleted item; the screenshot crosshair stayed on the screen; text on your own bright color and on the lock screen was hard to read.
+
 ## 0.12.1
 
 Настройки, виджеты, сочетания и обои остаются как были. / Your settings, widgets, shortcuts and wallpaper stay as they were.

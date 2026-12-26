@@ -58,7 +58,7 @@ emoji_font() { fonts_for und-zsye; }
 # Окно выбора файла и светлая или тёмная тема приложений: портал Hyprland этого не умеет
 file_portal() { grep -qs 'impl.portal.FileChooser' "${XDG_DATA_HOME:-$HOME/.local/share}"/xdg-desktop-portal/portals/*.portal /usr/share/xdg-desktop-portal/portals/*.portal; }
 deps() { # NEED: без чего часть оболочки не работает, MORE: по желанию
-    NEED=(hyprland quickshell qt6-multimedia qt6-multimedia-ffmpeg qt6-svg qt6-imageformats grim imagemagick wl-clipboard cliphist wtype hyprpicker libnotify cava curl python xdg-utils xdg-user-dirs glib2 gtk3
+    NEED=(hyprland quickshell qt6-multimedia qt6-multimedia-ffmpeg qt6-svg qt6-imageformats grim imagemagick wl-clipboard cliphist hyprpicker libnotify cava curl python xdg-utils xdg-user-dirs glib2 gtk3
         pipewire wireplumber upower hyprpolkitagent iproute2 pciutils libsecret kitty procps-ng xdg-desktop-portal-hyprland fontconfig)
     MORE=(swappy gpu-screen-recorder slurp pacman-contrib)
     ls /sys/class/power_supply/BAT* >/dev/null 2>&1 || MORE+=(ddcutil)

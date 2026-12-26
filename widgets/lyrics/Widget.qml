@@ -45,7 +45,7 @@ Widget {
                     opacity: (cur || !root.timed ? 1 : over.hovered && tap.containsMouse ? 0.85 : index < root.line ? 0.32 : 0.54) * Math.max(0, Math.min(1, (1.06 - far) * 3.2))
                     transformOrigin: root.o.mid ? Item.Center : Item.Left; scale: cur || !root.timed ? 1 : 0.88
                     Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutBack } }
-                    MouseArea { id: tap; anchors.fill: parent; hoverEnabled: true; enabled: Lyrics.timed; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: { root.peek = 0; Lyrics.jump(ln.index); Sfx.play("press"); } }
+                    MouseArea { id: tap; anchors.fill: parent; anchors.topMargin: -list.spacing / 2 - ln.height * (1 - ln.scale) / 2; anchors.bottomMargin: anchors.topMargin; hoverEnabled: true; enabled: Lyrics.timed; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: { root.peek = 0; Lyrics.jump(ln.index); Sfx.play("press"); } }
                 }
             }
         }

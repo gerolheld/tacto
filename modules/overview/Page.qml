@@ -135,8 +135,11 @@ Item {
     // ---- окна стола. Сменили стол: прежние уезжают, новые приезжают
     property var last: ({})              // где окна были в последний миг: оттуда они и садятся, если стол сменился при закрытии
     ListModel { id: stages }
+    readonly property int stacked: stages.count      // для проверок: в покое один
+    readonly property bool passing: stages.count > 1 && Survey.open && Survey.view === "desk"
     property int _n: 0
-    function push(dir, how) { stages.append({ sid: ++_n, key: cur, dir: dir, how: how }); }
+    property int way: 0                  // куда едут столы: прежний должен узнать это раньше, чем перестанет быть нынешним
+    function push(dir, how) { way = dir; stages.append({ sid: ++_n, key: cur, dir: dir, how: how }); }
     onReadyChanged: if (ready) push(0, "real")
     property string _cur: ""
     onCurChanged: {
@@ -163,13 +166,15 @@ Item {
             readonly property var list: now && Survey.seeking ? mine.concat(Survey.hits.filter(t => !mine.includes(t)).slice(0, 24)) : mine
             readonly property var pos: { const l = now && Survey.seeking ? list.filter(t => Survey.hits.includes(t)) : list, a = page.table; return Spread.spread(l.map(t => { const r = page.realOf(t); return { id: t.address, x: r.x, y: r.y, w: r.w, h: r.h }; }), a, 34, 28, page.deck.w / page.width); }
             property int turn: 0         // куда уехать, когда стол сменится
-            onNowChanged: { if (now) return; if (Survey.open && Survey.view === "all") { Qt.callLater(page.forget, sid); return; } turn = -(stages.get(stages.count - 1)?.dir ?? 0); if (!Motion.on || !Survey.open) leave.start(); }
+            onNowChanged: { if (now) return; if (Survey.open && Survey.view === "all") { Qt.callLater(page.forget, sid); return; } turn = -(page.way || 1); if (!Motion.on || !Survey.open) leave.start(); }
             Spring { id: off; kind: Motion.spring(230, 0.9); to: stage.now ? 0 : stage.turn; eps: 0.002; Component.onCompleted: { if (stage.how === "side") start(stage.dir); else jump(0); } onSettled: if (!stage.now) page.forget(stage.sid) }
             Timer { id: leave; interval: Math.max(1, Motion.ms(Motion.normalMs)); onTriggered: page.forget(stage.sid) }
             readonly property real span: HyprConf.deskVert ? page.deck.h + 70 : page.deck.w + 70
             x: HyprConf.deskVert ? 0 : off.value * span; y: HyprConf.deskVert ? off.value * span : 0
-            width: page.width; height: page.height; z: 3
-            opacity: page.stowed ? 0 : !now && !Survey.open ? 0 : Math.max(0, 1 - Math.abs(off.value) * 0.8)
+            // Пока столы едут, они проходят под лентой, а не поверх неё
+            width: page.width; height: page.height; z: page.passing ? 0 : 3
+            // Едет плотным, гаснет только у самого края: сквозь новый стол не должен просвечивать прежний
+            opacity: page.stowed ? 0 : !now && !Survey.open ? 0 : Math.max(0, Math.min(1, (1 - Math.abs(off.value)) * 5))
             enabled: opacity > 0.5
             onPosChanged: if (now) page.spots = pos
             Component.onCompleted: page.spots = pos
@@ -252,7 +257,11 @@ Item {
         visible: page.main; z: 10; x: page.room.x + (page.room.w - width) / 2; y: page.room.y - 62 - (1 - page.k) * 60; width: Math.min(460, page.room.w); height: 44; opacity: Math.max(0, page.k * 1.5 - 0.5)
         readonly property real pull: Survey.view === "all" ? page.width / 2 - (page.room.x + page.room.w / 2) : 0
         transform: Translate { x: shift.value; Behavior on x { enabled: false; NumberAnimation {} } }
-        Spring { id: shift; to: top_.pull; eps: 0.2; Component.onCompleted: jump(to) }
+        // Вид сменили кнопкой: строка стоит, иначе кнопка уезжала из-под мыши, и второй щелчок закрывал обзор
+        property real put: 0
+        onPullChanged: if (!flip.hovered) put = pull
+        Component.onCompleted: put = pull
+        Spring { id: shift; to: top_.put; eps: 0.2; Component.onCompleted: jump(top_.pull) }
         Field {
             id: find
             width: parent.width - 52; thick: 44; icon: "search"; hint: L.t("Начни печатать: окно или программа"); color: Theme.panel; ownEscape: true
@@ -271,7 +280,7 @@ Item {
             }
             Connections { target: Survey; function onQueryChanged() { if (Survey.query !== find.text) find.text = Survey.query; } }
         }
-        Btn { anchors.right: parent.right; size: 44; icon: Survey.view === "all" ? "window" : "tiles"; look: Survey.view === "all" ? "solid" : "plain"; color: look === "solid" ? Theme.solid : Theme.panel; focusable: false; onClicked: { Survey.query = ""; Survey.view = Survey.view === "all" ? "desk" : "all"; } }
+        Btn { id: flip; anchors.right: parent.right; size: 44; icon: Survey.view === "all" ? "window" : "tiles"; look: Survey.view === "all" ? "solid" : "plain"; color: look === "solid" ? Theme.solid : Theme.panel; focusable: false; onClicked: { Survey.query = ""; Survey.view = Survey.view === "all" ? "desk" : "all"; } }
     }
     function focusKeys() { find.focusInput(); }
 

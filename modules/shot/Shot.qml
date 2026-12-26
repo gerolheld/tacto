@@ -19,7 +19,8 @@ Scope {
     property bool saved: false
     readonly property string raw: Quickshell.env("XDG_RUNTIME_DIR") + "/tacto-shot" + (Env.sandbox ? "-box" : "") + ".ppm"
     readonly property string dir: Env.sandbox ? Env.stateDir + "/shots" : Env.expand(Settings.v.shot_dir)
-    Connections { target: Ctl; function onShot(k) { root.kind = k; const wait = Ctl.panel !== ""; Ctl.close(); delay.interval = wait ? Motion.ms(420) : 1; root.stage = ""; delay.restart(); } }
+    // О размере окна, который меняли мышью, Hyprland не сообщает: перед выбором спрашиваем заново
+    Connections { target: Ctl; function onShot(k) { Hyprland.refreshToplevels(); root.kind = k; const wait = Ctl.panel !== ""; Ctl.close(); delay.interval = wait ? Motion.ms(420) : 1; root.stage = ""; delay.restart(); } }
     Timer { id: delay; onTriggered: { root.screen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]; grim.exec(["grim", "-t", "ppm", "-o", root.screen.name, root.raw]); } }
     Process { id: grim; onExited: code => { if (code !== 0) { Env.run(["notify-send", "-a", L.t("Снимок"), L.t("Снимок не получился"), L.t("Программа grim не ответила")]); return; } root.turn++; root.saved = false; root.stage = "pick"; if (root.kind === "screen") all.start(); } }
     Timer { id: all; interval: 60; onTriggered: root.take(Qt.rect(0, 0, root.screen.width, root.screen.height)) }
@@ -77,7 +78,7 @@ Scope {
                 }
             }
             MouseArea {
-                anchors.fill: parent; enabled: win.pick; hoverEnabled: true; cursorShape: Qt.CrossCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                anchors.fill: parent; enabled: win.pick; hoverEnabled: true; cursorShape: win.pick ? Qt.CrossCursor : Qt.ArrowCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
                 onPressed: e => { if (e.button === Qt.RightButton) { root.stage = ""; return; } win.a = Qt.point(e.x, e.y); }
                 onPositionChanged: e => {
                     if (pressed && (win.drawn || Math.abs(e.x - win.a.x) + Math.abs(e.y - win.a.y) > 6)) { win.drawn = true; win.goal = Qt.rect(Math.min(win.a.x, e.x), Math.min(win.a.y, e.y), Math.abs(e.x - win.a.x), Math.abs(e.y - win.a.y)); }

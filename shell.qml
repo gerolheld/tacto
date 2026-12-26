@@ -96,6 +96,9 @@ ShellRoot {
         target: "tacto"
         function sounded(): string { return Sfx.played + " " + Sfx.last + " " + Sfx.when; }      // сколько звуков, последний и когда, мс
         function preset(name: string): void { const p = Presets.list.find(x => x.id === name || x.name === name); if (p) Presets.apply(p); }
+        function styles(): string { return JSON.stringify(Presets.families.map(f => ({ id: f.id, kinds: f.kinds.map(k => k.id) }))); }
+        function style(): string { return Presets.style + " " + Presets.kind; }
+        function wall(): string { return Wall.scene + " " + Wall.paint; }
         function presetfile(path: string): void { Presets.load(path); }
         function presetnote(): string { return Presets.note; }
         function music(): string { return Players.has ? Players.active.identity + (Players.playing ? " играет" : " пауза") + " из " + Players.list.length : "нет"; }
@@ -110,15 +113,17 @@ ShellRoot {
         function dock(): void { Ctl.dock(); }
         function overview(): void { Survey.toggle(); }
         function lock(): void { if (Env.sandbox) Ctl.locked = true; }      // только в песочнице
-        function surveyed(): string { return JSON.stringify({ open: Survey.open, calm: Survey.page ? Survey.page.settled : !Survey.open, view: Survey.view, query: Survey.query, sel: Survey.sel, title: Survey.byAddr(Survey.sel)?.title ?? "", hits: Survey.hits.map(t => t.title), offers: Survey.offers.map(o => o.title), desk: Survey.desk, took: Survey.took, spots: Survey.page?.spots ?? {}, desks: (Survey.page?.keys ?? []).reduce((o, k) => { o[k] = Survey.page.slotOf(k); return o; }, {}) }); }
+        function surveyed(): string { return JSON.stringify({ open: Survey.open, calm: Survey.page ? Survey.page.settled : !Survey.open, view: Survey.view, query: Survey.query, sel: Survey.sel, title: Survey.byAddr(Survey.sel)?.title ?? "", hits: Survey.hits.map(t => t.title), offers: Survey.offers.map(o => o.title), desk: Survey.desk, took: Survey.took, stages: Survey.page?.stacked ?? 0, spots: Survey.page?.spots ?? {}, desks: (Survey.page?.keys ?? []).reduce((o, k) => { o[k] = Survey.page.slotOf(k); return o; }, {}) }); }
         function perf(): string { Perf.toggle(); return Perf.title; }
         function paused(): string { return (Perf.paused ? L.t("пауза: ") + Perf.gameName : L.t("без паузы")) + L.t(", профиль ") + Perf.title + L.t(", обои ") + (Engine.showing ? Engine.hold ? L.t("стоят") : L.t("идут") : Wall.kind) + L.t(", анимации ") + (Motion.on ? L.t("есть") : L.t("стоят")); }
+        function language(): string { return Hypr.layout + " " + Hypr.keymapName; }
+        function emoji(q: string): string { return Emoji.find(q).slice(0, 3).map(e => e[0]).join(""); }
         function island(): void { Isle.toggle(); }
         function glitch(): string { Glitch.hitAny(1, 200); return (Glitch.live ? L.t("сбой") : L.t("сбоев нет")) + " " + Glitch.phase.toFixed(2) + (Widgets.awake ? " на столе" : ""); }
         function load(): void { Isle.show("load"); }
         function trouble(kind: string): void { if (Env.sandbox) Load.tell(kind); }      // показать предупреждение, только для проверки
         function isle(): string { return Isle.state; }
-        function busy(): string { return [...Phys.busy].map(s => s.toString() + " " + s.value.toFixed(3) + " → " + Number(s.to).toFixed(3) + " v " + s.velocity.toFixed(3)).join("\n") || L.t("всё спит"); }
+        function busy(): string { return [...Phys.busy].filter(s => { try { return s.toString(); } catch (e) { Phys.busy.delete(s); return false; } }).map(s => s.toString() + " " + s.value.toFixed(3) + " → " + Number(s.to).toFixed(3) + " v " + s.velocity.toFixed(3)).join("\n") || L.t("всё спит"); }
         function open(name: string): void { Ctl.open(name); }
         function toggle(name: string): void { Ctl.toggle(name); }
         function close(): void { Ctl.close(); }

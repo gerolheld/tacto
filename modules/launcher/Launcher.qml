@@ -162,24 +162,23 @@ Overlay {
                                     anchors.right: parent.right; anchors.rightMargin: Theme.m; anchors.verticalCenter: parent.verticalCenter; spacing: Theme.s
                                     Txt { visible: row.big; text: row.r?.kind ?? ""; font.pixelSize: Theme.tS; color: row.on ? Theme.alpha(Theme.inkSolid, 0.65) : Theme.text2; anchors.verticalCenter: parent.verticalCenter }
                                     Loader { active: !!row.r?.pin; visible: active; anchors.verticalCenter: parent.verticalCenter; sourceComponent: Icon { name: "pin"; size: 17; color: row.on ? Theme.inkSolid : Theme.text2; scale: 0; Component.onCompleted: scale = 1; Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutBack } } } }
-                                    Loader { active: row.on && !!row.r?.more && !page.sub; visible: active; anchors.verticalCenter: parent.verticalCenter; sourceComponent: Btn { icon: "right"; look: "ghost"; size: 28; ink: Theme.inkSolid; onClicked: page.enter(row.at) } }
+                                    Item { visible: more.active; width: 28; height: 28 }
                                 }
+                                // Строка ловит мышь поверх своего содержимого, стрелке надо быть выше неё
+                                Loader { id: more; parent: face; z: 2; active: row.on && !!row.r?.more && !page.sub; anchors.right: parent.right; anchors.rightMargin: Theme.m; anchors.verticalCenter: parent.verticalCenter; sourceComponent: Btn { icon: "right"; look: "ghost"; size: 28; ink: Theme.inkSolid; focusable: false; onClicked: page.enter(row.at) } }
                             }
-                            // Закреплённые переставляются мышью
-                            Item {
-                                anchors.fill: parent
-                                DragHandler {
-                                    id: grab
-                                    property real y0: 0
-                                    enabled: page.idle && !!row.r?.pin; target: null; xAxis.enabled: false; cursorShape: active ? Qt.ClosedHandCursor : Qt.ArrowCursor
-                                    onActiveChanged: {
-                                        if (active) { y0 = row.home; page.pins = Launch.pins.slice(); page.held = row.modelData; page.sel = row.at; Sfx.play("lift"); return; }
-                                        yy.jump(row.y); page.held = ""; const l = page.pins; page.pins = Qt.binding(() => Launch.pins); Settings.set("launcher.pins", l); Sfx.play("drop");
-                                    }
-                                    onActiveTranslationChanged: if (row.mine) {
-                                        const n = page.all.filter(r => r.pin).map(r => r.id), i = n.indexOf(row.modelData), to = Phys.clamp(Math.round((y0 + activeTranslation.y - page.tops[1]) / page.rowH), 0, n.length - 1);
-                                        if (to !== i) { const l = page.pins.filter(p => p !== row.modelData); l.splice(l.indexOf(n[to]) + (to > i ? 1 : 0), 0, row.modelData); page.pins = l; Sfx.play("tick"); }
-                                    }
+                            // Закреплённые переставляются мышью. Ловец стоит в самой строке: поверх карточки он не пускал к ней щелчок
+                            DragHandler {
+                                id: grab
+                                property real y0: 0
+                                enabled: page.idle && !!row.r?.pin; target: null; xAxis.enabled: false; cursorShape: active ? Qt.ClosedHandCursor : Qt.ArrowCursor
+                                onActiveChanged: {
+                                    if (active) { y0 = row.home; page.pins = Launch.pins.slice(); page.held = row.modelData; page.sel = row.at; Sfx.play("lift"); return; }
+                                    yy.jump(row.y); page.held = ""; const l = page.pins; page.pins = Qt.binding(() => Launch.pins); Settings.set("launcher.pins", l); Sfx.play("drop");
+                                }
+                                onActiveTranslationChanged: if (row.mine) {
+                                    const n = page.all.filter(r => r.pin).map(r => r.id), i = n.indexOf(row.modelData), to = Phys.clamp(Math.round((y0 + activeTranslation.y - page.tops[1]) / page.rowH), 0, n.length - 1);
+                                    if (to !== i) { const l = page.pins.filter(p => p !== row.modelData); l.splice(l.indexOf(n[to]) + (to > i ? 1 : 0), 0, row.modelData); page.pins = l; Sfx.play("tick"); }
                                 }
                             }
                         }

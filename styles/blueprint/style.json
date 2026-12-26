@@ -2,6 +2,7 @@
   "name": "Чертёж",
   "about": "Синяя калька, тонкие линии, прямые углы, жёлтый карандаш. Черновой второй стиль",
   "version": 1,
+  "hidden": true,
   "dark": {
     "base": "#0A1A2F", "bar": "#0C1F38", "panel": "#0F2542", "card": "#13294A", "raised": "#1A345B", "control": "#24446F",
     "line": "#3E6596", "text": "#E9F2FF", "text2": "#A3BEDD", "text3": "#7291B5", "solid": "#E9F2FF", "inkSolid": "#0C1F38",

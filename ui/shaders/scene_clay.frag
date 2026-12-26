@@ -20,14 +20,17 @@ layout(std140, binding = 0) uniform buf {
     float beat;      // удар музыки, гаснет
     float lamp;      // 1 светлая тема
     vec2 shift;
+    vec4 m0;         // насколько раздался каждый комок, семь штук
+    vec4 m1;         // w: качание в такт
 };
+float swell(int k) { return k < 4 ? m0[k] : m1[k - 4]; }
 float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 float h2(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
 
 vec4 lump(int k) {
     float i = float(k), a = t * (.10 + .021 * i) + i * 2.4; vec2 p = vec2(cos(a) * (.30 + .10 * h1(i + 2.)), sin(a * 1.23 + i) * (.20 + .08 * h1(i + 5.))) + vec2(.10 + (h1(i + 8.) - .5) * .5, (h1(i + 12.) - .5) * .30) ;
-    p.x += kick * (.05 + .10 * h1(i + 21.)); float r = .115 + .075 * h1(i + 31.) + beat * .012; return vec4(p, r, i);
+    p.x += kick * (.05 + .10 * h1(i + 21.)); float r = .115 + .075 * h1(i + 31.) + swell(k) * .030; p += m1.w * vec2(.020, .007) * (k % 2 == 0 ? 1. : -.7) * (.6 + .8 * h1(i + 41.)); return vec4(p, r, i);
 }
 vec3 tone(float i) { return i < 1. ? solid.rgb : i < 2. ? splitA.rgb : i < 3. ? splitB.rgb : i < 4. ? mix(solid.rgb, paper.rgb, .55) : i < 5. ? accent.rgb : i < 6. ? mix(splitB.rgb, splitA.rgb, .45) : mix(solid.rgb, splitA.rgb, .5); }
 // Поле комков: расстояние до края (внутри больше нуля), слитое мягко. xy куда к середине, z расстояние

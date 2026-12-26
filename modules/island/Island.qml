@@ -187,7 +187,7 @@ Scope {
             Rectangle { visible: bud.keep?.alert ?? false; width: 8; height: 8; radius: Theme.pill(8); color: Theme.warn; x: parent.width - 11; y: 3 }
             HoverHandler { id: budHover }
             MouseArea { id: budTouch; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onPressed: Sfx.play("press"); onClicked: { bud.take(); Sfx.play("release"); } }
-            function take() { root.events = []; root.plan(); root.prefer = keep?.sid ?? ""; }
+            function take() { const id = keep?.sid ?? ""; root.events = []; root.plan(); root.prefer = id; }        // имя запомнить до очистки: после неё в кружке уже другой
         }
         Sole { under: body; transform: Scale { origin.x: body.width / 2; origin.y: 0; xScale: 1 - 0.03 * press.value + 0.03 * hov.value; yScale: 1 - 0.05 * press.value + 0.05 * hov.value } }
         Rectangle {

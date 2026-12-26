@@ -75,6 +75,7 @@ function seen(c, ground, need, up) { for (var i = 0; i < 40 && contrast(c, groun
 function split(id, dark, sample) {
     var t = pair(id), out = {}, ref = hsl(pairs[0].base), to = hsl(t.base), k = Math.min(1.1, to.s / Math.max(0.01, ref.s));
     for (var n in sample) {
+        if (!sample[n]) { out[n] = sample[n]; continue; }
         var p = parse(sample[n]), q = hsl(sample[n]);
         out[n] = t.id === "neon" ? sample[n] : atLum((to.h + q.h - ref.h + 360) % 360, Math.min(1, q.s * k), lumOf(p.r, p.g, p.b), p.a);
     }
@@ -89,7 +90,7 @@ function split(id, dark, sample) {
 function make(id, dark, sample) {
     var t = spec(id), red = t.id === "red", out = {}, ref = hsl(bases[0].accent);
     for (var n in sample) {
-        if (red) { out[n] = sample[n]; continue; }
+        if (red || !sample[n]) { out[n] = sample[n]; continue; }      // пустая краска значит «как обычно»: перекрашенная она становилась чёрной
         var p = parse(sample[n]), q = hsl(sample[n]), y = lumOf(p.r, p.g, p.b);
         var f = !dark ? 1 : surfaces.indexOf(n) >= 0 ? t.lum : n === "rim" ? 1.5 : 1;
         out[n] = atLum((t.h + q.h - ref.h + 360) % 360, Math.min(1, q.s * t.k), Math.min(0.97, y * f), p.a);

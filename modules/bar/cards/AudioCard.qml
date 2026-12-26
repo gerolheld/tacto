@@ -24,6 +24,6 @@ Column {
     Row {
         spacing: Theme.s
         Btn { text: Audio.muted ? L.t("Включить звук") : L.t("Без звука"); icon: Audio.muted ? "volume" : "volumeMute"; look: Audio.muted ? "solid" : "plain"; onClicked: Audio.toggleMute() }
-        Btn { text: L.t("Микрофон"); icon: Audio.micMuted ? "micOff" : "mic"; look: Audio.micMuted ? "plain" : "solid"; onClicked: Audio.toggleMic() }
+        Btn { text: L.t("Микрофон"); enabled: !!Audio.source?.audio; icon: Audio.micMuted ? "micOff" : "mic"; look: Audio.micMuted ? "plain" : "solid"; onClicked: Audio.toggleMic() }
     }
 }

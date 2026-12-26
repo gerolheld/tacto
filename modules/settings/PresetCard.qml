@@ -4,7 +4,7 @@ import qs.ui
 import qs.services
 import "../../core/tint.js" as Tint
 
-// Карточка пресета: маленький образец его красками. Наведение показывает пресет на всей оболочке, нажатие применяет.
+// Карточка пресета: маленький образец его красками, нажатие применяет.
 StyleCard {
     id: root
     property var preset
@@ -17,5 +17,4 @@ StyleCard {
     mark: vals["look.accent"] || (tint ? tint.accent : p.accent || raw.accent)
     on: Presets.current === preset.id
     onClicked: Presets.apply(preset)
-    onHoveredChanged: if (hovered) Presets.hover(preset); else Presets.unhover()
 }

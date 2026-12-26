@@ -20,12 +20,13 @@ TactileSurface {
     readonly property real _run: width - _pad * 2 - _d
     property real _grab: -1
     property bool _moved: false
+    property real _far: 0            // докуда увели мышь. Рука при щелчке сползает на несколько точек, это ещё щелчок
     function flip() { const on = !checked; Sfx.play(on ? "on" : "off"); toggled(on); }
     Behavior on color { ColorAnimation { duration: Motion.ms(Motion.normalMs) } }
-    onPressedAt: (x, y) => { _grab = x; _moved = false; }
-    mouse.onPositionChanged: e => { if (down && !_moved && Math.abs(e.x - _grab) > 4) _moved = true; }
+    onPressedAt: (x, y) => { _grab = x; _moved = false; _far = 0; }
+    mouse.onPositionChanged: e => { if (!down) return; _far = Math.max(_far, Math.abs(e.x - _grab)); if (_far > 4) _moved = true; }
     onReleased: {
-        if (_moved) { const on = pos.value > 0.5; if (on !== checked) { Sfx.play(on ? "on" : "off"); toggled(on); } Qt.callLater(() => _moved = false); }
+        if (_moved) { const on = _far < _run / 2 ? checked !== hovered : (mouse.mouseX - _pad - _d / 2) / Math.max(1, _run) > 0.5; if (on !== checked) { Sfx.play(on ? "on" : "off"); toggled(on); } Qt.callLater(() => _moved = false); }
     }
     onClicked: if (!_moved) flip()
     Keys.onLeftPressed: if (checked) flip()

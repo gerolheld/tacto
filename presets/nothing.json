@@ -4,7 +4,6 @@
   "order": 6,
   "set": {
     "look.style": "nothing",
-    "look.mode": "dark",
-    "wall.kind": "theme"
+    "look.mode": "dark"
   }
 }

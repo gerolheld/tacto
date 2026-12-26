@@ -11,7 +11,7 @@ Item {
     property string screenName: ""
     readonly property string path: Wall.still
     Rectangle { anchors.fill: parent; color: Theme.base }
-    Loader { active: root.path.startsWith("theme:"); anchors.fill: parent; sourceComponent: Scene { scene: root.path.split(":")[1]; mirror: root.path.endsWith(":left"); twin: Wall.live[root.screenName] ?? null } }
+    Loader { active: root.path.startsWith("theme:"); anchors.fill: parent; sourceComponent: Scene { scene: root.path.split(":")[1]; paint: root.path.split(":")[2] ?? "style"; mirror: root.path.endsWith(":left"); twin: Wall.live[root.screenName] ?? null } }
     Loader { active: root.path === "" || pic.status === Image.Error; anchors.fill: parent; sourceComponent: DotField {} }
     Image {
         id: pic

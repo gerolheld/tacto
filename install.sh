@@ -79,7 +79,7 @@ packages() {
         at_least "$HYPRV" 0.57 || die "Hyprland $HYPRV старый: tacto использует настройки на Lua, нужен 0.57 или новее." "Hyprland $HYPRV is too old: tacto uses Lua configs, 0.57 or newer is needed."
         [ -n "$QSV" ] || die "Нет Quickshell. Поставь версию 0.3 или новее: quickshell.org/docs, раздел Install." "Quickshell is not installed. Install 0.3 or newer: quickshell.org/docs, Install section."
         at_least "$QSV" 0.3 || die "Quickshell $QSV старый, нужен 0.3 или новее." "Quickshell $QSV is too old, 0.3 or newer is needed."
-        for c in grim magick wl-copy cliphist wtype hyprpicker notify-send cava curl python3 xdg-open xdg-user-dir gsettings gtk-launch ip lspci pgrep kitty secret-tool nmcli wpctl slurp gpu-screen-recorder; do command -v "$c" >/dev/null || miss+=("$c"); done
+        for c in grim magick wl-copy cliphist hyprpicker notify-send cava curl python3 xdg-open xdg-user-dir gsettings gtk-launch ip lspci pgrep kitty secret-tool nmcli wpctl slurp gpu-screen-recorder; do command -v "$c" >/dev/null || miss+=("$c"); done
         if [ ${#miss[@]} = 0 ]; then item "Всё нужное есть" "Everything needed is there"; else
             warn "Не нашёл: ${miss[*]}. Поставь их сам, без них часть кнопок не сработает." "Not found: ${miss[*]}. Install them yourself, some buttons will not work without them."; fi
         emoji_font || warn "Не нашёл шрифта с эмодзи: выбор эмодзи будет из пустых квадратов. Поставь Noto Color Emoji." "No emoji font found: the emoji picker will show empty boxes. Install Noto Color Emoji."

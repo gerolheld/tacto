@@ -48,7 +48,7 @@ PanelWindow {
         property point a: Qt.point(0, 0)
         property bool boxing: false
         anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; hoverEnabled: win.edit; pressAndHoldInterval: 420
-        onPressed: e => { keys.forceActiveFocus(); a = Qt.point(e.x, e.y); boxing = false; if (win.edit && e.button === Qt.LeftButton) { win.opened = ""; if (!(e.modifiers & Qt.ShiftModifier)) Widgets.picked = []; } }
+        onPressed: e => { keys.forceActiveFocus(); a = Qt.point(e.x, e.y); boxing = false; if (win.edit && e.button === Qt.LeftButton) { win.opened = ""; tools.shut(); if (!(e.modifiers & Qt.ShiftModifier)) Widgets.picked = []; } }
         onPressAndHold: e => { if (!win.edit && e.button === Qt.LeftButton) { Ctl.editWidgets = true; Sfx.play("lift"); } }
         onClicked: e => { if (!win.edit && e.button === Qt.RightButton) { Ctl.editWidgets = true; Sfx.play("open"); } }
         onPositionChanged: e => {
@@ -66,7 +66,7 @@ PanelWindow {
         // Буква по месту на клавиатуре, чтобы работало и в русской раскладке
         function is(e, key, code) { return e.key === key || e.nativeScanCode === code; }
         Keys.enabled: win.edit
-        Keys.onEscapePressed: if (win.opened) win.opened = ""; else if (Widgets.picked.length) Widgets.picked = []; else Ctl.editWidgets = false
+        Keys.onEscapePressed: if (win.opened) win.opened = ""; else if (tools.more) tools.shut(); else if (Widgets.picked.length) Widgets.picked = []; else Ctl.editWidgets = false
         Keys.onPressed: e => {
             const d = { [Qt.Key_Left]: [-1, 0], [Qt.Key_Right]: [1, 0], [Qt.Key_Up]: [0, -1], [Qt.Key_Down]: [0, 1] }[e.key], p = Widgets.picked, ctrl = e.modifiers & Qt.ControlModifier, shift = e.modifiers & Qt.ShiftModifier;
             if (d) { if (!p.length) Widgets.picked = Widgets.ids.slice(0, 1); else act(shift ? Widgets.grow(p, d[0], d[1]) : Widgets.nudge(p, d[0], d[1])); }
@@ -121,7 +121,11 @@ PanelWindow {
             vel = vel * 0.6 + (x - dx) * 24; dx = x; dy = y; calm.restart(); if (box) cursor = Qt.vector2d((box.x + box.w / 2) * step, (box.y + box.h / 2) * step);
             const p = Widgets.shifted(Widgets.picked, x / step, y / step); if (JSON.stringify(p) !== JSON.stringify(Widgets.preview)) { Widgets.preview = p; Sfx.play("tick"); }
         }
-        function drop() { const ok = Widgets.commit(); dragging = false; vel = 0; Sfx.play(ok ? "drop" : "error"); }
+        // Виджет тянут прямо с полки: ставится под курсор и дальше едет, как любой другой
+        property var fresh: null
+        function fetch(type, p) { fresh = Widgets.fetch(type, p.x / step, p.y / step); if (!fresh) return false; grid.grab(); grid.carry(p); return true; }
+        function carry(p) { if (fresh) drag(p.x - (fresh.x + fresh.w / 2) * step, p.y - (fresh.y + fresh.h / 2) * step); }
+        function drop() { const ok = fresh ? Widgets.land() : Widgets.commit(); fresh = null; dragging = false; vel = 0; Sfx.play(ok ? "drop" : "error"); }
         Timer { id: calm; interval: 60; onTriggered: grid.vel = 0 }
 
         readonly property var box: { // общая рамка переносимых
@@ -200,5 +204,5 @@ PanelWindow {
             Repeater { model: (opt.keepT?.settings ?? []).concat(opt.keepT ? Widgets.common : []); OptRow { required property var modelData; it: modelData; val: Widgets.opts(Widgets.get(opt.keepId))[modelData.k]; onPut: v => Widgets.opt(opt.keepId, modelData.k, v) } }
         }
     }
-    Shelf { win: win; k: e_.value }
+    Shelf { id: tools; win: win; desk: grid; k: e_.value }
 }

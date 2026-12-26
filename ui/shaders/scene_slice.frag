@@ -24,6 +24,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 spot;       // пятнышко на красном шаре
     float aa;
     vec2 shift;      // середина стола занята: сцена отъезжает к краю
+    float pump;      // тот же удар с разгоном
 };
 vec3 lin(vec4 c) { return pow(c.rgb, vec3(2.2)); }
 float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
@@ -36,7 +37,7 @@ vec2 slot(int i) {   // куда уехал ломоть
     float k = float(i), a = h1(k * 2.7 + 4.), b = h1(k * 5.3 + 1.), v = t * (.10 + .09 * h1(k + 9.));
     float x = (a - .5) * 1.05 * step(.42, b) * (.62 + .38 * sin(v + k * 1.9)) + .035 * sin(v * 1.7 + k); float z = (b - .5) * .25;
     float y = k * HH, heal = near_ * exp(-pow((-y / 3.09 + .013 - cur.y) * 7., 2.)); x *= 1. - heal; z *= 1. - heal;
-    x += kick * (.18 + .5 * h1(k + 31.)) * (h1(k + 5.) > .5 ? 1. : -.6) + beat * .10 * (h1(k * 3.1) - .5);
+    x += kick * (.18 + .5 * h1(k + 31.)) * (h1(k + 5.) > .5 ? 1. : -.6) + pump * .10 * (h1(k * 3.1) - .5);
     x += snap * (h1(k * 7.7 + seed) - .5) * 1.5 * step(.45, h1(k * 3.3 + seed * 1.7)); return vec2(x, z);
 }
 vec3 shade(vec2 uv) {

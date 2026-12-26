@@ -105,7 +105,7 @@ Right-click an empty spot on the desktop, or press and hold, to start editing.
 
 ## Themes and PC load
 
-- `Super+Z` → Appearance: Dot, Glass, Blueprint, Glitch and Clay, light and dark. A theme can have a live background: Eclipse, Balls, Slice or Blobs.
+- `Super+Z` → Appearance: Dot, Glass, Glitch and Clay, light and dark. Wallpaper is chosen separately, any wallpaper with any style. There are live backgrounds too: Eclipse, Balls, Slice or Blobs.
 - The island shows processor and graphics load. Click it for graphs, temperatures and the heaviest programs. When it appears and what it warns about: Island → PC load.
 
 ## Screen recording
@@ -151,7 +151,7 @@ To be honest: tacto was made on one computer, and this is version 0.12.
 
 <details><summary>Arch packages, the installer takes care of them</summary>
 
-Required: `hyprland` `quickshell` `qt6-multimedia` `qt6-multimedia-ffmpeg` `qt6-svg` `qt6-imageformats` `grim` `imagemagick` `wl-clipboard` `cliphist` `wtype` `hyprpicker` `libnotify` `cava` `curl` `python` `xdg-utils` `xdg-user-dirs` `glib2` `gtk3` `pipewire` `pipewire-pulse` `wireplumber` `upower` `hyprpolkitagent` `iproute2` `pciutils` `libsecret` `kitty` `procps-ng` `xdg-desktop-portal-hyprland` `fontconfig`
+Required: `hyprland` `quickshell` `qt6-multimedia` `qt6-multimedia-ffmpeg` `qt6-svg` `qt6-imageformats` `grim` `imagemagick` `wl-clipboard` `cliphist` `hyprpicker` `libnotify` `cava` `curl` `python` `xdg-utils` `xdg-user-dirs` `glib2` `gtk3` `pipewire` `pipewire-pulse` `wireplumber` `upower` `hyprpolkitagent` `iproute2` `pciutils` `libsecret` `kitty` `procps-ng` `xdg-desktop-portal-hyprland` `fontconfig`
 
 Unless you use a replacement: `power-profiles-daemon`, `noto-fonts-emoji` (emoji font), `xdg-desktop-portal-gtk` (file dialogs), `noto-fonts-cjk` (if your system language is Chinese). If you have an adapter: `bluez`. The installer does not add `networkmanager`, so as not to break your network: without it only the Wi-Fi list stays empty.
 

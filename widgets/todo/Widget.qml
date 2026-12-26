@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.core
 import qs.ui
 import qs.services
@@ -18,7 +19,7 @@ Widget {
     function finish(id) { const it = Settings.v.todo_list.find(x => x.id === id); if (!it) return; Settings.set("todo.list", Settings.v.todo_list.filter(x => x.id !== id)); Settings.set("todo.done", { d: Qt.formatDate(new Date(), "yyyy-MM-dd"), l: done.concat([it]).slice(-50) }); }
     function back() { const it = done[done.length - 1]; if (!it) return; fresh = it.id; Settings.set("todo.done", { d: day, l: done.slice(0, -1) }); Settings.set("todo.list", Settings.v.todo_list.concat([it])); Sfx.play("release"); toEnd.start(); }
     Timer { id: toEnd; interval: 60; onTriggered: fl.contentY = Math.max(0, fl.contentHeight - fl.height) }
-    // Модель это номера: пока дело на месте, его строка живёт и доигрывает своё движение
+    // Строка привязана к своему делу, а не к номеру: иначе уходящее дело пересоздаёт соседей, и второй щелчок подряд теряется
     readonly property var ids: list.map(x => x.id)
     Flickable {
         id: fl
@@ -28,11 +29,11 @@ Widget {
             id: col
             width: parent.width
             Repeater {
-                model: root.ids.length
+                model: ScriptModel { values: root.ids }
                 Item {
                     id: row
-                    required property int index
-                    readonly property var it: root.list[index] ?? ({ id: 0, t: "" })
+                    required property var modelData
+                    readonly property var it: root.list.find(x => x.id === modelData) ?? ({ id: 0, t: "" })
                     property bool gone: false
                     property real open: 1
                     // Строка переходит к другому делу, когда соседнее ушло: она снова целая
