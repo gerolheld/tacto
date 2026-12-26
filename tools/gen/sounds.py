@@ -81,7 +81,16 @@ def mech(q): return {
     "open": (150, lambda t: sum((.45 + .15 * i) * key(1050 + 170 * i, 240, 700)(t - i * .024) for i in range(4))), "close": (140, lambda t: sum((.9 - .12 * i) * key(1560 - 170 * i, 210, 700)(t - i * .024) for i in range(4))),
     "notify": (460, lambda t: .5 * key(1400, 260)(t) + modes(t - .03, [(1244, .8, 13), (2990, .12, 30)]) + .7 * modes(t - .15, [(1244, .8, 12), (2990, .1, 30)])), "error": (230, lambda t: (sum(math.sin(TAU * 118 * k * t) / k for k in (1, 3, 5)) * (1 if t < .07 or .11 < t < .19 else 0)) * .7),
     "shutter": (120, lambda t: pair(t, .05, key(1500, 260), key(900, 180))) }
-SETS = {"dot": (dot, 0), "glass": (glass, 6200), "water": (water, 4200), "ceramic": (ceramic, 4200), "mech": (mech, 4800)}
+# ---- Пластилин: мягкий «чпок», воздух выходит из-под пальца
+def pop(f, d, up=1.4, nz=.12): return lambda t: ((math.sin(TAU * f * (t + up * t * t / .05)) + .28 * math.sin(TAU * f * 2 * (t + up * t * t / .05))) * math.exp(-t * d) * min(1, t / .003) + nz * hit(t, 420) * min(1, t / .002)) if t >= 0 else 0.0
+def clay(q): return {
+    "press": (80, lambda t: pop(230 * q, 60, -.35, .3)(t)), "release": (70, pop(330 * q, 75, 1.5, .1)), "tick": (30, pop(420 * (.72 + .55 * (q - 1)), 160, .8, .1)), "hover": (22, pop(560, 220, .8, .05)),
+    "stop": (110, pop(130, 40, -.2, .35)), "on": (160, lambda t: pair(t, .06, pop(260, 70, .6), pop(430, 48, 1.5))), "off": (160, lambda t: pair(t, .06, pop(400, 70, .3), pop(230, 50, -.3, .25))),
+    "lift": (110, pop(240, 34, 2.1, .1)), "drop": (140, lambda t: pop(170, 38, -.3, .5)(t) + .35 * pop(330, 60, .9)(t - .05)),
+    "open": (240, lambda t: sum(pop(f, 46, .9, .06)(t - i * .045) for i, f in enumerate((262, 349, 440)))), "close": (220, lambda t: sum(pop(f, 50, .1, .1)(t - i * .045) for i, f in enumerate((415, 311, 233)))),
+    "notify": (440, lambda t: pop(523, 24, .25, .05)(t) + .95 * pop(784, 18, .2, .04)(t - .13)), "error": (300, lambda t: pop(185, 28, -.2, .3)(t) + .95 * pop(147, 26, -.2, .25)(t - .12)),
+    "shutter": (130, lambda t: pair(t, .05, pop(520, 90, .6), pop(330, 80, -.2, .3))) }
+SETS = {"dot": (dot, 0), "glass": (glass, 6200), "water": (water, 4200), "ceramic": (ceramic, 4200), "mech": (mech, 4800), "clay": (clay, 3600)}
 PEAK = {"press": .32, "release": .20, "tick": .20, "hover": .10, "stop": .40, "on": .26, "off": .24, "lift": .26, "drop": .34, "open": .16, "close": .14, "notify": .30, "error": .38, "shutter": .30}
 
 if __name__ == "__main__":

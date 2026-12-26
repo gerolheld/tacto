@@ -1,0 +1,91 @@
+{
+ "title": "Пластилин",
+ "side": "left",
+ "hint": "Alt+Z настройки, Alt+R лаунчер, Alt+A быстрые",
+ "items": [
+  {
+   "n": "Глина",
+   "about": "«Пластилин»: нажимай и держи",
+   "set": {
+    "wall.kind": "theme",
+    "widgets.cell": 132,
+    "widgets.gap": 14,
+    "scene.move": "always",
+    "look.style": "clay",
+    "look.mode": "light"
+   },
+   "layout": [
+    [
+     "clock",
+     3.5,
+     1,
+     6,
+     2.5
+    ],
+    [
+     "media",
+     3.5,
+     4,
+     4,
+     2
+    ],
+    [
+     "volume",
+     8,
+     4,
+     2,
+     2
+    ],
+    [
+     "timer",
+     10,
+     4,
+     1,
+     1.5
+    ]
+   ]
+  },
+  {
+   "n": "Слива",
+   "about": "«Пластилин», тёмный вид",
+   "set": {
+    "wall.kind": "theme",
+    "widgets.cell": 132,
+    "widgets.gap": 14,
+    "scene.move": "always",
+    "look.style": "clay",
+    "look.mode": "dark"
+   },
+   "layout": [
+    [
+     "clock",
+     3.5,
+     1,
+     6,
+     2.5
+    ],
+    [
+     "media",
+     3.5,
+     4,
+     4,
+     2
+    ],
+    [
+     "volume",
+     8,
+     4,
+     2,
+     2
+    ],
+    [
+     "timer",
+     10,
+     4,
+     1,
+     1.5
+    ]
+   ]
+  }
+ ]
+}

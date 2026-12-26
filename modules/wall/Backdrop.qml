@@ -25,7 +25,7 @@ Scope {
         Connections { target: Engine; function onShowingChanged() { if (!Engine.showing) win.away = false; } }
 
         readonly property var ws: Hyprland.monitorFor(root.modelData)?.activeWorkspace ?? null
-        readonly property bool calm: !Hypr.tiled(ws) && !Ctl.locked && !Perf.paused && Perf.woken >= 3 && Perf.wall !== "still" && Perf.wall !== "stop"
+        readonly property bool calm: !Ctl.overview && !Hypr.tiled(ws) && !Ctl.locked && !Perf.paused && Perf.woken >= 3 && Perf.wall !== "still" && Perf.wall !== "stop"
         readonly property string goal: Wall.still      // пусто: поле из точек
         property string _a: ""
         property string _b: ""
@@ -54,7 +54,7 @@ Scope {
             anchors.fill: parent
             onReadyChanged: if (ready) win.go()
             Rectangle { anchors.fill: parent; color: Theme.base }
-            Loader { active: slot.own; anchors.fill: parent; sourceComponent: Scene { scene: slot.path.split(":")[1]; mirror: slot.path.endsWith(":left"); run: win.calm && slot.visible; ws: win.ws } }
+            Loader { active: slot.own; anchors.fill: parent; sourceComponent: Scene { id: sc; Component.onCompleted: if (slot.visible) Wall.live = Object.assign({}, Wall.live, { [win.screen.name]: sc }); scene: slot.path.split(":")[1]; mirror: slot.path.endsWith(":left"); run: win.calm && slot.visible; ws: win.ws } }
             Loader { active: slot.path === "" || !slot.own && pic.status === Image.Error; anchors.fill: parent; sourceComponent: Dots {} }
             Image {
                 id: pic

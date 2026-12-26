@@ -29,7 +29,6 @@ Singleton {
     function dispatch(lua) { Hyprland.dispatch(lua); }
     function evalLua(lua) { Quickshell.execDetached(["hyprctl", "eval", lua]); }
     function goto(name) { dispatch("hl.dsp.focus({ workspace = " + (typeof name === "number" ? name : "'" + name + "'") + " })"); }
-    function step(d) { goto(d > 0 ? "m+1" : "m-1"); }
     function winArg(t) { return "window = 'address:0x" + t.address.replace(/^0x/, "") + "'"; }
     function closeWindow(t) { dispatch("hl.dsp.window.close({ " + winArg(t) + " })"); }
     function focusWindow(t) { dispatch("hl.dsp.focus({ " + winArg(t) + " })"); }

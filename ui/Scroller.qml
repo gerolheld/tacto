@@ -14,7 +14,8 @@ Item {
     property real speed: 90
     property bool bar: true
     property real fade: 18
-    clip: true
+    // Отделка карточек выступает за их край: по бокам ей нужно место
+    readonly property real side: Theme.coat > 0 ? 14 : 0
     onMaxYChanged: target = Phys.clamp(target, 0, maxY)
     function scrollTo(v, now) { target = Phys.clamp(v, 0, maxY); if (now) y_.jump(target); }
     function reveal(item, pad) {
@@ -31,7 +32,7 @@ Item {
             root.target = t;
         }
     }
-    Item { id: inner; width: root.width; height: root.contentHeight; y: -Math.round(y_.value * 2) / 2 }
+    Item { x: -root.side; width: root.width + root.side * 2; height: root.height; clip: true; Item { id: inner; x: root.side; width: root.width; height: root.contentHeight; y: -Math.round(y_.value * 2) / 2 } }
     Rectangle {
         id: thumb
         visible: root.bar && root.maxY > 1

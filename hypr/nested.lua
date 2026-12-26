@@ -13,15 +13,18 @@ hl.config({
 hl.monitor({ output = "tacto-test", mode = "1920x1080@100", position = "auto", scale = "1" })
 
 -- Сочетания для просмотра. Super забирает живой сеанс, поэтому здесь те же буквы, но с Alt.
-for k, n in pairs({ R = "launcher", A = "quick", X = "dash", Z = "settings", V = "clipboard", period = "emoji", C = "power", B = "dock", I = "island", S = "shotArea" }) do
+for k, n in pairs({ R = "launcher", A = "quick", X = "dash", Z = "settings", V = "clipboard", period = "emoji", C = "power", B = "dock", I = "island", S = "shotArea", G = "overview" }) do
     hl.bind("ALT + " .. k, hl.dsp.global("tacto:" .. n))
 end
 for d = 1, 9 do
     hl.bind("ALT + code:" .. (9 + d), hl.dsp.focus({ workspace = d }))
     hl.bind("ALT + SHIFT + code:" .. (9 + d), hl.dsp.window.move({ workspace = d }))
 end
-hl.bind("ALT + mouse_down", hl.dsp.focus({ workspace = "m-1" }))
-hl.bind("ALT + mouse_up", hl.dsp.focus({ workspace = "m+1" }))
+tacto_spaces = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "hypr/") .. "spaces.lua")
+hl.bind("ALT + mouse_down", function() tacto_spaces.roll(true) end)
+hl.bind("ALT + mouse_up", function() tacto_spaces.roll(false) end)
+hl.bind("ALT + CONTROL + Right", function() tacto_spaces.step(1) end)
+hl.bind("ALT + CONTROL + Left", function() tacto_spaces.step(-1) end)
 hl.bind("ALT + Return", hl.dsp.exec_cmd("kitty --config NONE bash --norc"))
 hl.bind("ALT + Q", hl.dsp.window.close())
 hl.bind("ALT + F", hl.dsp.window.fullscreen())

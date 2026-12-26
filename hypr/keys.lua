@@ -48,22 +48,31 @@ function K.has(k)
     local n = same(k); for _, b in ipairs(K.all) do if b.keys and same(b.keys) == n then return true end end
     return false
 end
-local function add(id, k, act, flags, cmd)
+local function add(id, k, act, flags, cmd, near)
     local same = 1; for _, b in ipairs(K.all) do if b.first == id then same = same + 1 end end
-    K.all[#K.all + 1] = { id = same > 1 and id .. "#" .. same or id, first = id, keys = k, now = k, act = act, flags = flags or {}, cmd = cmd }
+    K.all[#K.all + 1] = { id = same > 1 and id .. "#" .. same or id, first = id, keys = k, now = k, act = act, flags = flags or {}, cmd = cmd, near = near }
 end
 
 -- Прочитать файл с сочетаниями ещё раз, ничего не назначая: так узнаём действия, которые Hyprland уже назначил
+-- Заодно запоминаем, какие из них ведут на соседний стол («m+1», «e-1» и другие): их возьмёт spaces.lua
 function K.read(path)
-    local cmds = setmetatable({}, { __mode = "k" })
-    local dsp = setmetatable({ exec_cmd = function(c, ...) local d = hl.dsp.exec_cmd(c, ...); cmds[d] = c; return d end }, { __index = hl.dsp })
-    local mine = setmetatable({ dsp = dsp, unbind = forget, bind = function(k, act, flags) add(norm(k), k, act, flags, cmds[act]) end }, { __index = hl })
+    local cmds, near = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
+    local function mark(d, o, move) local s = type(o) == "table" and type(o.workspace) == "string" and o.follow ~= false and o.workspace:match("^[mer]?([+-])1$"); if s then near[d] = { d = s == "+" and 1 or -1, move = move } end return d end
+    local window = setmetatable({ move = function(o, ...) return mark(hl.dsp.window.move(o, ...), o, true) end }, { __index = hl.dsp.window })
+    local dsp = setmetatable({ window = window, focus = function(o, ...) return mark(hl.dsp.focus(o, ...), o, false) end,
+        exec_cmd = function(c, ...) local d = hl.dsp.exec_cmd(c, ...); cmds[d] = c; return d end }, { __index = hl.dsp })
+    local mine = setmetatable({ dsp = dsp, unbind = forget, bind = function(k, act, flags) add(norm(k), k, act, flags, cmds[act], near[act]) end }, { __index = hl })
     local f = loadfile(path, "t", setmetatable({ hl = mine }, { __index = _G }))
     return f ~= nil and pcall(f)
 end
 -- Назначить своё вместо того, что стояло на этих клавишах
 function K.put(k, act, flags)
     forget(k); wipe(k); hl.bind(k, act, flags); add(norm(k), k, act, flags)
+end
+-- Те же клавиши и то же место в списке, но действие другое
+function K.swap(b, act, what)
+    local f = {}; for k, v in pairs(b.flags) do f[k] = v end; f.description = what
+    wipe(b.keys); hl.bind(b.keys, act, f); b.act, b.flags, b.now = act, f, b.keys
 end
 -- Действие, у которого пока нет клавиш
 function K.spare(id, act, flags) add(id, false, act, flags) end

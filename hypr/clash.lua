@@ -42,6 +42,7 @@ if mapped and mapped ~= "" then
 end
 local first = layout
 hl = record(ours)
+tacto_clash = true        -- листание столов из файлов человека tacto не отбирает, а ведёт своим путём на тех же клавишах: это не спор
 local ok2, why2 = pcall(dofile, src .. "/live.lua")
 hl = real
 

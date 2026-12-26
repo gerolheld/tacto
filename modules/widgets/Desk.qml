@@ -41,7 +41,7 @@ PanelWindow {
     onEditChanged: { opened = ""; naming = false; Widgets.preview = null; if (!edit) Widgets.picked = []; else { Widgets.past = []; Widgets.future = []; keys.forceActiveFocus(); } }
     property bool naming: false
     Spring { id: e_; to: win.edit ? 1 : 0; eps: 0.004 }
-    Rectangle { anchors.fill: parent; color: Theme.scrim; opacity: Math.min(1, e_.value * 1.25); visible: opacity > 0.01 }
+    Rectangle { anchors.fill: parent; color: Theme.veil; opacity: Math.min(1, e_.value * 1.25); visible: opacity > 0.01 }
 
     MouseArea { // пустое место: войти в правку, а в правке выделять рамкой
         id: field

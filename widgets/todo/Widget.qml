@@ -76,7 +76,7 @@ Widget {
             id: ed
             readonly property bool front: Window.active
             x: 28; width: parent.width - x - (undo.opacity > 0 ? undo.width + Theme.s : 0); height: parent.height; verticalAlignment: TextInput.AlignVCenter; clip: true; enabled: !root.sample
-            color: root.ink; selectionColor: root.mark; selectedTextColor: root.mat === "red" ? Theme.accent : Theme.inkAccent; font.family: Theme.fontUi; font.pixelSize: Theme.tM; selectByMouse: true; maximumLength: 300
+            color: root.ink; selectionColor: root.mark; selectedTextColor: root.mat === "red" ? Theme.accent : Theme.inkAccent; font.family: Theme.fontUi; font.weight: Theme.heft(Theme.fontUi, Theme.thin); font.variableAxes: Theme.axes(Theme.fontUi, Theme.thin); font.pixelSize: Theme.tM; selectByMouse: true; maximumLength: 300
             Component.onCompleted: Glitch.guard(foot)
             Component.onDestruction: { Glitch.unguard(foot); if (activeFocus) Widgets.typing--; }
             onActiveFocusChanged: Widgets.typing += activeFocus ? 1 : -1

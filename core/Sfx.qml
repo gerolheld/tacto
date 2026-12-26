@@ -6,7 +6,7 @@ import Quickshell
 Singleton {
     id: root
     readonly property bool allowed: Settings.v.sfx_on && Perf.sounds === "yes" && !Settings.v.notif_dnd
-    readonly property var sets: ["dot", "glass", "water", "ceramic", "mech"]
+    readonly property var sets: ["dot", "glass", "water", "ceramic", "mech", "clay"]
     readonly property string set: { const s = Settings.v.sfx_set === "auto" ? Style.data.sounds : Settings.v.sfx_set; return sets.includes(s) ? s : "dot"; }
     readonly property var groups: ({ press: "sfx_taps", release: "sfx_taps", on: "sfx_taps", off: "sfx_taps", tick: "sfx_ticks", hover: "sfx_hover", open: "sfx_panels", close: "sfx_panels", notify: "sfx_notify" })
     property int played: 0

@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import qs.core
 import qs.ui
 import qs.services
@@ -9,21 +8,11 @@ import qs.services
 // точка под курсором раскрывается в цифру. «Линза»: светлый круг с номером катится от стола к столу.
 Part {
     id: root
-    readonly property var all: Hyprland.workspaces.values
-    readonly property var keys: {
-        const ids = all.filter(x => x.id > 0).map(x => x.id), top = Math.max(Settings.v.bar_wsCount, ...ids), out = [];
-        for (let i = 1; i <= top; i++) if (i <= Settings.v.bar_wsCount || ids.includes(i)) out.push(String(i));
-        all.filter(x => x.id < 0 && !x.name.startsWith("special") && (x.toplevels.values.length || x.focused)).forEach(x => out.push(x.name));
-        return out;
-    }
-    readonly property string current: { const f = Hyprland.focusedWorkspace; return !f ? "" : f.id > 0 ? String(f.id) : f.name; }
-    function ws(key) { return all.find(x => (x.id > 0 ? String(x.id) : x.name) === key) ?? null; }
-    function go(key) { Hypr.goto(/^\d+$/.test(key) ? Number(key) : "name:" + key); }
-    // Колесо идёт по показанным столам и упирается в края
-    function wheel(n) {
-        if (!Settings.v.bar_wsScroll) return false; const i = keys.indexOf(current) + (n > 0 ? -1 : 1);
-        if (i < 0 || i >= keys.length) { Sfx.play("stop"); return true; } Sfx.play("tick"); go(keys[i]); return true;
-    }
+    readonly property var keys: Spaces.keys
+    readonly property string current: Spaces.current
+    function ws(key) { return Spaces.ws(key); }
+    function go(key) { Spaces.go(key); }
+    function wheel(n) { if (!Settings.v.bar_wsScroll) return false; Spaces.wheel(n); return true; }
     readonly property bool dots: Settings.v.bar_wsLook === "dots"
     readonly property real dot: Math.max(4, Math.round(t * 0.13))          // точка, шаг и длина капсулы
     readonly property real pitch: Math.max(13, Math.round(t * 0.41))
@@ -87,7 +76,7 @@ Part {
             Spring { id: c; kind: Motion.snap; to: root.at[cell.modelData] ?? 0; eps: 0.05; Component.onCompleted: jump(to) }
             color: Theme.clear; hoverColor: Theme.clear; downColor: Theme.clear; ripple: false; depth: 2; magnet: 0.6
             mouse.onContainsMouseChanged: mouse.containsMouse ? root.bar.show("desks", cell, modelData) : root.bar.leave(cell)
-            onClicked: on ? kick(6) : root.go(modelData)
+            onClicked: { if (on) kick(6); if (!on || Settings.v.desks_back) root.go(modelData); }
             onSecondary: root.bar.press("desks", cell, modelData)
             onHoveredChanged: { if (hovered) root.near = modelData; else if (root.near === modelData) root.near = ""; }
             readonly property bool beside: { const i = root.keys.indexOf(root.near); return root.near !== "" && Math.abs(i - root.keys.indexOf(modelData)) === 1; }

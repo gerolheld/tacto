@@ -36,7 +36,7 @@ Column {
                     required property int index
                     width: parent ? parent.width : 0
                     Rectangle { visible: parent.index > 0; x: Theme.l; width: parent.width - Theme.l * 2; height: Theme.lineW; color: Theme.line; opacity: 0.7 }
-                    SetRow { key: parent.modelData; objectName: "row:" + key; off: root.off || root.page === "windows" && Settings.v.win_own && key !== "win.own" }
+                    SetRow { key: parent.modelData; objectName: "row:" + key; off: root.off || root.page === "windows" && Settings.v.win_own && key !== "win.own" && !["desks.wheel", "desks.back", "desks.loop", "desks.skip", "desks.drift"].includes(key) }
                 }
             }
         }

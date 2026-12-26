@@ -26,7 +26,7 @@ Scope {
         id: win
         IdleInhibitor { window: win; enabled: Quick.awake }
         screen: root.modelData
-        WlrLayershell.namespace: "tacto-bar"; WlrLayershell.layer: edit || under_ ? WlrLayer.Overlay : WlrLayer.Top
+        WlrLayershell.namespace: "tacto-bar"; WlrLayershell.layer: edit || under_ || Ctl.overview && !Hypr.filled(ws) ? WlrLayer.Overlay : WlrLayer.Top
         WlrLayershell.keyboardFocus: edit ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         exclusionMode: ExclusionMode.Ignore
         anchors { left: true; right: true; top: true; bottom: true }
@@ -138,7 +138,7 @@ Scope {
         function turn(m, n) {
             const a = m && Bars.get(m.part)?.wheel; if (a && a !== "own" && m.part !== "desks") { Acts.turn(a, n); return; }
             const k = m?.part; if (k === "status" || k === "volume") { Audio.add(n * 0.05); Sfx.play("tick", Audio.volume); } else if (k === "clock") { Bright.add(n * Bright.step); Sfx.play("tick"); }
-            else if (k === "spotify" && Spotify.hasVolume) { Spotify.setVolume(Spotify.volume + n * 0.05); Sfx.play("tick"); } else if (Settings.v.bar_wsScroll) Spaces.step(n);
+            else if (k === "spotify" && Spotify.hasVolume) { Spotify.setVolume(Spotify.volume + n * 0.05); Sfx.play("tick"); } else if (Settings.v.bar_wsScroll) Spaces.wheel(n);
         }
         readonly property var cards: ({ clock: "clock", desks: "desks", status: "audio", volume: "audio", net: "net", spotify: "spotify", discord: "discord" })
         function card(name, item, data) { pop.perch = name === "tray" ? item : null; pop.data_ = data ?? null; pop.request(name, item, true); }

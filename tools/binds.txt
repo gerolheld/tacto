@@ -17,6 +17,7 @@ super+code:18	super+9	Стол 9	focus({workspace=9})
 super+code:19	super+0	Стол 10	focus({workspace=10})
 super+code:20	super+minus	Лупа дальше	function
 super+code:21	super+equal	Лупа ближе	function
+super+g	super+g	Обзор окон	global(tacto:overview)
 super+i	super+i	Раскрыть островок	global(tacto:island)
 super+l	super+l	Заблокировать экран	global(tacto:lock)
 super+period	super+period	Эмодзи	global(tacto:emoji)

@@ -30,8 +30,11 @@ Singleton {
         "decoration.blur.enabled": String(v.win_blur), "decoration.blur.size": String(v.win_blurSize), "decoration.blur.passes": String(v.win_blurPasses),
         "decoration.shadow.enabled": String(v.win_shadow), "animations.enabled": String(v.win_anim),
         "input.sensitivity": _n(v.input_sensitivity), "input.accel_profile": "'" + v.input_accel + "'", "input.natural_scroll": String(v.input_natural),
-        "input.follow_mouse": v.input_follow ? "1" : "0", "input.repeat_rate": String(v.input_repeatRate), "input.repeat_delay": String(v.input_repeatDelay), "input.numlock_by_default": String(v.input_numlock)
+        "input.follow_mouse": v.input_follow ? "1" : "0", "input.repeat_rate": String(v.input_repeatRate), "input.repeat_delay": String(v.input_repeatDelay), "input.numlock_by_default": String(v.input_numlock),
+        "binds.workspace_back_and_forth": String(v.desks_back), "binds.scroll_event_delay": "90", "animations.workspace_wraparound": String(v.desks_loop)
     })
+    readonly property color rimOn: Theme.tint ? Theme.want.accent : st.active
+    readonly property color rimOff: Theme.tint ? Theme.want.line : st.inactive
     // что накладывает профиль
     readonly property var over: {
         const o = {};
@@ -44,6 +47,17 @@ Singleton {
     // В песочнице два экрана, столы держим на том, который проверяем. В окне просмотра экран один, его называет TACTO_SCREEN.
     readonly property string desks: "for i = 1, 10 do hl.workspace_rule({ workspace = tostring(i), " + (Env.sandbox ? "monitor = '" + (Quickshell.env("TACTO_SCREEN") || "tacto-test") + "', " : "") + "persistent = i <= " + v.bar_wsCount + " }) end"
     property string _desks: ""
+    // Листание столов: как едет экран и что делать на краю. Порядок столов знает hypr/spaces.lua
+    readonly property bool deskVert: v.desks_way === "auto" ? Place.vert : v.desks_way === "vert"
+    readonly property string turn: "if tacto_spaces then tacto_spaces.set({ count = " + v.bar_wsCount + ", loop = " + v.desks_loop + ", skip = " + v.desks_skip + ", wheel = " + (v.desks_wheel === "down" ? 1 : -1) + ", vert = " + deskVert + ", bounce = " + (!v.win_own && v.win_anim && v.motion_on && !v.motion_reduced) + " }) end" + (v.win_own ? "" : "; " + _dress)
+    readonly property string _dress: {
+        const look = v.motion_reduced && v.desks_look !== "none" ? "fade" : v.desks_look, s = v.desks_speed * (v.motion_reduced ? 1.8 : 1), k = 210 * s * s, side = look === "slide" || look === "mix", bouncy = v.desks_spring && side && !v.motion_reduced;
+        const style = look === "slide" ? (deskVert ? "slidevert" : "slide") : look === "mix" ? (deskVert ? "slidefadevert 30%" : "slidefade 30%") : "fade";
+        return "hl.curve('tactoDesk', { type = 'bezier', points = { { 0.22, 1 }, { 0.36, 1 } } }); hl.curve('tactoDeskSpring', { type = 'spring', mass = 1, stiffness = " + _n(k) + ", dampening = " + _n(2 * 0.8 * Math.sqrt(k)) + " }); "
+            + "local o = { leaf = 'workspaces', enabled = " + (v.motion_on && look !== "none") + ", speed = " + _n(4.2 / s) + ", " + (bouncy ? "spring = 'tactoDeskSpring'" : "bezier = 'tactoDesk'") + ", style = '" + style + "' }; "
+            + "if tacto_spaces then o.side = " + (side && look === "slide") + "; tacto_spaces.dress(o) else hl.animation(o) end";
+    }
+    property string _turn: ""
     // Размытие за стеклом. Порог прозрачности не даёт размыть пустые места больших окон и мягкие тени.
     // У виджетов порог выше: тень под точками «Роя» это не стекло
     readonly property string glass: [["tacto-glass", "bar|island|dock|quick|notifs|osd|launcher|clip|emoji|power|confirm|dash", 0.25], ["tacto-glass-desk", "widgets", 0.6]]
@@ -68,6 +82,7 @@ Singleton {
     onOverChanged: soon.restart()
     onDesksChanged: soon.restart()
     onGlassChanged: soon.restart()
+    onTurnChanged: soon.restart()
     readonly property string modes: Display.saved
     onModesChanged: soon.restart()
     Timer { id: soon; interval: 40; onTriggered: { interval = 40; root._sync(); } }
@@ -77,7 +92,7 @@ Singleton {
     // Вернуть облик из чужого конфига можно только его перечитыванием. После него накладываем своё заново
     readonly property bool own: v.win_own
     onOwnChanged: if (own && Care.done && Env.main) reread.restart()
-    Timer { id: reread; interval: 300; onTriggered: { root._live = {}; root._was = {}; root._desks = ""; root._glass = ""; Quickshell.execDetached(["hyprctl", "reload"]); soon.interval = 600; soon.restart(); } }
+    Timer { id: reread; interval: 300; onTriggered: { root._live = {}; root._was = {}; root._desks = ""; root._glass = ""; root._turn = ""; Quickshell.execDetached(["hyprctl", "reload"]); soon.interval = 600; soon.restart(); } }
 
     Connections { target: Settings; function onPreviewingChanged() { if (!Settings.previewing) soon.restart(); } }
 
@@ -86,6 +101,7 @@ Singleton {
         _write();
         if (!Env.main) return;
         if (_desks !== desks) { _desks = desks; Hypr.evalLua(desks); }
+        if (_turn !== turn) { _turn = turn; Hypr.evalLua(turn); }
         if (_glass !== glass) { _glass = glass; Hypr.evalLua(glass); }
         const fresh = Object.keys(over).filter(k => !(k in _was));
         if (fresh.length) { snap.keys = fresh; snap.running = false; snap.running = true; return; }
@@ -119,7 +135,7 @@ Singleton {
     property var _seen: ({})
 
     function _write() {
-        const t = "-- Создаёт tacto из окна настроек. Руками не править: перезапишется.\nhl.config(" + lua(base) + ")\n" + desks + "\n" + glass + "\n" + (Display.saved ? Display.saved + "\n" : "");
+        const t = "-- Создаёт tacto из окна настроек. Руками не править: перезапишется.\nhl.config(" + lua(base) + ")\n" + desks + "\n" + turn + "\n" + glass + "\n" + (Display.saved ? Display.saved + "\n" : "");
         if (file.text() !== t) file.setText(t);
     }
     FileView { id: file; path: root.path; blockLoading: true; atomicWrites: true; printErrors: false }

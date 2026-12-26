@@ -23,11 +23,12 @@ Singleton {
     // Всё, что перетекает при смене стиля: цвета и скругления. Один общий переход, его можно прервать.
     readonly property var want: {
         const o = {};
-        for (const n in pal) o[n] = Qt.color(pal[n]);
+        for (const n in pal) if (pal[n]) o[n] = Qt.color(pal[n]);
         // Плотность стекла одним ползунком. Ниже порога не пускаем: под текстом должно оставаться достаточно стекла
         if (style.glass.on) for (const n of ["bar", "panel", "card", "raised", "control"]) o[n] = Qt.rgba(o[n].r, o[n].g, o[n].b, frosted ? Math.max(0.72, Math.min(0.96, o[n].a * Settings.v.look_glassDensity)) : Math.max(o[n].a, 0.95));
-        o.glass = style.glass.on ? 1 : 0; o.glitch = style.glitch.on && Settings.v.look_glitch ? Math.min(1.5, Settings.v.look_glitchPower) : 0;
-        o.accent = Qt.color(Settings.v.look_accent || (tint ? tint.accent : style.accent)); o.inkAccent = Qt.color(tint ? Tint.ink(String(o.accent)) : style.inkAccent);
+        o.glass = style.glass.on ? 1 : 0; o.coat = style.surface ? 1 : 0; o.glitch = style.glitch.on && Settings.v.look_glitch ? Math.min(1.5, Settings.v.look_glitchPower) : 0;
+        o.veil = Qt.color(pal.veil || pal.scrim);
+        o.accent = Qt.color(Settings.v.look_accent || (tint ? tint.accent : pal.accent || style.accent)); o.inkAccent = Qt.color(tint ? Tint.ink(String(o.accent)) : pal.inkAccent || style.inkAccent);
         // Свой акцент горит и на включённом, и на ползунках
         if (glassTint && Settings.v.look_accent) { o.solid = o.accent; o.inkSolid = o.inkAccent; }
         o.warn = tint ? Qt.color(tint.warn) : o.accent; o.inkWarn = tint ? Qt.color(Tint.ink(tint.warn)) : o.inkAccent;
@@ -64,12 +65,17 @@ Singleton {
     readonly property color inkSolid: _at("inkSolid")
     readonly property color scrim: _at("scrim")
     readonly property color dotOff: _at("dotOff")
+    readonly property color veil: _at("veil")          // вуаль под окном оболочки: на ней бывают подписи
     readonly property color accent: _at("accent")
+    // Светлые буквы поверх обложки
+    readonly property color pale: inkAccent.hslLightness > 0.6 ? inkAccent : dark ? text : card
     readonly property color inkAccent: _at("inkAccent")
     readonly property color rim: _at("rim")
     readonly property color glint: _at("glint")
     readonly property real glass: _at("glass")
     readonly property real glitch: _at("glitch")
+    readonly property string skin: style.surface       // отделка поверхностей: clay
+    readonly property real coat: _at("coat")
     readonly property color splitA: _at("splitA")      // два цвета, на которые расходится картинка
     readonly property color splitB: _at("splitB")
     readonly property color warn: _at("warn")          // ошибка и «занято»
@@ -86,7 +92,7 @@ Singleton {
     readonly property real radiusXl: _at("radiusXl")
     readonly property real round: _at("round")
     // Скругление капсулы или круга с высотой h
-    readonly property bool wet: Settings.v.look_drops && style.round > 0.5 && !style.glitch.on      // капли: у «Чертежа» всё прямое, у «Глитча» разрезы
+    readonly property bool wet: Settings.v.look_drops && style.round > 0.5 && !style.glitch.on && style.surface === ""      // капли: у «Чертежа» всё прямое, у «Глитча» разрезы, у «Пластилина» свой материал
     function pill(h) { return h / 2 * round + Math.min(radiusS * 0.5, h / 2) * (1 - round); }
 
     readonly property int xs: style.space.xs
@@ -106,7 +112,10 @@ Singleton {
     readonly property string fontUi: style.fonts.ui
     readonly property string fontMono: style.fonts.mono
     readonly property string fontDot: style.fonts.dot
+    readonly property string fontNum: style.fonts.num
     readonly property string fontHead: Settings.v.look_dotHeads ? style.fonts.head : style.fonts.ui
+    readonly property int thin: style.weight[0]
+    readonly property int bold: style.weight[1]
     readonly property real fk: Settings.v.look_fontScale
     readonly property int tXs: Math.round(style.size.xs * fk)
     readonly property int tS: Math.round(style.size.s * fk)
@@ -118,6 +127,16 @@ Singleton {
     // Стиль может подменить элемент своим файлом: components: { "Toggle": "Toggle.qml" }
     function component(name) { const f = style.components[name]; return f && style.dir ? Qt.resolvedUrl(style.dir + "/" + f) : ""; }
 
+    // Шрифты отдельных стилей грузятся, только когда нужны
+    // У переменных шрифтов толщину задаёт ось wght: обычный font.weight Qt для них только подрисовывает. Поэтому в текст идут обе величины
+    readonly property var _varied: ["Nunito"]
+    function axes(family, w) { return _varied.includes(family) ? { wght: w } : {}; }
+    function heft(family, w) { return _varied.includes(family) ? Font.Normal : w; }
+    property var _fonts: []
+    function _need() { const l = _varied.filter(n => _fonts.includes(n) || Object.values(style.fonts).includes(n)); if (l.length !== _fonts.length) _fonts = l; }
+    onStyleChanged: _need()
+    Component.onCompleted: _need()
+    Instantiator { model: root._fonts; FontLoader { required property string modelData; source: Env.asset("fonts/" + modelData + ".ttf") } }
     FontLoader { source: Env.asset("fonts/Geist.ttf") }
     FontLoader { source: Env.asset("fonts/GeistMono.ttf") }
     FontLoader { source: Env.asset("fonts/Doto.ttf") }

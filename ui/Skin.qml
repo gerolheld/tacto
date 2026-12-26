@@ -21,6 +21,7 @@ Item {
     Spring { id: glow; kind: Motion.gentle; to: root.hovered && root.alive ? 1 : 0; eps: 0.005 }
     readonly property real grow: mat === "air" ? 44 : 0
     ShaderEffect {
+        id: fx
         anchors.fill: parent; anchors.margins: -root.grow
         property real kind: root.mat === "mesh" ? 1 : root.mat === "metal" ? 2 : root.mat === "air" ? 3 : 0
         property real lineW: root.mat === "white" || root.mat === "red" ? 0 : Theme.lineW
@@ -32,12 +33,13 @@ Item {
         property vector2d px: Qt.vector2d(width, height)
         property vector2d cursor: Qt.vector2d(root.last.x, root.last.y)
         property vector4d radii: root.mat === "air" ? Qt.vector4d(feather, feather, feather, feather) : root.radii
-        property color base: Theme.alpha(root.mat === "white" ? Theme.mix(Theme.solid, Theme.base, 0.04) : root.mat === "red" ? Theme.accent : root.mat === "dark" ? Theme.bar : root.mat === "metal" ? Theme.raised : root.mat === "air" ? Theme.dark ? Theme.base : Theme.inkSolid : Theme.card, root.mat === "air" ? Settings.v.widgets_shade : root.mat === "white" || root.mat === "red" ? 1 : root.strength)
+        property color base: Theme.alpha(root.mat === "white" ? Theme.mix(Theme.solid, Theme.base, 0.04) : root.mat === "red" ? Theme.accent : root.mat === "dark" ? Theme.bar : root.mat === "metal" ? Theme.raised : root.mat === "air" ? Theme.dark ? Theme.base : Theme.inkSolid.hslLightness > 0.5 ? Theme.inkSolid : Theme.card : Theme.card, root.mat === "air" ? Settings.v.widgets_shade : root.mat === "white" || root.mat === "red" ? 1 : root.strength)
         property color line: Theme.line
         property color ink: root.mat === "white" ? Theme.inkSolid : root.mat === "red" ? Theme.inkAccent : Theme.text
         Behavior on base { ColorAnimation { duration: Motion.ms(Motion.normalMs) } }
         Behavior on radii { PropertyAnimation { duration: Motion.ms(Motion.slowMs) } }
         fragmentShader: Qt.resolvedUrl("shaders/skin.frag.qsb")
     }
-    Glass { told: root.hovered && root.alive; spot: root.last; radii: root.radii; strength: root.mat === "card" || root.mat === "dark" || root.mat === "metal" ? 1 : 0 }
+    Coat { visible: root.mat !== "air"; paint: fx.base; radii: root.radii }
+    Glass { coated: false; told: root.hovered && root.alive; spot: root.last; radii: root.radii; strength: root.mat === "card" || root.mat === "dark" || root.mat === "metal" ? 1 : 0 }
 }

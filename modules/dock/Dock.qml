@@ -26,7 +26,7 @@ Scope {
     function isGame(id) { return gamePins.includes(id) || !pins.includes(id) && (wins[id] ?? []).some(t => Games.isGame(t.lastIpcObject)); }
     readonly property var shownGamePins: (heldGame ? trial ?? gamePins : gamePins).filter(i => known > 0 && DesktopEntries.byId(i))
     readonly property var games: Settings.v.dock_games ? shownGamePins.concat(Object.keys(wins).filter(i => !shownGamePins.includes(i) && i !== held && isGame(i)).sort()) : []
-    readonly property var apps: (Settings.v.dock_launcher ? ["*"] : []).concat(shownPins, loose.length ? ["|"] : [], loose)
+    readonly property var apps: (Settings.v.dock_launcher ? ["*"] : []).concat(Settings.v.over_dock ? ["*окна"] : [], shownPins, loose.length ? ["|"] : [], loose)
     readonly property var ids: apps.concat(apps.length && games.length ? ["|игры"] : [], games)
     property string held: ""
     property bool heldGame: false        // несут игру: меняется порядок игр, а не программ
@@ -38,7 +38,7 @@ Scope {
     function pin(id) { const g = isGame(id), l = g ? gamePins : pins; setPins(l.includes(id) ? l.filter(i => i !== id) : l.concat([id]), g); }
     function launch(id) { const e = DesktopEntries.byId(id); if (e) Launch.start(e); }
     function press(id) {
-        if (id === "*") { Ctl.toggle("launcher"); return false; } const l = wins[id] || [];
+        if (id === "*") { Ctl.toggle("launcher"); return false; } if (id === "*окна") { Survey.toggle(); return false; } const l = wins[id] || [];
         if (!l.length) { launch(id); return true; }
         const i = l.findIndex(t => t.activated); Hypr.focusStill(l[i < 0 ? 0 : (i + 1) % l.length]); return false;
     }
@@ -46,7 +46,7 @@ Scope {
     property bool peek: false            // выехал от касания или клавиши
     readonly property bool wantHide: Settings.v.dock_hide === "always" || Settings.v.dock_hide === "windows" && Hypr.tiled(ws)
     readonly property bool under_: Ctl.editWidgets && Settings.v.dock_hide !== "always"      // расставляют виджеты: видно, что окажется под доком, мышь он пропускает
-    readonly property bool out: !away && (!wantHide || peek) || under_
+    readonly property bool out: !away && !Ctl.overview && (!wantHide || peek) || under_
     Connections { target: Ctl; function onDock() { root.peek = !root.peek; if (root.peek) byKey.restart(); Sfx.play(root.peek ? "open" : "close"); } }
     Timer { id: byKey; interval: 4000; onTriggered: if (!win.inside) root.peek = false }   // вызванный клавишей ждёт дольше
     Timer { id: leave; interval: Math.max(Settings.v.dock_delay, 60); onTriggered: if (!win.inside) root.peek = false }
@@ -55,7 +55,7 @@ Scope {
         id: win
         screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
         WlrLayershell.namespace: "tacto-dock"
-        WlrLayershell.layer: root.under_ ? WlrLayer.Overlay : WlrLayer.Top
+        WlrLayershell.layer: root.under_ || Ctl.overview && !root.away ? WlrLayer.Overlay : WlrLayer.Top
         Spring { id: ghost; to: root.under_ ? 0.6 : 1; eps: 0.004; Component.onCompleted: jump(1) }
         Binding { target: win.contentItem; property: "opacity"; value: ghost.value }
         exclusionMode: ExclusionMode.Ignore
@@ -151,13 +151,14 @@ Scope {
                     Behavior on tone { NumberAnimation { duration: Motion.ms(Motion.normalMs) } }
                     required property int index
                     line: modelData[0] === "|"
-                    readonly property bool home: modelData === "*"
+                    readonly property bool home: modelData[0] === "*"         // кнопки оболочки: лаунчер и обзор окон
+                    readonly property bool spread: modelData === "*окна"
                     readonly property var entry: line || home || modelData[0] === "?" || !root.known ? null : DesktopEntries.byId(modelData)
                     readonly property var list: root.wins[modelData] ?? []
                     readonly property bool active: list.some(t => t.activated)
                     mine: root.held === modelData
                     readonly property bool game: !line && !home && root.isGame(modelData)
-                    readonly property string name: home ? L.t("Лаунчер") : entry?.name ?? ((game ? list[0]?.title : "") || modelData.replace("?", ""))     // у игры без ярлыка название окна
+                    readonly property string name: spread ? L.t("Обзор окон") : home ? L.t("Лаунчер") : entry?.name ?? ((game ? list[0]?.title : "") || modelData.replace("?", ""))     // у игры без ярлыка название окна
                     readonly property var spot: win.laid[modelData] ?? [0, 0]
                     readonly property real d: spot[1]
                     Spring { id: px_; to: (win.rest[it.modelData] ?? 0); eps: 0.05; Component.onCompleted: jump(to) }
@@ -186,7 +187,7 @@ Scope {
                     Rectangle { visible: it.line && !win.keys; anchors.centerIn: parent; width: Theme.lineW; height: win.s * 0.7; color: Theme.line }
                     // У язычков черта это засечка у самого края, как пустой стол на панели
                     Rectangle { visible: it.line && win.keys; anchors.horizontalCenter: parent.horizontalCenter; y: parent.height + win.foot + win.pad - 16; width: 6; height: 36; radius: Theme.pill(6); color: Theme.text2; border.width: Theme.lineW; border.color: Theme.line }
-                    Rectangle { visible: it.home; anchors.fill: parent; radius: Theme.pill(width); color: Ctl.panel === "launcher" ? Theme.solid : win.keys ? Theme.clear : Theme.raised; Icon { anchors.centerIn: parent; name: "logo"; size: parent.width * 0.5; rotation: touch.containsMouse ? 45 : 0; color: Ctl.panel === "launcher" ? Theme.inkSolid : Theme.text; Behavior on rotation { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutBack } } } }
+                    Rectangle { visible: it.home; anchors.fill: parent; radius: Theme.pill(width); color: (!it.spread && Ctl.panel === "launcher") ? Theme.solid : win.keys ? Theme.clear : Theme.raised; Icon { anchors.centerIn: parent; name: it.spread ? "windows" : "logo"; size: parent.width * 0.5; rotation: touch.containsMouse && !it.spread ? 45 : 0; scale: touch.containsMouse && it.spread ? 1.16 : 1; Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutBack } } color: (!it.spread && Ctl.panel === "launcher") ? Theme.inkSolid : Theme.text; Behavior on rotation { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutBack } } } }
                     readonly property string src: line || home ? "" : (entry?.icon ? Quickshell.iconPath(entry.icon, true) : "") || Hypr.iconFor(modelData.replace("?", ""))
                     Image { id: pic; anchors.fill: parent; anchors.margins: parent.width * 0.04; visible: it.src !== "" && !Settings.v.dock_mono; source: it.src; sourceSize: Qt.size(128, 128); smooth: true; mipmap: true; fillMode: Image.PreserveAspectFit }
                     MultiEffect { anchors.fill: pic; source: pic; visible: it.src !== "" && Settings.v.dock_mono; saturation: -1 }

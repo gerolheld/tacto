@@ -24,6 +24,7 @@ import "modules/lock"
 import "modules/island"
 import "modules/dock"
 import "modules/glitch"
+import "modules/overview"
 import "core/phys.js" as Phys
 
 ShellRoot {
@@ -41,8 +42,11 @@ ShellRoot {
     LazyLoader { active: Isle.on && order.on; Island {} }
     LazyLoader { active: Settings.v.dock_on && order.on; Dock {} }
     LazyLoader { active: Glitch.on; Noise {} }
+    Variants { model: Quickshell.screens; Overview {} }
+    Variants { model: Quickshell.screens; Corner {} }
     Toasts {}
     Osd {}
+    DeskEdge {}
     QuickPanel {}
     Launcher { id: launcher }
     Dash {}
@@ -60,6 +64,7 @@ ShellRoot {
     // Горячие клавиши живут здесь, а не в синглтонах: иначе Quickshell падает при выходе
     component Key: GlobalShortcut { appid: "tacto" }
     Key { name: "dock"; description: "Показать док"; onPressed: Ctl.dock() }
+    Key { name: "overview"; description: "Обзор окон"; onPressed: Survey.toggle() }
     Key { name: "perf"; description: "Режим производительности"; onPressed: Perf.toggle() }
     Key { name: "island"; description: "Раскрыть островок"; onPressed: Isle.toggle() }
     Key { name: "locks"; description: "Обновить Caps Lock и Num Lock"; onPressed: Hypr.refreshKeys(); onReleased: Hypr.refreshKeys() }
@@ -102,6 +107,9 @@ ShellRoot {
         }
         function timer(secs: int): void { Countdown.reset(); Countdown.total = secs; Countdown.left = secs; Countdown.toggle(); }
         function dock(): void { Ctl.dock(); }
+        function overview(): void { Survey.toggle(); }
+        function lock(): void { if (Env.sandbox) Ctl.locked = true; }      // только в песочнице
+        function surveyed(): string { return JSON.stringify({ open: Survey.open, calm: Survey.page ? Survey.page.settled : !Survey.open, view: Survey.view, query: Survey.query, sel: Survey.sel, title: Survey.byAddr(Survey.sel)?.title ?? "", hits: Survey.hits.map(t => t.title), offers: Survey.offers.map(o => o.title), desk: Survey.desk, took: Survey.took, spots: Survey.page?.spots ?? {}, desks: (Survey.page?.keys ?? []).reduce((o, k) => { o[k] = Survey.page.slotOf(k); return o; }, {}) }); }
         function perf(): string { Perf.toggle(); return Perf.title; }
         function paused(): string { return (Perf.paused ? L.t("пауза: ") + Perf.gameName : L.t("без паузы")) + L.t(", профиль ") + Perf.title + L.t(", обои ") + (Engine.showing ? Engine.hold ? L.t("стоят") : L.t("идут") : Wall.kind) + L.t(", анимации ") + (Motion.on ? L.t("есть") : L.t("стоят")); }
         function island(): void { Isle.toggle(); }

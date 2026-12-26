@@ -14,7 +14,7 @@ Singleton {
     readonly property var playlist: Settings.v.wall_playlist
     readonly property string now: kind === "engine" ? "engine:" + Settings.v.wall_engineId : kind === "image" ? "image:" + path : kind + ":"
     // Картинка под живыми обоями и вместо них
-    readonly property string scene: ["slice", "eclipse", "balls"].includes(Theme.style.scene) ? Theme.style.scene : Theme.dark ? "eclipse" : "balls"
+    readonly property string scene: ["slice", "eclipse", "balls", "clay"].includes(Theme.style.scene) ? Theme.style.scene : Theme.dark ? "eclipse" : "balls"
     // Сцена встаёт там, где меньше виджетов: считаем их площадь слева и справа, середина не в счёт
     readonly property bool left: {
         const way = Settings.v.scene_side; if (way !== "auto") return way === "left"; if (!Widgets.shown) return false;
@@ -27,6 +27,7 @@ Singleton {
     // Посередине что-то стоит, часы например: сцене надо отойти
     readonly property bool aside: Widgets.shown && Widgets.saved.some(w => w.x < Widgets.cols / 2 - 0.5 && w.x + w.w > Widgets.cols / 2 + 0.5)
     readonly property string still: kind === "dots" ? "" : kind === "theme" ? "theme:" + scene + (left ? ":left" : "") : path !== "" ? path : kind === "engine" ? Engine.info(Settings.v.wall_engineId)?.preview ?? "" : ""
+    property var live: ({})          // экран -> живая сцена, с неё берёт кадр копия фона в обзоре
     function url(p) { return p && !p.startsWith("theme:") ? "file://" + p.split("/").map(encodeURIComponent).join("/") : ""; }
     function name(p) { return p.split("/").pop().replace(/\.\w+$/, "").replace(/[_-]+/g, " "); }
     function set(id, x, y) {

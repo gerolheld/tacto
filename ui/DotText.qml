@@ -11,6 +11,8 @@ DotGrid {
     property int minCols: 0
     property int pad: 0
     property string redChars: ""  // эти знаки красные
+    Guise { id: face; anchors.fill: parent; part: "Digits"; host: root }        // стиль рисует цифры сам: точки молчат
+    drawn: !face.ok
     readonly property var lines: text.split("\n")
     cols: Math.max(minCols, lines.reduce((m, l) => Math.max(m, Dots.textWidth(l, gap)), 1)) + pad * 2
     rows: lines.length * 7 + (lines.length - 1) * lineGap + pad * 2

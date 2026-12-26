@@ -27,8 +27,22 @@ Widget {
             line(m / 30 * Math.PI, 9, 0.75); line(h / 6 * Math.PI, 6, 1); Dots.put(g, 25, 25, 12, 12, 3); return g;
         }
     }
+    // Стиль со своими цифрами рисует их сам, рой точек тут ни к чему
+    readonly property bool own: Theme.component("Digits") !== ""
     Loader {
-        active: !root.hands; anchors.fill: parent
+        active: !root.hands && root.own; anchors.fill: parent
+        sourceComponent: Item {
+            readonly property real under: root.dated ? day.height + Theme.s : 0
+            readonly property real pad: root.mat === "air" ? Theme.s : Theme.l
+            DotText {
+                id: dt; text: root.text; redChars: ":."; onColor: root.ink; accentColor: root.mark
+                cell: Math.min((parent.width - parent.pad * 2) / cols, (parent.height - parent.pad * 2 - parent.under) / rows); x: (parent.width - width) / 2; y: (parent.height - parent.under - height) / 2
+                MouseArea { anchors.fill: parent; enabled: root.alive; cursorShape: Qt.PointingHandCursor; onClicked: { root.asDate = !root.asDate; back.restart(); Sfx.play("release"); } }
+            }
+        }
+    }
+    Loader {
+        active: !root.hands && !root.own; anchors.fill: parent
         sourceComponent: Item {
             readonly property var lines: root.text.split("\n")
             readonly property int w: root.tall ? 11 : 25

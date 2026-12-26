@@ -21,12 +21,12 @@ Scope {
         PanelWindow {
             WlrLayershell.namespace: "tacto-pick"; WlrLayershell.layer: WlrLayer.Overlay; exclusionMode: ExclusionMode.Ignore
             anchors { bottom: true; right: root.data_?.side === "right" } margins { bottom: 26; right: 20 }
-            implicitWidth: 620; implicitHeight: 200; color: Theme.clear; mask: Region { item: hit }
+            implicitWidth: 620; implicitHeight: 200; color: Theme.clear; mask: Region { item: Survey.open ? null : hit }      // под обзором окон переключатель уходит и мышь не берёт
             Item { id: hit; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; width: box.width; height: box.height }     // без сдвига: маска не следит за transform
             Card {
                 id: box
                 anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; width: 600; height: col.implicitHeight + Theme.m * 2; color: Theme.panel; border.width: Theme.lineW; border.color: Theme.line
-                Spring { id: up; to: 1; eps: 0.004; Component.onCompleted: start(0) }
+                Spring { id: up; to: Survey.open ? 0 : 1; eps: 0.004; Component.onCompleted: start(0) }
                 opacity: Math.min(1, up.value); transform: Translate { y: (1 - up.value) * 60 }
                 Column {
                     id: col

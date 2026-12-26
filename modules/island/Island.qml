@@ -69,7 +69,7 @@ Scope {
         id: win
         screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
         WlrLayershell.namespace: "tacto-island"
-        WlrLayershell.layer: WlrLayer.Top
+        WlrLayershell.layer: Ctl.overview && !Isle.full ? WlrLayer.Overlay : WlrLayer.Top
         exclusionMode: ExclusionMode.Ignore
         anchors { top: true; left: true; right: true }
         implicitHeight: 520
@@ -189,6 +189,7 @@ Scope {
             MouseArea { id: budTouch; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onPressed: Sfx.play("press"); onClicked: { bud.take(); Sfx.play("release"); } }
             function take() { root.events = []; root.plan(); root.prefer = keep?.sid ?? ""; }
         }
+        Sole { under: body; transform: Scale { origin.x: body.width / 2; origin.y: 0; xScale: 1 - 0.03 * press.value + 0.03 * hov.value; yScale: 1 - 0.05 * press.value + 0.05 * hov.value } }
         Rectangle {
             id: body
             width: Math.max(8, sw.value); height: Math.max(3, sh.value); radius: Math.min(sr.value, width / 2, height / 2); clip: true

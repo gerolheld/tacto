@@ -42,7 +42,7 @@ Column {
             Column {
                 x: Theme.l; width: parent.width - 120; anchors.verticalCenter: parent.verticalCenter; spacing: 2
                 Txt { text: L.t("Живой фон") }
-                Txt { width: parent.width; dim: true; font.pixelSize: Theme.tS; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; text: Wall.scene === "slice" ? L.t("«Срез»: ломти ездят, под курсором сходятся") : Wall.scene === "balls" ? L.t("«Шары»: катятся от курсора и при смене стола") : L.t("«Затмение»: корона дышит под музыку, луч смотрит на курсор") }
+                Txt { width: parent.width; dim: true; font.pixelSize: Theme.tS; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; text: Wall.scene === "slice" ? L.t("«Срез»: ломти ездят, под курсором сходятся") : Wall.scene === "balls" ? L.t("«Шары»: катятся от курсора и при смене стола") : Wall.scene === "clay" ? L.t("«Комки»: слипаются и делятся, курсор оставляет ямку") : L.t("«Затмение»: корона дышит под музыку, луч смотрит на курсор") }
             }
             Toggle { anchors.right: parent.right; anchors.rightMargin: Theme.l; anchors.verticalCenter: parent.verticalCenter; checked: scene.on; onToggled: on => { Settings.set("scene.off", !on); Wall.set(on ? "theme:" : Settings.v.wall_path ? "image:" + Settings.v.wall_path : "dots:"); } }
         }

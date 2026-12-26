@@ -40,9 +40,11 @@ Item {
                     radius: Theme.pill(height)
                     color: Theme.control
                     scale: s.value
+                    Coat { sunk: true }
                     Rectangle {
                         height: parent.height; radius: parent.radius
                         color: Theme.solid
+                        Coat {}
                         width: Math.max(0, parent.width * k)
                         opacity: k > 0.01 ? 1 : 0
                         readonly property real k: Phys.clamp(f.value, 0, 1)

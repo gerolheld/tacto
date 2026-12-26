@@ -10,6 +10,7 @@ A desktop shell for Hyprland built with Quickshell: panel, island, dock, widgets
 |---|---|
 | ![Glitch theme](docs/img/en-glitch.webp) | ![Light theme with a live background](docs/img/en-light.webp) |
 | ![Glass style and quick settings](docs/img/en-glass.webp) | ![Settings window](docs/img/en-settings.webp) |
+| ![Window overview](docs/img/en-overview.webp) | ![Clay theme](docs/img/en-clay.webp) |
 | ![Dashboard](docs/img/en-dash.webp) | ![Editing widgets](docs/img/en-widgets.webp) |
 
 ## Install
@@ -73,6 +74,7 @@ Removes the line from `hyprland.lua`, the link and the program. Settings stay by
 |---|---|
 | `Super+Z` | settings |
 | `Super+R` | launcher: apps, windows, settings, maths, commands |
+| `Super+G`, `Super+G` again | overview of this workspace, of all workspaces |
 | `Super+A` | quick settings and notifications |
 | `Super+X` | dashboard |
 | `Super+V`, `Super+.` | clipboard, emoji |
@@ -93,9 +95,15 @@ Right-click an empty spot on the desktop, or press and hold, to start editing.
 - Spectrum, Pulse, Relief, Poster, Cassette, VU meters and Mixer go with your music. When the sound stops, the waves settle to a flat line and stay still.
 - Lyrics come from [LRCLIB](https://lrclib.net) and are off by default: nothing is requested until you turn them on.
 
+## Window overview and workspaces
+
+- `Super+G` shows every window of the workspace, with a strip of workspaces below. Drag a window to another workspace, close it, or just start typing to find it.
+- It also opens from a dock button, a four-finger swipe up on the touchpad and a screen corner: `Super+Z` → Windows → Window overview.
+- How workspaces switch (direction, look, speed, spring, wrap around) is set in the same place: Switching desktops.
+
 ## Themes and PC load
 
-- `Super+Z` → Appearance: Dot, Glass, Blueprint and Glitch, light and dark. A theme can have a live background: Eclipse, Balls or Slice.
+- `Super+Z` → Appearance: Dot, Glass, Blueprint, Glitch and Clay, light and dark. A theme can have a live background: Eclipse, Balls, Slice or Blobs.
 - The island shows processor and graphics load. Click it for graphs, temperatures and the heaviest programs. When it appears and what it warns about: Island → PC load.
 
 ## Screen recording
@@ -117,7 +125,7 @@ When you open an issue, add the output of `qs log -p ~/.config/quickshell/tacto`
 
 ## What has been tested and what has not
 
-To be honest: tacto was made on one computer, and this is version 0.10.
+To be honest: tacto was made on one computer, and this is version 0.11.
 
 **Tested:** Hyprland 0.57.2, Quickshell 0.3.2 (both the Arch `quickshell` package and `quickshell-git`), Intel graphics, a desktop computer, CachyOS. Installing, installing again, updating, rolling back a broken update and uninstalling were tested with an empty home folder.
 

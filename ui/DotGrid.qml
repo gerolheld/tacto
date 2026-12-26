@@ -17,6 +17,7 @@ Item {
     property color offColor: Theme.dotOff
     property color accentColor: Theme.accent
     property bool showOff: true
+    property bool drawn: true        // рисовать точки
     property bool touch: false       // точки расступаются от курсора
     readonly property alias pointer: hov
     implicitWidth: cols * cell
@@ -45,6 +46,7 @@ Item {
     function push(f) {
         const n = cols * rows;
         if (!f || f.length !== n) return;
+        if (!drawn) { _prev = f; _next = f; progress = 1; return; }
         if (_order.length !== n) { _orders(); _prev = f; _next = f; progress = 1; a.requestPaint(); b.requestPaint(); return; }
         // Тот же кадр: анимировать нечего
         if (_next.length === n) { let i = 0; while (i < n && f[i] === _next[i]) i++; if (i === n) return; }
@@ -93,7 +95,7 @@ Item {
     Cells { id: a; values: root._prev }
     Cells { id: b; values: root._next }
     ShaderEffect {
-        anchors.fill: parent
+        anchors.fill: parent; visible: root.drawn
         property var prevTex: a
         property var nextTex: b
         property real progress: root.progress

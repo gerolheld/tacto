@@ -375,6 +375,19 @@
   "win.blurPasses": 2,
   "win.shadow": false,
   "win.anim": true,
+  "desks.way": "auto",
+  "desks.look": "slide",
+  "desks.speed": 1,
+  "desks.spring": true,
+  "desks.wheel": "down",
+  "desks.back": true,
+  "desks.loop": false,
+  "desks.skip": false,
+  "desks.drift": true,
+  "over.live": "desk",
+  "over.corner": "off",
+  "over.delay": 150,
+  "over.dock": true,
   "win.layout": "dwindle",
   "motion.on": true,
   "motion.reduced": false,
@@ -452,7 +465,24 @@
    "win.activeOpacity": 1,
    "win.inactiveOpacity": 0.96,
    "win.blur": true,
-   "win.shadow": false
+   "win.shadow": false,
+   "desks.look": "slide"
+  },
+  "clay": {
+   "bar.look": "drawers",
+   "bar.width": 30,
+   "bar.gap": 0,
+   "bar.round": 100,
+   "bar.clock": "dots",
+   "win.gapsIn": 7,
+   "win.gapsOut": 16,
+   "win.rounding": 24,
+   "win.border": 4,
+   "win.activeOpacity": 1,
+   "win.inactiveOpacity": 1,
+   "win.blur": false,
+   "win.shadow": false,
+   "desks.look": "slide"
   },
   "glass": {
    "bar.look": "drawers",
@@ -467,7 +497,8 @@
    "win.activeOpacity": 1,
    "win.inactiveOpacity": 0.94,
    "win.blur": true,
-   "win.shadow": false
+   "win.shadow": false,
+   "desks.look": "slide"
   },
   "glitch": {
    "bar.look": "drawers",
@@ -482,7 +513,8 @@
    "win.activeOpacity": 1,
    "win.inactiveOpacity": 0.95,
    "win.blur": true,
-   "win.shadow": false
+   "win.shadow": false,
+   "desks.look": "slide"
   },
   "nothing": {
    "bar.look": "drawers",
@@ -497,7 +529,8 @@
    "win.activeOpacity": 1,
    "win.inactiveOpacity": 0.94,
    "win.blur": true,
-   "win.shadow": false
+   "win.shadow": false,
+   "desks.look": "slide"
   }
  },
  "widget": {

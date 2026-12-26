@@ -11,6 +11,8 @@ local function key(n) return hl.dsp.global("tacto:" .. n) end
 local here = debug and debug.getinfo(1, "S").source:match("^@(.*/)") or (shell .. "/hypr/")
 local ok, K = pcall(dofile, here .. "keys.lua")
 if ok then K.read(home .. "/.config/hypr/config/binds.lua") else K = nil end
+-- Листание столов: одно на клавиши, колесо и панель
+local okS, S = pcall(dofile, here .. "spaces.lua"); if okS then tacto_spaces = S; if K and not tacto_clash then S.adopt(K) end end
 -- { ["super+v"] = true }: это сочетание остаётся за пользователем, наше действие ждёт в настройках без клавиш
 local kept, keep = pcall(dofile, conf .. "/binds-keep.lua"); if not kept or type(keep) ~= "table" then keep = {} end
 if K then local s = {}; for k, v in pairs(keep) do if v and type(k) == "string" then s[K.same(k)] = true end end; keep = s end
@@ -47,6 +49,9 @@ end
 -- Новые, раньше были свободны
 put(M .. " + B", "Показать док", key("dock"))
 put(M .. " + I", "Раскрыть островок", key("island"))
+put(M .. " + G", "Обзор окон", key("overview"))
+-- Четыре пальца вверх по тачпаду. Если жест уже занят в своих файлах, Hyprland оставит оба, поэтому pcall
+pcall(function() hl.gesture({ fingers = 4, direction = "up", action = function() hl.dispatch(key("overview")) end }) end)
 
 -- Если в своих файлах столы уже ходят по Alt и Ctrl с цифрой, ниже эти же сочетания получат и остальные столы
 local more = {}

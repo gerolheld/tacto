@@ -44,10 +44,13 @@ Item {
     property bool _held: false
     property real _px: 0          // точка касания, -1..1 от центра
     property real _py: 0
-    // каналы: нажатие, наведение, наклон x, наклон y, сдвиг x, сдвиг y
-    property var _x: [0, 0, 0, 0, 0, 0]
-    property var _v: [0, 0, 0, 0, 0, 0]
-    property var _to: [0, 0, 0, 0, 0, 0]
+    // каналы: нажатие, наведение, наклон x, наклон y, сдвиг x, сдвиг y, толчок соседа x, толчок соседа y
+    property var _x: [0, 0, 0, 0, 0, 0, 0, 0]
+    property var _v: [0, 0, 0, 0, 0, 0, 0, 0]
+    property var _to: [0, 0, 0, 0, 0, 0, 0, 0]
+    property real _sx: 0
+    property real _sy: 0
+    property var _near: []         // кого потеснили
     property var _o: [0, 0]
 
     activeFocusOnTab: focusable && enabled && visible
@@ -66,16 +69,38 @@ Item {
             if (Math.abs(_px) > 1) ox += Phys.rubber((_px - px) * width / 2, Motion.pull * 2);
             if (Math.abs(_py) > 1) oy += Phys.rubber((_py - py) * height / 2, Motion.pull * 2);
         }
-        _to = [dn, hv, dn * px, dn * py, ox, oy];
-        if (!Motion.on) { _x = _to; _v = [0, 0, 0, 0, 0, 0]; return; }
+        _to = [dn, hv, dn * px, dn * py, ox, oy, _sx, _sy];
+        if (!Motion.on) { _x = _to; _v = [0, 0, 0, 0, 0, 0, 0, 0]; return; }
         clock.start();
     }
     function _point(mx, my) { _px = (mx - width / 2) / Math.max(1, width / 2); _py = (my - height / 2) / Math.max(1, height / 2); }
     // Толчок снаружи: для щелчков колеса и упоров
     function kick(v) { if (!Motion.on) return; _v[0] += v; clock.start(); }
 
-    onDownChanged: _aim()
-    onDraggingChanged: _aim()
+    // Мягкий материал: нажатая вещь расползается и теснит соседей. Ищем их один раз, в миг нажатия, дальше каждый едет на своей пружине
+    function shoved(x, y) { _sx = x; _sy = y; _aim(); }
+    function _spread() {
+        for (const s of _near) if (s) s.shoved(0, 0);
+        _near = []; if (!down || Motion.shove <= 0 || dragging) return;
+        const reach = 44, me = mapToItem(null, 0, 0, width, height), found = []; let top = root, seen = 0;
+        const look = (it, skip) => {
+            for (const c of it.children) {
+                if (c === skip || !c.visible || c.opacity < 0.05 || ++seen > 900) continue;
+                if (typeof c.shoved === "function") {
+                    const r = c.mapToItem(null, 0, 0, c.width, c.height), gx = Math.max(r.x - me.x - me.width, me.x - r.x - r.width), gy = Math.max(r.y - me.y - me.height, me.y - r.y - r.height);
+                    if (gx < -1 && gy < -1) { if (c.width * c.height > width * height) look(c, null); continue; }
+                    const d = Math.hypot(Math.max(0, gx), Math.max(0, gy)); if (d >= reach) continue;
+                    let x = r.x + r.width / 2 - me.x - me.width / 2, y = r.y + r.height / 2 - me.y - me.height / 2; if (gx < 0) x *= 0.25; if (gy < 0) y *= 0.25;
+                    const l = Math.max(1, Math.hypot(x, y)), p = Motion.shove * (1 - d / reach) * Math.min(1, 34 / Math.max(14, Math.min(width, height)) + 0.4); found.push(c); c.shoved(x / l * p, y / l * p);
+                } else look(c, null);
+            }
+        };
+        for (let i = 0; i < 6 && top.parent && found.length < 4 && seen < 900; i++) { look(top.parent, top); top = top.parent; }
+        _near = found;
+    }
+    Component.onDestruction: { for (const s of _near) if (s) s.shoved(0, 0); }
+    onDownChanged: { _aim(); if (Motion.shove > 0 || _near.length) _spread(); }
+    onDraggingChanged: { _aim(); if (_near.length) _spread(); }
 
     FrameAnimation {
         id: clock
@@ -83,13 +108,13 @@ Item {
             const t = Math.min(frameTime, 0.032); if (t <= 0) return;
             const pr = Motion.press, sn = Motion.snap; let rest = true;
             const x = root._x.slice(), v = root._v, to = root._to;
-            for (let i = 0; i < 6; i++) {
+            for (let i = 0; i < 8; i++) {
                 const q = i === 0 || i === 2 || i === 3 ? pr : sn;
                 Phys.step(x[i], v[i], to[i], q.k, q.z, t, root._o);
                 x[i] = root._o[0]; v[i] = root._o[1];
                 if (Math.abs(x[i] - to[i]) > 0.002 || Math.abs(v[i]) > 0.02) rest = false;
             }
-            if (rest) { stop(); root._v = [0, 0, 0, 0, 0, 0]; root._x = to; } else root._x = x;
+            if (rest) { stop(); root._v = [0, 0, 0, 0, 0, 0, 0, 0]; root._x = to; } else root._x = x;
         }
     }
 
@@ -101,9 +126,13 @@ Item {
             Rotation { origin.x: root.width / 2; origin.y: root.height / 2; axis { x: 1; y: 0; z: 0 } angle: -root._x[3] * root._tilt },
             Scale {
                 readonly property real s: 1 - root._sink * root._x[0] + Motion.lift * Math.min(1, 160 / root.span) * root._x[1] * (1 - Math.min(1, Math.max(0, root._x[0]))) * root.depth
-                origin.x: root.width / 2 * (1 + root._px * 0.35); origin.y: root.height / 2 * (1 + root._py * 0.35); xScale: s; yScale: s
+                readonly property real q: Motion.squash * Math.min(1, 130 / root.span) * root._x[0] * root.depth
+                origin.x: root.width / 2 * (1 + root._px * 0.35); origin.y: root.height / 2 * (1 + root._py * 0.35); 
+                // Соседа поджало с той стороны, откуда толкают
+                readonly property real jx: Math.abs(root._x[6]) / Math.max(24, root.width); readonly property real jy: Math.abs(root._x[7]) / Math.max(24, root.height)
+                xScale: s * (1 + q) * (1 - jx * 0.8 + jy * 0.4); yScale: s * (1 - q) * (1 - jy * 0.8 + jx * 0.4)
             },
-            Translate { x: root._x[4]; y: root._x[5] }
+            Translate { x: root._x[4] + root._x[6]; y: root._x[5] + root._x[7] }
         ]
         Rectangle {
             anchors.fill: parent
@@ -112,7 +141,7 @@ Item {
             border.width: root.lineColor.a > 0 ? Theme.lineW : 0
             border.color: root.lineColor
             Behavior on color { ColorAnimation { duration: Motion.ms(root.down ? Motion.fastMs / 2 : Motion.fastMs) } }
-            Glass {}
+            Glass { press: root._x[0] }
         }
         Loader { id: wave; anchors.fill: parent; active: false; sourceComponent: Ripple { radius: Math.min(root.radius, width / 2, height / 2); tint: root.rippleColor; onDone: wave.active = false } }
         Item { id: inner; anchors.fill: parent }

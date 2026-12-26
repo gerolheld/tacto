@@ -32,11 +32,13 @@ Singleton {
         rubber: { k: 330, z: 0.3, scale: 0.905, tilt: 11, pull: 10 }
     })
     readonly property var feel: feels[Settings.v.motion_feel]
-    readonly property var press: spring(feel.k, feel.z)
+    readonly property var press: spring(feel.k * Style.data.press.slow, feel.z)
+    readonly property real squash: brief ? 0 : Style.data.press.squash
+    readonly property real shove: brief || !on ? 0 : Style.data.press.shove      // нажали, и соседи расступились
     readonly property real pressDepth: (1 - feel.scale) * Style.data.press.depth * (brief ? 0.5 : 1)
     readonly property real tilt: Settings.v.motion_tilt && !brief ? feel.tilt * Style.data.press.tilt : 0
     readonly property real magnet: Settings.v.motion_magnet && !brief ? 2.2 * Style.data.press.lift : 0
     readonly property real pull: brief ? 0 : feel.pull
     readonly property real lift: brief ? 0 : 0.012 * Style.data.press.lift
-    readonly property bool ripple: Settings.v.motion_ripple && on && !brief
+    readonly property bool ripple: Settings.v.motion_ripple && on && !brief && Style.data.press.ripple > 0
 }

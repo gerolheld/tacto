@@ -78,7 +78,7 @@ Scope {
                     Spring { id: ww; to: Math.max(250, Math.min(24, root.pass.length) * 22 + 90); eps: 0.1; Component.onCompleted: jump(250) }
                     Spring { id: shake; kind: Motion.snap; to: 0; eps: 0.1 }
                     Connections { target: root; function onNope() { shake.jump(0); shake.kick(2200); } }
-                    Rectangle { anchors.fill: parent; radius: Theme.pill(64); color: Theme.card; border.width: Theme.focusW; border.color: root.wrong ? Theme.warn : Theme.line; Behavior on border.color { ColorAnimation { duration: Motion.ms(Motion.normalMs) } } }
+                    Rectangle { anchors.fill: parent; radius: Theme.pill(64); color: Theme.card; Coat { sunk: true } border.width: Theme.focusW; border.color: root.wrong ? Theme.warn : Theme.line; Behavior on border.color { ColorAnimation { duration: Motion.ms(Motion.normalMs) } } }
                     Txt { anchors.centerIn: parent; text: L.t("Введи пароль"); dim: true; opacity: root.pass ? 0 : 1; scale: root.pass ? 0.8 : 1; Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.fastMs) } } Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.normalMs) } } }
                     Row {
                         anchors.centerIn: parent; spacing: 10
@@ -97,10 +97,10 @@ Scope {
                 SwapTxt { anchors.horizontalCenter: parent.horizontalCenter; y: box.y + 78; width: 560; height: 22; align: Text.AlignHCenter; opacity: page.k; text: root.say || (Hypr.caps ? L.t("Включён Caps Lock") : ""); color: Theme.accent }
                 Row { // низ: раскладка, уведомления, плеер, питание
                     anchors.horizontalCenter: parent.horizontalCenter; y: parent.height - 96 + (1 - page.k) * 90; spacing: Theme.m; opacity: page.k
-                    Rectangle { width: 56; height: 56; radius: Theme.pill(56); color: Theme.card; SwapTxt { anchors.centerIn: parent; width: 40; height: 20; align: Text.AlignHCenter; text: Hypr.layout.toUpperCase().replace("US", "EN"); strong: true } }
-                    Rectangle { visible: Settings.v.lock_notifs && Notifs.count > 0; width: nr.width + 36; height: 56; radius: Theme.pill(56); color: Theme.card; Row { id: nr; anchors.centerIn: parent; spacing: 8; Icon { name: "bellDot"; size: 20; anchors.verticalCenter: parent.verticalCenter } Txt { text: String(Notifs.count); kind: "mono"; anchors.verticalCenter: parent.verticalCenter } } }
+                    Rectangle { width: 56; height: 56; radius: Theme.pill(56); color: Theme.card; Coat {} SwapTxt { anchors.centerIn: parent; width: 40; height: 20; align: Text.AlignHCenter; text: Hypr.layout.toUpperCase().replace("US", "EN"); strong: true } }
+                    Rectangle { visible: Settings.v.lock_notifs && Notifs.count > 0; width: nr.width + 36; height: 56; radius: Theme.pill(56); color: Theme.card; Coat {} Row { id: nr; anchors.centerIn: parent; spacing: 8; Icon { name: "bellDot"; size: 20; anchors.verticalCenter: parent.verticalCenter } Txt { text: String(Notifs.count); kind: "mono"; anchors.verticalCenter: parent.verticalCenter } } }
                     Rectangle {
-                        visible: Settings.v.lock_media && Players.has; width: 330; height: 56; radius: Theme.pill(56); color: Theme.card
+                        visible: Settings.v.lock_media && Players.has; width: 330; height: 56; radius: Theme.pill(56); color: Theme.card; Coat {}
                         Btn { x: 8; anchors.verticalCenter: parent.verticalCenter; size: 40; icon: Players.playing ? "pause" : "play"; look: Players.playing ? "accent" : "solid"; focusable: false; onClicked: Players.toggle() }
                         Column { x: 60; width: 200; anchors.verticalCenter: parent.verticalCenter; SwapTxt { width: 200; height: 19; text: Players.title; strong: true } SwapTxt { width: 200; height: 16; text: Players.artist; dim: true; pixelSize: Theme.tS } }
                         Btn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; size: 36; icon: "next"; look: "ghost"; focusable: false; onClicked: Players.next() }

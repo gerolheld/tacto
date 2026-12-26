@@ -3,14 +3,14 @@
 
 Работает только внутри вложенного сеанса: tools/nested-run.sh python3 tools/sandbox/mouse.py ...
 Команды читаются из аргументов по порядку, координаты в пикселях экрана tacto-test:
-  move X Y | glide X Y [мс] | down | up | click [X Y] | rclick [X Y] | mclick [X Y] | hold МС | drag X1 Y1 X2 Y2 [мс] | wheel N | wait МС
+  move X Y | glide X Y [мс] | down | up | click [X Y] | rclick [X Y] | mclick [X Y] | hold МС | drag X1 Y1 X2 Y2 [мс] | wheel N [мс между щелчками] | wait МС | kdown super | kup super
   key СОЧЕТАНИЕ [мс удержания]: key super+r, key print, key super+shift+w, key XF86AudioPlay. Коды клавиш настоящие, раскладка us,ru.
 """
 import array, os, socket, struct, sys, time, json, subprocess
 
 # Коды клавиш evdev
 KEYS = dict(zip("1234567890", range(2, 12)), **dict(zip("qwertyuiop", range(16, 26))), **dict(zip("asdfghjkl", range(30, 39))), **dict(zip("zxcvbnm", range(44, 51))),
-    esc=1, minus=12, equal=13, backspace=14, tab=15, enter=28, comma=51, period=52, space=57, caps=58, num=69, up=103, left=105, right=106, down=108, delete=111, print=99, kpminus=74, kpplus=78,
+    esc=1, minus=12, equal=13, backspace=14, tab=15, enter=28, comma=51, period=52, space=57, caps=58, num=69, up=103, left=105, right=106, down=108, delete=111, pageup=104, pagedown=109, print=99, kpminus=74, kpplus=78,
     **{"f%d" % n: c for n, c in zip(range(1, 13), [*range(59, 69), 87, 88])},
     XF86AudioMute=113, XF86AudioLowerVolume=114, XF86AudioRaiseVolume=115, XF86AudioNext=163, XF86AudioPlay=164, XF86AudioPrev=165, XF86MonBrightnessDown=224, XF86MonBrightnessUp=225)
 MODS = {"shift": (42, 1), "ctrl": (29, 4), "alt": (56, 8), "super": (125, 64)}
@@ -63,10 +63,8 @@ def main():
         for i in range(1, n + 1):
             k = i / n; k = k * k * (3 - 2 * k); move(x0 + (x - x0) * k, y0 + (y - y0) * k); w.sync(); time.sleep(.01)
     kb = None; lock = [0]
-    def key(combo, ms):
+    def board():
         nonlocal kb
-        for n in combo.split("+")[:-1]: MODS[n]
-        KEYS[combo.split("+")[-1]]        # опечатка должна всплыть до нажатия, иначе Super останется зажатым
         if kb is None:
             seat = w.new(); w.send(reg, 0, struct.pack("<I", g["wl_seat"]) + s("wl_seat") + struct.pack("<II", 1, seat))
             km = w.new(); w.send(reg, 0, struct.pack("<I", g["zwp_virtual_keyboard_manager_v1"]) + s("zwp_virtual_keyboard_manager_v1") + struct.pack("<II", 1, km))
@@ -74,6 +72,14 @@ def main():
             text = subprocess.check_output(["xkbcli", "compile-keymap", "--layout", "us,ru"]) + b"\0"
             fd = os.memfd_create("keymap"); os.write(fd, text)
             w.s.sendmsg([struct.pack("<IHHII", kb, 0, 16, 1, len(text))], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", [fd]))]); w.sync(); os.close(fd); time.sleep(.1)
+    held = [0]
+    def mod(n, st):      # зажать и отпустить Super, Ctrl, Alt, Shift: для колеса
+        c, bit = MODS[n]; board(); held[0] = held[0] | bit if st else held[0] & ~bit
+        w.send(kb, 1, struct.pack("<III", t(), c, st)); w.send(kb, 2, struct.pack("<IIII", held[0], 0, lock[0], 0)); w.sync()
+    def key(combo, ms):
+        for n in combo.split("+")[:-1]: MODS[n]
+        KEYS[combo.split("+")[-1]]        # опечатка должна всплыть до нажатия, иначе Super останется зажатым
+        board()
         *mods, k = combo.split("+"); press = lambda c, st: (w.send(kb, 1, struct.pack("<III", t(), c, st)), w.sync()); mask = 0
         for n in mods: press(MODS[n][0], 1); mask |= MODS[n][1]; w.send(kb, 2, struct.pack("<IIII", mask, 0, 0, 0)); w.sync()
         press(KEYS[k], 1); time.sleep(ms / 1000); press(KEYS[k], 0)
@@ -101,10 +107,11 @@ def main():
             x1, y1, x2, y2 = num(), num(), num(), num(); ms = num(400)
             move(x1, y1); w.sync(); time.sleep(.08); btn(272, 1); time.sleep(.08); glide(x2, y2, ms); time.sleep(.08); btn(272, 0)
         elif c == "wheel":
-            n = int(num())
+            n = int(num()); gap = num(30) / 1000
             for _ in range(abs(n)):
                 d = -1 if n > 0 else 1  # плюс: колесо вверх
-                w.send(ptr, 5, struct.pack("<I", 0)); w.send(ptr, 7, struct.pack("<IIii", t(), 0, 15 * 256 * d, d)); w.send(ptr, 4); w.sync(); time.sleep(.03)
+                w.send(ptr, 5, struct.pack("<I", 0)); w.send(ptr, 7, struct.pack("<IIii", t(), 0, 15 * 256 * d, d)); w.send(ptr, 4); w.sync(); time.sleep(gap)
+        elif c in ("kdown", "kup"): mod(a[i], c == "kdown"); i += 1
         elif c == "key": k = a[i]; i += 1; key(k, num(40))
         elif c == "wait": time.sleep(num() / 1000)
         else: raise SystemExit("не знаю команду " + c)

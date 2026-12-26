@@ -14,7 +14,7 @@ Source {
     readonly property string mon: Hyprland.focusedMonitor?.name ?? ""
     property string was: ""
     onWsChanged: { if (armed && ws && mon === was) poke(); was = mon; }
-    function turned(n) { Hypr.step(-n); }
+    function turned(n) { Spaces.wheel(n); }
     wide: Component {
         Row {
             spacing: Theme.m; leftPadding: Theme.s; rightPadding: Theme.s

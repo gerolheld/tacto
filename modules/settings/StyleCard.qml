@@ -12,7 +12,7 @@ TactileSurface {
     readonly property var st: info.raw
     readonly property bool own: st.glass.on && !!Theme.glassTint || st.glitch.on && !!Theme.glitchTint
     property var p: own ? Theme.pal : Theme.dark ? st.dark : st.light
-    property color mark: own ? Theme.accent : st.accent
+    property color mark: own ? Theme.accent : p.accent || st.accent
     readonly property real rr: st.round
     width: 252; height: 178; radius: Theme.radiusL
     color: Theme.card; lineColor: on ? Theme.text : Theme.clear

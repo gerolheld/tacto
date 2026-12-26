@@ -30,6 +30,7 @@ Item {
         border.width: Theme.lineW; border.color: root.lineColor
         Behavior on color { ColorAnimation { duration: Motion.ms(Motion.fastMs) } }
         Behavior on border.color { ColorAnimation { duration: Motion.ms(Motion.fastMs) } }
+        Coat { sunk: true }
         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.IBeamCursor; onPressed: { Ui.keyboard = false; root.focusInput(); Sfx.play("tick"); } }
         Icon { id: ic; visible: root.icon !== ""; name: root.icon; size: root.thick * 0.46; x: root.thick * 0.36; anchors.verticalCenter: parent.verticalCenter; color: edit.activeFocus ? Theme.text : Theme.text2 }
         Item {
@@ -45,7 +46,7 @@ Item {
                 id: edit
                 width: parent.width; anchors.verticalCenter: parent.verticalCenter
                 color: Theme.text; selectionColor: Theme.accent; selectedTextColor: Theme.inkAccent
-                font.family: Theme.fontUi; font.pixelSize: Theme.tM
+                font.family: Theme.fontUi; font.weight: Theme.heft(Theme.fontUi, Theme.thin); font.variableAxes: Theme.axes(Theme.fontUi, Theme.thin); font.pixelSize: Theme.tM
                 echoMode: root.secret ? TextInput.Password : TextInput.Normal
                 selectByMouse: true; activeFocusOnTab: true
                 onTextEdited: root.edited(text)

@@ -37,7 +37,7 @@ Item {
     function drop() { const n = Bars.preview; bar.heldPart = ""; if (n) { Bars.put(n); Bars.preview = null; } Sfx.play(out ? "error" : "drop"); out = false; }
     function cancel() { bar.heldPart = ""; Bars.preview = null; out = false; }
 
-    Rectangle { anchors.fill: parent; color: Theme.scrim; opacity: 0.5 * Math.min(1, k.value) }
+    Rectangle { anchors.fill: parent; color: Theme.veil; opacity: 0.5 * Math.min(1, k.value) }
     MouseArea { anchors.fill: parent; enabled: root.edit; acceptedButtons: Qt.AllButtons; onClicked: Ctl.editBar = false }
     Item {
         id: keys

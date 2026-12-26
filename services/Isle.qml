@@ -13,7 +13,7 @@ Singleton {
     // В полном экране и в игре островка нет, тогда громкость и важное показывают обычные окна
     readonly property var ws: Hyprland.focusedMonitor?.activeWorkspace ?? null
     readonly property bool full: Hypr.filled(ws)
-    readonly property bool away: full || Perf.paused
+    readonly property bool away: full || Perf.paused || Ctl.overview
     function takes(id) { return on && !away && (order.find(i => i[0] === id)?.[1] ?? false); }
     function rank(id) { return order.findIndex(i => i[0] === id); }
     // Панель сверху держит для островка место в середине

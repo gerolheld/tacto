@@ -11,5 +11,7 @@ DotGrid {
     cell: width / cols; implicitHeight: cell; height: cell
     offColor: Theme.control
     sweep: 1; duration: Motion.slowMs
+    Guise { id: face; anchors.fill: parent; part: "Bar"; host: root }
+    drawn: !face.ok
     frame: { const n = cols, k = Math.round(Math.max(0, Math.min(1, value)) * n), o = []; for (let i = 0; i < n; i++) o.push(i < k ? (head && i === k - 1 ? 3 : 1) : 0); return o; }
 }

@@ -3,13 +3,15 @@ import qs.core
 import qs.ui
 import qs.services
 
-// Живой фон темы: slice (Срез), eclipse (Затмение), balls (Шары). Цвета берёт из темы.
+// Живой фон темы: slice (Срез), eclipse (Затмение), balls (Шары), clay (Комки). Цвета берёт из темы.
 // Тридцать кадров в секунду, пока ничего не происходит, шестьдесят, пока отвечает на мышь или смену стола. Остановка плавная.
 Item {
     id: root
     property string scene: "eclipse"
     property bool mirror: false       // зеркально: сцена слева
     readonly property int hand: mirror ? -1 : 1
+    property Scene twin: null        // копия: повторяет кадр этой сцены, сама не считает
+    readonly property Scene from: twin ?? root
     property bool run: false          // можно двигаться: стол виден, игры нет
     property var ws: null             // стол: смена толкает сцену
     readonly property string way: Settings.v.scene_move
@@ -19,7 +21,7 @@ Item {
 
     property real aside: Wall.aside ? 1 : 0
     Behavior on aside { NumberAnimation { duration: Motion.ms(900); easing.type: Easing.InOutCubic } }
-    readonly property vector2d shift: (scene === "balls" ? Qt.vector2d(0.17, 0.05) : scene === "slice" ? Qt.vector2d(0.33, 0.19) : Qt.vector2d(0.27, 0.17)).times(aside)
+    readonly property vector2d shift: (scene === "balls" ? Qt.vector2d(0.17, 0.05) : scene === "slice" ? Qt.vector2d(0.33, 0.19) : scene === "clay" ? Qt.vector2d(0.22, 0.02) : Qt.vector2d(0.27, 0.17)).times(aside)
 
     property real t: 0
     property real pace: 0
@@ -97,32 +99,41 @@ Item {
     Connections { target: Cava; enabled: root.hears; function onBeatsChanged() { root.beat = 1; } }
     WaveTex { id: tex; on: root.hears && root.scene === "eclipse" }
 
+    // Фон едет вслед за столом, но медленнее его: у каждого стола своё место в пределах запаса по краям
+    readonly property bool drift: Settings.v.desks_drift && react
+    readonly property real spare: Settings.v.desks_drift ? 36 : 0
+    readonly property real slid: slide.value
+    readonly property int count: Math.max(2, Settings.v.bar_wsCount)
+    Spring { id: slide; kind: Motion.gentle; eps: 0.05; to: root.drift && root.ws?.id > 0 ? -(Math.min(root.count, root.ws.id) - 1 - (root.count - 1) / 2) / (root.count - 1) * 2 * root.spare : root.drift ? value : 0; Component.onCompleted: jump(to) }
+
     ShaderEffect {
         id: fx
-        anchors.fill: parent
-        transform: Scale { origin.x: fx.width / 2; xScale: root.hand }
+        anchors.fill: parent; anchors.margins: -root.spare
+        transform: [Scale { origin.x: fx.width / 2; xScale: root.hand }, Translate { x: HyprConf.deskVert ? 0 : root.from.slid; y: HyprConf.deskVert ? root.from.slid : 0 }]
         property var wave: tex
         property vector2d res: Qt.vector2d(width * (root.Window.window?.devicePixelRatio ?? 1), height * (root.Window.window?.devicePixelRatio ?? 1))
-        property real t: root.t
+        property real t: root.from.t
         property real square: 1 - Theme.dots.round
         property color base: Theme.base
         property color ink: Theme.text
         property color accent: Theme.accent
+        property color solid: Theme.solid
+        property color paper: Theme.card
         property color splitA: Theme.splitA
         property color splitB: Theme.splitB
-        property real kick: root.kick
-        property vector2d cur: root.cur
-        property real near_: root.near_
-        property real beat: root.beat
-        property real snap: root.snap
-        property real seed: root.seed
+        property real kick: root.from.kick
+        property vector2d cur: root.from.cur
+        property real near_: root.from.near_
+        property real beat: root.from.beat
+        property real snap: root.from.snap
+        property real seed: root.from.seed
         property real lamp: Theme.dark ? 0 : 1
-        property vector4d b0: root.p0
-        property vector4d b1: root.p1
-        property vector4d b2: root.p2
-        property vector4d b3: root.p3
-        property vector4d b4: root.p4
-        property vector4d spot: root.mark
+        property vector4d b0: root.from.p0
+        property vector4d b1: root.from.p1
+        property vector4d b2: root.from.p2
+        property vector4d b3: root.from.p3
+        property vector4d b4: root.from.p4
+        property vector4d spot: root.from.mark
         property real aa: root.scene === "eclipse" ? 1 : 2      // края короны и так мягкие
         property vector2d shift: root.shift
         fragmentShader: Qt.resolvedUrl("../../ui/shaders/scene_" + root.scene + ".frag.qsb")

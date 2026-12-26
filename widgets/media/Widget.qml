@@ -8,7 +8,7 @@ Widget {
     id: root
     readonly property bool disc: gh === 1 || o.face !== "cover"
     readonly property bool full: !disc && Players.art !== "" && gh > 1
-    readonly property color on: full ? Theme.inkAccent : root.ink
+    readonly property color on: full ? Theme.pale : root.ink
     Watch { target: Players; active: root.live }
     ClippingRectangle {
         anchors.fill: parent; radius: Theme.radiusL; color: Theme.clear; visible: opacity > 0; opacity: root.full ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.slowMs) } }

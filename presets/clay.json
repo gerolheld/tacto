@@ -1,0 +1,10 @@
+{
+  "name": "Пластилин",
+  "about": "Пухлая яркая глина и мягкие комки на фоне",
+  "order": 9,
+  "set": {
+    "look.style": "clay",
+    "look.mode": "light",
+    "wall.kind": "theme"
+  }
+}

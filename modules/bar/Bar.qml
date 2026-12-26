@@ -25,7 +25,7 @@ Scope {
         IdleInhibitor { window: win; enabled: Quick.awake }
         screen: root.modelData
         WlrLayershell.namespace: "tacto-bar"
-        WlrLayershell.layer: edit || under_ ? WlrLayer.Overlay : WlrLayer.Top
+        WlrLayershell.layer: edit || under_ || Ctl.overview && !Hypr.filled(ws) ? WlrLayer.Overlay : WlrLayer.Top
         WlrLayershell.keyboardFocus: edit ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         exclusionMode: ExclusionMode.Ignore
         anchors { left: true; right: true; top: true; bottom: true }

@@ -56,6 +56,11 @@ Item {
         if (!put(shown + n * wheelStep)) { bump.velocity = 0; bump.kick(n * 160); Sfx.play("stop"); }
         else committed(shown);
     }
+    // Для своего вида из стиля
+    readonly property real at: fillPos.value
+    readonly property real pressed: press.value
+    readonly property real hot: hov.value
+    readonly property real speed: fillPos.velocity
     Spring { id: fillPos; kind: root.active && root._slid ? Motion.snap : Motion.space; to: root.ratio }
     Spring { id: press; kind: Motion.press; to: root.active ? 1 : 0; eps: 0.004 }
     Spring { id: over; kind: Motion.press; to: 0; eps: 0.05 }   // резиновый упор, px
@@ -74,8 +79,10 @@ Item {
             xScale: root.vertical ? b : a
             yScale: root.vertical ? a : b
         }
+        Guise { id: face; anchors.fill: parent; part: "Slider"; host: root }
         Rectangle {
             id: groove
+            visible: !face.ok
             anchors.fill: parent
             radius: Theme.pill(root.thick)
             color: root.hovered ? Theme.mix(root.track, Theme.text, 0.06) : root.track
@@ -83,7 +90,7 @@ Item {
         }
         // деления
         Repeater {
-            model: root.ticks && root._count > 1 && root._count <= 40 ? Math.max(0, root._marks - 1) : 0
+            model: !face.ok && root.ticks && root._count > 1 && root._count <= 40 ? Math.max(0, root._marks - 1) : 0
             Rectangle {
                 required property int index
                 readonly property int n: root._marks
@@ -101,6 +108,7 @@ Item {
         }
         Rectangle {
             id: bar
+            visible: !face.ok
             readonly property real k: Phys.clamp(fillPos.value, -0.02, 1.02)
             readonly property real size: root.thick + k * (root._len - root.thick)
             radius: Theme.pill(root.thick)
@@ -123,7 +131,7 @@ Item {
             }
         }
         Icon {
-            visible: root.icon !== ""
+            visible: root.icon !== "" && !face.ok
             name: root.icon; size: root.thick * 0.5; color: root.ink; accent: false; z: 3
             x: root.vertical ? (root.width - width) / 2 : (root.thick - width) / 2
             y: root.vertical ? root.height - root.thick / 2 - height / 2 : (root.height - height) / 2

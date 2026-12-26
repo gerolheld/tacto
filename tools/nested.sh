@@ -3,7 +3,7 @@
 # Живой сеанс, громкость и настройки пользователя не трогает.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
-box="$XDG_RUNTIME_DIR/tacto-sandbox"; mkdir -p "$box/pw" "$box/config" "$box/state" "$box/cache"
+box="$XDG_RUNTIME_DIR/${TACTO_BOX:-tacto-sandbox}"; mkdir -p "$box/pw" "$box/config" "$box/state" "$box/cache"
 export HYPRLAND_NO_SD_VARS=1 TACTO_SANDBOX=1
 export TACTO_CONFIG_DIR="$box/config" TACTO_STATE_DIR="$box/state" TACTO_CACHE_DIR="$box/cache"
 export PIPEWIRE_RUNTIME_DIR="$box/pw" PULSE_SERVER="unix:$box/pw/pulse/native"

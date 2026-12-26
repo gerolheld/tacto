@@ -1,0 +1,36 @@
+{
+  "name": "Пластилин",
+  "about": "Пухлая яркая глина: мнётся под пальцем и пружинит",
+  "version": 1,
+  "surface": "clay",
+  "light": {
+    "base": "#A9DDF0", "bar": "#FFF1DE", "panel": "#FFE9D2", "card": "#FFF7EB", "raised": "#C8EFDF", "control": "#A8E3CC",
+    "line": "#F0CFB6", "text": "#47203F", "text2": "#643C5B", "text3": "#73496A", "solid": "#FF7D68", "inkSolid": "#3D1030",
+    "scrim": "#66472A55", "veil": "#C7CDEBF6", "dotOff": "#F3D9C4", "good": "#2C8C6A", "splitA": "#FFC94D", "splitB": "#7FC4F2"
+  },
+  "dark": {
+    "accent": "#A9E9D0", "inkAccent": "#1B3A30",
+    "base": "#2A1231", "bar": "#3B1A43", "panel": "#431F4C", "card": "#512759", "raised": "#643369", "control": "#6E3C73",
+    "line": "#6B3A72", "text": "#FFF2E6", "text2": "#EBD3E4", "text3": "#DDC0D7", "solid": "#FF8F7A", "inkSolid": "#34102F",
+    "scrim": "#A61A0820", "dotOff": "#643369", "good": "#8FE6C6", "splitA": "#FFCF62", "splitB": "#8CCBF5"
+  },
+  "accent": "#7A3FD0",
+  "inkAccent": "#FFF7EB",
+  "fonts": { "ui": "Nunito", "mono": "Nunito", "dot": "Nunito", "head": "Nunito", "num": "Nunito" },
+  "weight": [600, 800],
+  "size": { "xs": 11, "s": 13, "m": 14, "l": 18, "xl": 26, "xxl": 42 },
+  "radius": { "s": 14, "m": 20, "l": 28, "xl": 36 },
+  "space": { "xs": 5, "s": 9, "m": 14, "l": 20, "xl": 30 },
+  "line": 1, "focusLine": 3, "round": 1,
+  "dots": { "size": 1, "off": 0.5, "round": 1 },
+  "press": { "ripple": 0, "depth": 0.9, "tilt": 0.6, "lift": 1.6, "squash": 0.085, "slow": 0.5, "shove": 11 },
+  "motion": { "space": [170, 0.56], "snap": [330, 0.55], "gentle": [90, 0.8], "fast": 140, "normal": 260, "slow": 480, "stagger": 34 },
+  "hardware": false,
+  "icons": { "stroke": 2.4, "accent": true },
+  "sounds": "clay",
+  "caps": false,
+  "hypr": { "gapsIn": 7, "gapsOut": 16, "rounding": 24, "border": 4, "active": "#FF7D68", "inactive": "#F6D9BF", "activeOpacity": 1, "inactiveOpacity": 1, "shadow": false, "blur": false, "desks": "slide" },
+  "bar": { "look": "drawers", "width": 30, "gap": 0, "round": 100, "clock": "dots" },
+  "scene": "clay",
+  "components": { "Toggle": "Toggle.qml", "Slider": "Slider.qml", "Digits": "Digits.qml", "Bar": "Bar.qml" }
+}

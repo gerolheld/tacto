@@ -1,7 +1,7 @@
 import QtQuick
 import qs.core
 
-// Отделка поверхности: стекло или битый экран «Глитча». Кладётся внутрь любого прямоугольника с заливкой. В остальных стилях не создаётся.
+// Отделка поверхности: стекло, битый экран «Глитча» или глина (Coat). Кладётся внутрь любого прямоугольника с заливкой. В остальных стилях не создаётся.
 // Формы и прозрачность берёт у родителя. Блик идёт за курсором только пока курсор на стекле.
 Item {
     id: root
@@ -16,9 +16,12 @@ Item {
         const r = host?.radius ?? 0, m = Math.min(width, height) / 2;
         return Qt.vector4d(Math.min(host?.topLeftRadius ?? r, m), Math.min(host?.topRightRadius ?? r, m), Math.min(host?.bottomRightRadius ?? r, m), Math.min(host?.bottomLeftRadius ?? r, m));
     }
+    property real press: 0               // насколько нажато: глина мнётся
+    property bool coated: true           // хозяин кладёт свою отделку сам
     property real strength: host?.color === undefined ? 1 : Math.min(1, host.color.a * 2.5)     // прозрачная поверхность: стекла нет
     opacity: strength
-    visible: opacity * Math.max(Theme.glass, Theme.glitch) > 0.01
+    visible: opacity * Math.max(Theme.glass, Theme.glitch, Theme.coat) > 0.01
+    Loader { anchors.fill: parent; active: root.coated && Theme.coat > 0.01; sourceComponent: Coat { host: root.host; radii: root.radii; press: root.press } }
     Loader {
         anchors.fill: parent
         opacity: Theme.glass; active: Theme.glass > 0.01

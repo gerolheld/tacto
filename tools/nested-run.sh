@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Выполняет команду внутри песочницы: tools/nested-run.sh hyprctl monitors
 set -euo pipefail
-pid="$(pgrep -n -f -- '^Hyprland --config .*/hypr/nested.lua' || true)"
+pid="$(cat "$XDG_RUNTIME_DIR/${TACTO_BOX:-tacto-sandbox}/state/hyprland.pid" 2>/dev/null || true)"
+{ [ -n "$pid" ] && tr '\0' ' ' < "/proc/$pid/cmdline" | grep -q 'hypr/nested.lua'; } 2>/dev/null || pid=""
 [ -n "$pid" ] || { echo "песочница не запущена" >&2; exit 1; }
 for d in "$XDG_RUNTIME_DIR"/hypr/*/; do
     [ -f "$d/hyprland.lock" ] || continue

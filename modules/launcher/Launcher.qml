@@ -67,6 +67,7 @@ Overlay {
             function leave(id) { const back = id ?? sub?.id; sub = null; if (where[back] !== undefined) { sel = where[back]; keep(); } Sfx.play("close"); }
             function pin(r) { if (Launch.canPin(r)) Launch.pin(r.id); else field.shake(); }
 
+            Sole { under: card }
             Card {
                 id: card
                 readonly property real top_: 56 + Theme.s * 2 + 38 + Theme.s

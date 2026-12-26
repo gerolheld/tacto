@@ -3,7 +3,7 @@
 # С файлом вариантов внизу окна появится переключатель: tools/try.sh tools/sandbox/pick-panel.json
 # TRY_WS=5 положит окно на пятый стол и не переключит на него
 cd "$(dirname "$0")/.."
-[ "${1:-}" = stop ] && exec tools/box down
+[ "${1:-}" = stop ] && { rm -f "$XDG_RUNTIME_DIR/tacto-sandbox/config/pick.json"; exec tools/box down; }
 # Экран один, само окно. Песочница разработки со вторым экраном для показа не годится
 tools/box run hyprctl monitors 2>/dev/null | grep -q tacto-test && { tools/box down >/dev/null; for i in $(seq 40); do tools/box run true 2>/dev/null || break; sleep 0.1; done; }
 export TACTO_SCREEN=WAYLAND-1; P="$XDG_RUNTIME_DIR/tacto-sandbox/config/pick.json"; mkdir -p "${P%/*}"; rm -f "$P"; [ -f "${1:-}" ] && cp "$1" "$P"
@@ -16,6 +16,7 @@ tacto открыта в окне. Наведи на него мышь. Вмес�
   Alt+R лаунчер        Alt+A быстрые настройки   Alt+X дашборд     Alt+Z настройки
   Alt+V буфер          Alt+. эмодзи              Alt+C питание     Alt+S снимок области
   Alt+B док            Alt+I островок            Alt+1…9 столы     Alt+Enter терминал
+  Alt+G обзор окон
 Музыка и уведомления внутри поддельные, звук наружу не идёт. Настройки отдельные.
 Закрыть: tools/try.sh stop
 T

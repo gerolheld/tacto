@@ -1,5 +1,23 @@
 # Что изменилось / Changelog
 
+## 0.11.0
+
+Настройки, виджеты, сочетания и обои остаются как были. / Your settings, widgets, shortcuts and wallpaper stay as they were.
+
+### ru
+
+- Обзор окон, `Super+G`: все окна стола сразу, живые, внизу лента столов. Ещё раз `Super+G`: все столы. Окно можно перетащить на другой стол, закрыть или найти, просто начав печатать. Открывается ещё кнопкой в доке, четырьмя пальцами вверх по тачпаду и углом экрана, если его включить.
+- Рабочие столы листаются одинаково отовсюду: клавишами, колесом, с панели и островка. На последнем столе экран мягко отдаёт назад. Направление, вид, скорость, пружина, «по кругу» и «пропускать пустые» лежат в настройках: «Окна» → «Переключение столов».
+- Новая тема «Пластилин»: светлая «Глина» и тёмная «Слива». Кнопки проминаются под пальцем, а соседние расступаются. Со своим живым фоном «Комки» и своими звуками.
+- Живой фон темы чуть сдвигается вслед за столом.
+
+### en
+
+- Window overview, `Super+G`: every window of the workspace at once, live, with a strip of workspaces below. Press `Super+G` again to see all workspaces. Drag a window to another workspace, close it, or just start typing to find it. It also opens from a dock button, a four-finger swipe up on the touchpad, and a screen corner if you turn that on.
+- Workspaces switch the same way everywhere: keys, wheel, panel and island. At the last one the screen gently springs back. Direction, look, speed, spring, looping and skipping empty workspaces are in settings: Windows → Switching desktops.
+- New Clay theme, light and dark (plum). Buttons squash under your finger and their neighbors make room. It has its own Blobs live background and its own sounds.
+- The live theme background shifts slightly along with the workspace.
+
 ## 0.10.1
 
 ### ru

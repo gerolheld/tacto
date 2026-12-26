@@ -15,6 +15,7 @@ Singleton {
     signal summon()                  // настройки уже открыты, но их позвали снова: пусть придут
     property bool showcase: false
     property bool locked: false
+    property bool overview: false    // обзор окон, ведёт служба Survey
     property bool editWidgets: false
     property bool editBar: false
     signal osd(string kind)
@@ -22,9 +23,9 @@ Singleton {
     signal nextWallpaper()
     signal dock()
 
-    function open(name, m) { mode = m || ""; if (panel !== name) Sfx.play("open"); panel = name; }
+    function open(name, m) { overview = false; mode = m || ""; if (panel !== name) Sfx.play("open"); panel = name; }
     function close(name) { if (!name || panel === name) panel = ""; }
     function toggle(name, m) { if (panel === name) close(); else open(name, m); }
-    function openSettings(page, key) { const to = Schema.place(page || settingsPage); settingsKey = ""; settingsPage = to.page; settingsKey = key || to.key; if (settings) summon(); else { settingsHere = true; settings = true; } panel = ""; }
+    function openSettings(page, key) { overview = false; const to = Schema.place(page || settingsPage); settingsKey = ""; settingsPage = to.page; settingsKey = key || to.key; if (settings) summon(); else { settingsHere = true; settings = true; } panel = ""; }
     function toggleSettings() { if (settings && settingsHere) settings = false; else openSettings(); }
 }

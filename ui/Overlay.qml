@@ -33,7 +33,7 @@ Scope {
             anchors { top: true; bottom: true; left: true; right: true }
             color: Theme.clear
             mask: Region { width: root.open ? win.width : 0; height: root.open ? win.height : 0 }
-            Rectangle { anchors.fill: parent; color: Theme.scrim; opacity: Math.max(0, Math.min(1, root.k)) * root.shade }
+            Rectangle { anchors.fill: parent; color: Theme.veil; opacity: Math.max(0, Math.min(1, root.k)) * root.shade }
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: Ctl.close(root.name) }
             Connections { target: root; function onHalfChanged() { if (root.half) Glitch.hit(page, 1, 160); } }
             FocusScope {

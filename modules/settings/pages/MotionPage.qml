@@ -32,7 +32,7 @@ Column {
             id: kinds
             readonly property int cols: width > 640 ? 4 : width > 460 ? 3 : 2
             Repeater {
-                model: [["auto", L.t("Как в теме"), ""], ["dot", L.t("Точка"), L.t("Сухой щелчок прибора")], ["glass", L.t("Стекло"), L.t("Ноготь по бокалу")], ["water", L.t("Вода"), L.t("Пузырёк и капля")], ["ceramic", L.t("Керамика"), L.t("Чашка о блюдце")], ["mech", L.t("Механика"), L.t("Клавиша и реле")], ["", L.t("Тишина"), L.t("Ни звука")]]
+                model: [["auto", L.t("Как в теме"), ""], ["dot", L.t("Точка"), L.t("Сухой щелчок прибора")], ["glass", L.t("Стекло"), L.t("Ноготь по бокалу")], ["water", L.t("Вода"), L.t("Пузырёк и капля")], ["ceramic", L.t("Керамика"), L.t("Чашка о блюдце")], ["mech", L.t("Механика"), L.t("Клавиша и реле")], ["clay", L.t("Пластилин"), L.t("Мягкий чпок")], ["", L.t("Тишина"), L.t("Ни звука")]]
                 SoundCard {
                     required property var modelData
                     readonly property bool auto_: modelData[0] === "auto"
