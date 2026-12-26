@@ -64,6 +64,8 @@ Singleton {
     readonly property color solid: _at("solid")
     readonly property color inkSolid: _at("inkSolid")
     readonly property color scrim: _at("scrim")
+    readonly property color pitch: "#000000"          // чёрный и ровный серый за отъехавшим столом, от стиля не зависят
+    readonly property color slate: dark ? "#242427" : "#a9a9ae"
     readonly property color dotOff: _at("dotOff")
     readonly property color veil: _at("veil")          // вуаль под окном оболочки: на ней бывают подписи
     readonly property color accent: _at("accent")

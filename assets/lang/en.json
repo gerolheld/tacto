@@ -1480,5 +1480,9 @@
 "Лента: переставить вправо": "Ribbon: move window right",
 "Лента: переставить влево": "Ribbon: move window left",
 "Лента: окно шире": "Ribbon: wider window",
-"Лента: окно уже": "Ribbon: narrower window"
+"Лента: окно уже": "Ribbon: narrower window",
+"Цвет темы": "Theme color",
+"Фон за столом": "Backdrop",
+"Стол отъезжает назад, а вокруг него этот цвет": "The desktop moves back, with this color around it",
+"обзор задний фон": "overview background backdrop"
 }

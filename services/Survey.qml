@@ -40,6 +40,11 @@ Singleton {
     onHitsChanged: if (seeking) sel = hits[0]?.address ?? ""
     onQueryChanged: if (query !== "" && view === "all") view = "desk"
 
+    // За отъехавшим столом: ровный фон, на нём окна видно лучше, чем на обоях
+    readonly property color shade: Theme.pitch
+    readonly property color back: Settings.v.over_back === "black" ? Theme.pitch : Settings.v.over_back === "theme" ? Theme.base : Theme.slate
+    // Свечение выбранного: цвет подписи, а если он бесцветный, то акцент
+    readonly property color glow: Theme.solid.hsvSaturation > 0.25 ? Theme.solid : Theme.accent
     property real born: 0                // когда нажали, и через сколько мс двинулись окна
     property int took: 0
     property var page: null               // главная страница: для проверок
@@ -78,6 +83,11 @@ Singleton {
     // Пока обзор накрывает экран, столы под ним меняются без анимации
     function opened() { Hypr.evalLua("if tacto_spaces then tacto_spaces.hush(true) end"); }
     function closed() { Hypr.evalLua("if tacto_spaces then tacto_spaces.hush(false) end"); const t = target, k = goal; target = null; goal = ""; if (!t && k && k !== here) Spaces.go(k); if (t && wins.includes(t) && Hypr.active !== t) Hypr.focusStill(t); }
+    // Окно закрывают: больше его не снимаем. Съёмка окна, которое в этот миг исчезает, может оборвать связь с Hyprland.
+    // Программа переспросила и осталась: через полторы секунды копия снова живая
+    property var dying: []
+    function shutWindow(t) { if (!t) return; dying = dying.concat(t.address); spare_.restart(); Hypr.closeWindow(t); }
+    Timer { id: spare_; interval: 1500; onTriggered: root.dying = [] }
     function drop(t, key) {
         const to = key === "+" ? empty : key; if (!t || !to || keyOf(t.workspace) === to) return false;
         Hypr.moveWindow(t, /^\d+$/.test(to) ? to : to.startsWith("special") ? "'" + to + "'" : "'name:" + to + "'"); Sfx.play("drop"); return true;

@@ -1,5 +1,23 @@
 # Что изменилось / Changelog
 
+## 0.12.1
+
+Настройки, виджеты, сочетания и обои остаются как были. / Your settings, widgets, shortcuts and wallpaper stay as they were.
+
+### ru
+
+- Обзор окон: стол целиком отъезжает назад карточкой, вокруг него ровный серый фон. Цвет меняется в настройках: «Окна» → «Обзор окон» → «Фон за столом», есть чёрный и цвет темы.
+- Выбор в обзоре теперь без рамок: выбранное окно крупнее и светится, остальные чуть темнее, значок программы раскрывается в название. Текущий стол отмечен полоской.
+- Исправлено: если сменить стол внутри обзора и закрыть его, на миг вспыхивал прежний стол.
+- Окно, которое закрывают прямо из обзора, больше не снимается: оболочка один раз от этого упала.
+
+### en
+
+- Window overview: the whole desktop moves back as a card, with a plain gray backdrop around it. Change the color in settings: Windows → Window overview → Backdrop, black and theme color are there too.
+- Selection in the overview no longer uses outlines: the selected window is larger and glows, the others are slightly darker, and the app icon opens into the title. The current workspace has a bar next to it.
+- Fixed: switching the workspace inside the overview and closing it flashed the previous workspace for a moment.
+- A window being closed from the overview is no longer captured: the shell crashed from this once.
+
 ## 0.12.0
 
 Настройки, виджеты, сочетания и обои остаются как были. / Your settings, widgets, shortcuts and wallpaper stay as they were.

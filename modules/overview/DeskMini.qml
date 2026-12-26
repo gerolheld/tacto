@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import qs.core
 import qs.ui
@@ -20,12 +21,13 @@ Item {
     readonly property bool sel: grid && Survey.desk === key
     readonly property var wins: plus ? [] : Survey.on(key)
     readonly property bool hot: area.containsMouse || aim
+    readonly property bool lit: hot || (grid ? sel : here)         // светлый, остальные приглушены
 
     // Приезжает из-за края по очереди, при уходе уезжает обратно
     readonly property bool shown: Survey.open && !(Survey.seeking && grid)
     Spring { id: s; kind: Motion.spring(300, 0.8); to: root.shown ? 1 : 0; eps: 0.004; Component.onCompleted: start(0) }
     Flight { id: fly; kind: Motion.spring(230, 0.84); to: [root.slot.x + root.slot.w / 2, root.slot.y + root.slot.h / 2, root.slot.w / root.host.width]; Component.onCompleted: jump(to) }
-    Spring { id: grow; kind: Motion.snap; to: root.aim ? 1.09 : root.hot ? 1.03 : 1; eps: 0.002; Component.onCompleted: jump(1) }
+    Spring { id: grow; kind: Motion.snap; to: root.aim ? 1.09 : root.sel ? 1.05 : root.hot ? 1.03 : 1; eps: 0.002; Component.onCompleted: jump(1) }
     Connections { target: root.host; function onWidthChanged() { fly.jump(fly.to); } function onHeightChanged() { fly.jump(fly.to); } }        // окно обзора получает размер не сразу
     readonly property real late: Math.max(0, Math.min(1, s.value))
     width: host.width * fly.at[2]; height: host.height * fly.at[2]
@@ -33,7 +35,9 @@ Item {
     opacity: late; visible: opacity > 0.01
     readonly property real round: Math.min(Theme.radiusM, height * 0.12)
 
-    WinPic { visible: !root.plus; anchors.fill: parent; of: root.host.paper; radius: root.round; rim: 0; fade: root.here || root.hot ? 0.1 : 0.45; Behavior on fade { NumberAnimation { duration: Motion.ms(Motion.normalMs) } } }
+    Spring { id: glow; to: root.aim || root.sel ? 1 : 0; kind: Motion.snap; eps: 0.01 }
+    RectangularShadow { anchors.fill: parent; radius: root.round; blur: 34; spread: 3; color: Theme.alpha(Survey.glow, 0.8); opacity: Math.max(0, Math.min(1, glow.value)); visible: opacity > 0.01 }
+    WinPic { visible: !root.plus; anchors.fill: parent; of: root.host.paper; radius: root.round; rim: 0; fade: root.lit ? 0.04 : 0.45; Behavior on fade { NumberAnimation { duration: Motion.ms(Motion.normalMs) } } }
     Rectangle { visible: root.plus; anchors.fill: parent; radius: root.round; color: root.hot ? Theme.raised : Theme.alpha(Theme.panel, 0.7); border.width: Theme.lineW; border.color: Theme.line; Behavior on color { ColorAnimation { duration: Motion.ms(Motion.fastMs) } } Icon { anchors.centerIn: parent; name: "plus"; size: Math.min(34, root.height * 0.36) } }
     MouseArea {
         id: area
@@ -59,9 +63,9 @@ Item {
             readonly property real by: r.y / root.host.height
             x: bx * root.width; y: by * root.height; width: Math.max(6, r.w * q); height: Math.max(6, r.h * q)
             // Пока окна этого стола летят в сетку, маленьких копий ещё нет
-            opacity: held || root.host.covers(root.key) ? 0 : dimmed ? 0.25 : 1; scale: th.held ? 0.8 : ta.containsMouse && root.grid ? 1.03 : 1
+            opacity: held || root.host.covers(root.key) ? 0 : dimmed ? 0.25 : 1; scale: th.held ? 0.8 : ta.containsMouse && root.grid ? 1.08 : 1
             Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.fastMs) } }
-            WinPic { anchors.fill: parent; visible: th.pic?.hasContent ?? false; of: th.pic; radius: Math.min(root.round, Settings.v.win_rounding * th.q * 1.6); rim: root.grid && Survey.sel === th.modelData.address ? Theme.focusW : Theme.lineW; line: root.grid && Survey.sel === th.modelData.address ? Theme.accent : Theme.line }
+            WinPic { anchors.fill: parent; visible: th.pic?.hasContent ?? false; of: th.pic; fade: root.lit ? 0 : 0.35; Behavior on fade { NumberAnimation { duration: Motion.ms(Motion.normalMs) } } radius: Math.min(root.round, Settings.v.win_rounding * th.q * 1.6); rim: Theme.lineW; line: Theme.line }
             Rectangle { anchors.fill: parent; visible: !(th.pic?.hasContent ?? false); radius: root.round * 0.6; color: Theme.card; border.width: Theme.lineW; border.color: Theme.line }
             AppIcon { visible: th.width > 26 && th.height > 22; cls: th.modelData.lastIpcObject?.class ?? ""; size: Math.min(root.grid ? 30 : 18, th.height * 0.45); anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: Math.min(6, th.height * 0.1) }
             MouseArea {
@@ -73,14 +77,17 @@ Item {
                 onPositionChanged: e => { if (!pressed) return; if (!th.held && Math.hypot(e.x - a.x, e.y - a.y) > 6) { const p = th.mapToItem(root.host, 0, 0); root.host.lift(th.modelData, Qt.rect(p.x, p.y, th.width, th.height)); } if (th.held) root.host.lead(mapToItem(root.host, e.x, e.y)); }
                 onReleased: if (th.held) root.host.release()
                 onCanceled: if (th.held) root.host.release()
-                onClicked: e => { if (root.host.justDropped) return; if (e.button === Qt.MiddleButton) Hypr.closeWindow(th.modelData); else if (root.grid) Survey.pick(th.modelData); else root.host.openDesk(root.key); }
+                onClicked: e => { if (root.host.justDropped) return; if (e.button === Qt.MiddleButton) Survey.shutWindow(th.modelData); else if (root.grid) Survey.pick(th.modelData); else root.host.openDesk(root.key); }
                 onWheel: w => root.host.wheel(w)
             }
         }
     }
-    Rectangle { // где мы сейчас, куда бросят, что выбрано
-        anchors.fill: parent; anchors.margins: -4; radius: root.round + 4; color: Theme.clear; border.width: Theme.focusW; border.color: root.aim || root.sel ? Theme.accent : Theme.solid
-        opacity: root.aim || root.here || root.sel ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.fastMs) } }
+    Rectangle { // где мы сейчас: полоска с той стороны, где карточка стола, в сетке снизу
+        readonly property bool stand: root.host.upright && !root.grid
+        readonly property real len: (stand ? parent.height : parent.width) * 0.42 * Math.max(0, mark.value)
+        Spring { id: mark; to: root.here ? 1 : 0; kind: Motion.snap; eps: 0.004 }
+        width: stand ? 5 : len; height: stand ? len : 5; radius: Theme.pill(5); color: Theme.solid; visible: len > 1
+        x: stand ? (root.host.side === "left" ? parent.width + 8 : -13) : (parent.width - width) / 2; y: stand ? (parent.height - height) / 2 : root.host.side === "bottom" && !root.grid ? -13 : parent.height + 8
     }
     Rectangle { // номер
         visible: !root.plus; x: root.vertTag ? 6 : (parent.width - width) / 2; y: root.vertTag ? 6 : parent.height - height - 6

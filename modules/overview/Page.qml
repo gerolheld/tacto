@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
@@ -7,7 +8,8 @@ import qs.ui
 import qs.services
 import "../../services/spread.js" as Spread
 
-// Содержимое обзора на одном экране. Снизу вверх: копия фона, лента столов, окна, поиск, то, что несут.
+// Содержимое обзора на одном экране. Стол целиком отъезжает назад и становится карточкой, за ней ровный тёмный фон.
+// Снизу вверх: фон, лента столов, карточка с окнами, поиск, то, что несут.
 Item {
     id: page
     required property var screen
@@ -50,11 +52,12 @@ Item {
                 required property var modelData
                 readonly property var size: modelData.lastIpcObject?.size ?? [100, 100]
                 readonly property string addr: modelData.address
+                readonly property bool dying: Survey.dying.includes(addr)
                 width: size[0]; height: size[1]; captureSource: again ? null : modelData.wayland; paintCursor: false
                 // Окно сменило размер или только что открылось: съёмка обрывается сама и сама не начинается
                 property bool again: false
-                Timer { running: Survey.open && !shot.hasContent; interval: 350; repeat: true; onTriggered: { shot.again = true; shot.again = false; } }
-                live: page.settled && !Survey.calm && (page.pointed === modelData || Settings.v.over_live === "all" || Settings.v.over_live === "desk" && Survey.view === "desk" && Survey.keyOf(modelData.workspace) === page.cur)
+                Timer { running: Survey.open && !shot.hasContent && !shot.dying; interval: 350; repeat: true; onTriggered: { shot.again = true; shot.again = false; } }
+                live: page.settled && !Survey.calm && !dying && (page.pointed === modelData || Settings.v.over_live === "all" || Settings.v.over_live === "desk" && Survey.view === "desk" && Survey.keyOf(modelData.workspace) === page.cur)
                 layer.enabled: true; layer.smooth: true; layer.mipmap: true
                 onHasContentChanged: page.check()
                 Component.onCompleted: { page.views[addr] = shot; page.viewsChanged(); }
@@ -63,7 +66,7 @@ Item {
         }
     }
     // Остальные обновляются по одному: каждый примерно раз в секунду
-    Timer { property int n: 0; running: page.settled && !Survey.calm && shots.count > 0; repeat: true; interval: Math.max(60, 1000 / Math.max(1, shots.count)); onTriggered: { n = (n + 1) % shots.count; const v = shots.itemAt(n) as ScreencopyView; if (v?.hasContent && !v.live) v.captureFrame(); } }
+    Timer { property int n: 0; running: page.settled && !Survey.calm && shots.count > 0; repeat: true; interval: Math.max(60, 1000 / Math.max(1, shots.count)); onTriggered: { n = (n + 1) % shots.count; const v = shots.itemAt(n); if (v?.hasContent && !v.live && !v.dying) v.captureFrame(); } }
     function check() { if (ready) return; const l = Survey.on(cur); if (paper_.done && l.every(t => view(t)?.hasContent)) start_(); }
     function start_() { if (ready) return; ready = true; if (main) Survey.took = Date.now() - Survey.born; Survey.opened(); }
     Timer { running: true; interval: 90; onTriggered: page.start_() }     // чья-то картинка не пришла: вместо неё значок
@@ -81,8 +84,15 @@ Item {
             ShaderEffect { property var source: paper_; x: -parent.x; y: -parent.y; width: page.width; height: page.height }
         }
     }
-    ShaderEffect { anchors.fill: parent; property var source: paper_; opacity: page.k; visible: opacity > 0 }
-    Rectangle { anchors.fill: parent; color: Theme.veil; opacity: page.k }
+    // Настоящий стол с виджетами растворяется в первые мгновения, пока карточка ещё почти во весь экран, и так же возвращается
+    readonly property real cover: Math.min(1, k * 4)
+    Rectangle { anchors.fill: parent; color: Survey.back; opacity: page.cover; visible: opacity > 0 }
+    readonly property var deck: { const a = room, w = Math.max(80, Math.min(a.w, a.h * ratio)), h = w / ratio; return { x: a.x + (a.w - w) / 2, y: a.y + (a.h - h) / 2, w: w, h: h }; }
+    readonly property var table: { const d = deck, p = Math.round(d.h * 0.05); return { x: d.x + p, y: d.y + p, w: d.w - 2 * p, h: d.h - 2 * p }; }      // место под окна на карточке
+    function atOf(r) { return [r.x + r.w / 2, r.y + r.h / 2, r.w / Math.max(1, width)]; }
+    readonly property var whole: [width / 2, height / 2, 1]
+    onWholeChanged: if (!ready) card.jump(whole)
+    Flight { id: card; kind: Survey.open ? Motion.spring(230, 0.9) : Motion.spring(330, 1); to: !page.ready || !Survey.open ? page.whole : page.atOf(Survey.view === "all" ? page.slotOf(page.cur) : page.deck); onRunningChanged: page.flying += running ? 1 : -1 }
     MouseArea { anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.AllButtons; onClicked: Survey.hide(); onWheel: w => page.wheel(w) }
     HoverHandler { property point was: Qt.point(-1, -1); onPointChanged: { const p = point.position; if (was.x >= 0 && Math.hypot(p.x - was.x, p.y - was.y) > 3) page.awake = true; if (was.x < 0) was = Qt.point(p.x, p.y); } }
 
@@ -131,7 +141,10 @@ Item {
     property string _cur: ""
     onCurChanged: {
         const was = _cur; _cur = cur; if (!ready || !was || was === cur) return;
-        const l = Spaces.keys, d = l.indexOf(cur) >= l.indexOf(was) ? 1 : -1; push(d, Survey.open ? "side" : "land");
+        // На выходе Hyprland может на миг прыгнуть на прежний стол и вернуться: на экране этого быть не должно
+        if (!Survey.open && (Survey.goal && cur !== Survey.goal || stages.count && stages.get(stages.count - 1).key === cur)) return;
+        if (Survey.view === "all") card.jump(atOf(slotOf(cur)));      // в сетке ничего не едет: карточка сразу на месте нового стола, из неё он и вырастет
+        const l = Spaces.keys, d = l.indexOf(cur) >= l.indexOf(was) ? 1 : -1; push(d, !Survey.open ? "land" : Survey.view === "all" ? "grid" : "side");
     }
     Component.onCompleted: { _cur = cur; Qt.callLater(check); }        // не раньше, чем пружины встанут на место
     function forget(sid) { for (let i = 0; i < stages.count; i++) if (stages.get(i).sid === sid) { stages.remove(i); return; } }
@@ -148,18 +161,25 @@ Item {
             readonly property bool now: sid === page._n
             readonly property var mine: Survey.on(key)
             readonly property var list: now && Survey.seeking ? mine.concat(Survey.hits.filter(t => !mine.includes(t)).slice(0, 24)) : mine
-            readonly property var pos: { const l = now && Survey.seeking ? list.filter(t => Survey.hits.includes(t)) : list, a = page.room; return Spread.spread(l.map(t => { const r = page.realOf(t); return { id: t.address, x: r.x, y: r.y, w: r.w, h: r.h }; }), a, 30, 40, 0.82); }
+            readonly property var pos: { const l = now && Survey.seeking ? list.filter(t => Survey.hits.includes(t)) : list, a = page.table; return Spread.spread(l.map(t => { const r = page.realOf(t); return { id: t.address, x: r.x, y: r.y, w: r.w, h: r.h }; }), a, 34, 28, page.deck.w / page.width); }
             property int turn: 0         // куда уехать, когда стол сменится
-            onNowChanged: if (!now) { turn = -(stages.get(stages.count - 1)?.dir ?? 0); if (!Motion.on || !Survey.open) leave.start(); }
+            onNowChanged: { if (now) return; if (Survey.open && Survey.view === "all") { Qt.callLater(page.forget, sid); return; } turn = -(stages.get(stages.count - 1)?.dir ?? 0); if (!Motion.on || !Survey.open) leave.start(); }
             Spring { id: off; kind: Motion.spring(230, 0.9); to: stage.now ? 0 : stage.turn; eps: 0.002; Component.onCompleted: { if (stage.how === "side") start(stage.dir); else jump(0); } onSettled: if (!stage.now) page.forget(stage.sid) }
             Timer { id: leave; interval: Math.max(1, Motion.ms(Motion.normalMs)); onTriggered: page.forget(stage.sid) }
-            readonly property real span: HyprConf.deskVert ? page.height : page.width
+            readonly property real span: HyprConf.deskVert ? page.deck.h + 70 : page.deck.w + 70
             x: HyprConf.deskVert ? 0 : off.value * span; y: HyprConf.deskVert ? off.value * span : 0
             width: page.width; height: page.height; z: 3
             opacity: page.stowed ? 0 : !now && !Survey.open ? 0 : Math.max(0, 1 - Math.abs(off.value) * 0.8)
             enabled: opacity > 0.5
             onPosChanged: if (now) page.spots = pos
             Component.onCompleted: page.spots = pos
+            RectangularShadow { anchors.fill: sheet; radius: sheet.radius; blur: 60; spread: 2; offset.y: 14; color: Theme.alpha(Survey.shade, 0.5); opacity: page.cover * Math.min(1, (1 - card.at[2]) * 8); visible: opacity > 0.01 }
+            WinPic { // сам стол
+                id: sheet
+                of: paper_; width: page.width * card.at[2]; height: page.height * card.at[2]; x: card.at[0] - width / 2; y: card.at[1] - height / 2; opacity: page.cover
+                radius: page.k * Math.min(Theme.radiusL, height * 0.12); fade: 0.1 * page.k
+                Rectangle { anchors.fill: parent; radius: parent.radius; color: Theme.veil; opacity: stage.now && Survey.view === "desk" && (Survey.seeking || !stage.mine.length) ? page.k : 0; visible: opacity > 0.01; Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.normalMs) } } }
+            }
             Repeater {
                 model: ScriptModel { values: stage.list }
                 WinCopy {
@@ -174,7 +194,7 @@ Item {
             }
             property bool born: false
             Timer { running: true; interval: 1; onTriggered: stage.born = true }
-            Txt { visible: stage.now && !stage.mine.length && Survey.view === "desk" && !Survey.seeking; anchors.horizontalCenter: undefined; x: page.room.x + (page.room.w - width) / 2; y: page.room.y + page.room.h / 2 - 30; text: L.t("Пустой стол"); kind: "head"; font.pixelSize: Theme.tXl; opacity: page.k }
+            Txt { visible: stage.now && !stage.mine.length && Survey.view === "desk" && !Survey.seeking; anchors.horizontalCenter: undefined; x: page.deck.x + (page.deck.w - width) / 2; y: page.deck.y + page.deck.h / 2 - 30; text: L.t("Пустой стол"); kind: "head"; font.pixelSize: Theme.tXl; opacity: page.k }
         }
     }
     property var spots: ({})
@@ -247,7 +267,7 @@ Item {
             input.Keys.onBacktabPressed: page.next(-1)
             input.Keys.onPressed: e => {
                 if (e.key === Qt.Key_PageDown || e.key === Qt.Key_PageUp) { Spaces.step(e.key === Qt.Key_PageDown ? 1 : -1); e.accepted = true; }
-                else if (e.key === Qt.Key_Delete && input.text === "" && Survey.view === "desk") { const t = Survey.byAddr(Survey.sel); if (t) Hypr.closeWindow(t); e.accepted = true; }
+                else if (e.key === Qt.Key_Delete && input.text === "" && Survey.view === "desk") { const t = Survey.byAddr(Survey.sel); Survey.shutWindow(t); e.accepted = true; }
             }
             Connections { target: Survey; function onQueryChanged() { if (Survey.query !== find.text) find.text = Survey.query; } }
         }

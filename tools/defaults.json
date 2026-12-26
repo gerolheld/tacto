@@ -389,6 +389,7 @@
   "desks.loop": false,
   "desks.skip": false,
   "desks.drift": true,
+  "over.back": "gray",
   "over.live": "desk",
   "over.corner": "tl",
   "over.delay": 150,
