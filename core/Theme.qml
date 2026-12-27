@@ -21,6 +21,8 @@ Singleton {
     readonly property bool frosted: style.glass.on && Settings.v.win_blur && Perf.winFx !== "none"
 
     // Всё, что перетекает при смене стиля: цвета и скругления. Один общий переход, его можно прервать.
+    // Свой акцент цвета фона сливался бы с ним: сдвигаем светлоту, пока его не станет видно. Обычные цвета не меняются
+    readonly property string look_accent_: { const c = Settings.v.look_accent; return !c ? "" : Tint.seen(c, String(Qt.color(pal.base)), dark ? 2.2 : 1.5, dark); }
     readonly property var want: {
         const o = {};
         for (const n in pal) if (pal[n]) o[n] = Qt.color(pal[n]);
@@ -28,7 +30,7 @@ Singleton {
         if (style.glass.on) for (const n of ["bar", "panel", "card", "raised", "control"]) o[n] = Qt.rgba(o[n].r, o[n].g, o[n].b, frosted ? Math.max(0.72, Math.min(0.96, o[n].a * Settings.v.look_glassDensity)) : Math.max(o[n].a, 0.95));
         o.glass = style.glass.on ? 1 : 0; o.coat = style.surface ? 1 : 0; o.glitch = style.glitch.on && Settings.v.look_glitch ? Math.min(1.5, Settings.v.look_glitchPower) : 0;
         o.veil = Qt.color(pal.veil || pal.scrim);
-        o.accent = Qt.color(Settings.v.look_accent || (tint ? tint.accent : pal.accent || style.accent)); o.inkAccent = Qt.color(tint || Settings.v.look_accent ? Tint.ink(String(o.accent)) : pal.inkAccent || style.inkAccent);      // чернила стиля подобраны к его цвету, своему нужны свои
+        o.accent = Qt.color(look_accent_ || (tint ? tint.accent : pal.accent || style.accent)); o.inkAccent = Qt.color(tint || Settings.v.look_accent ? Tint.ink(String(o.accent)) : pal.inkAccent || style.inkAccent);      // чернила стиля подобраны к его цвету, своему нужны свои
         // Свой акцент горит и на включённом, и на ползунках
         if (glassTint && Settings.v.look_accent) { o.solid = o.accent; o.inkSolid = o.inkAccent; }
         o.warn = tint ? Qt.color(tint.warn) : o.accent; o.inkWarn = tint ? Qt.color(Tint.ink(tint.warn)) : o.inkAccent;

@@ -98,8 +98,12 @@ Singleton {
     }
 
     // Свои пресеты
-    function _file(name) { return (name.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, "-").replace(/^-|-$/g, "") || "preset").slice(0, 40); }
-    function _write(path, o) { writer.path = path; writer.setText(JSON.stringify({ name: o.name, about: o.about, set: o.set }, null, 2) + "\n"); reread.restart(); }
+    function _file(name) { return (name.toLowerCase().replace(/[\s\/\\:*?"'<>|.,;`$&!#%~+=()\[\]{}\u0000-\u001f-]+/g, "-").replace(/^-|-$/g, "") || "preset").slice(0, 40); }
+    // Пишем командой: FileView молча пропускает запись, если текст тот же, что в прошлый раз, даже когда самого файла уже нет.
+    // free: имя занято другим пресетом, берём соседнее. done получает путь, по которому файл лёг
+    property var _jobs: []
+    function _write(path, o, free, done) { _jobs = _jobs.concat({ path: path, text: JSON.stringify({ name: o.name, about: o.about, set: o.set }, null, 2) + "\n", free: free ? "1" : "", done: done ?? null }); _next(); }
+    function _next() { if (writer.running || !_jobs.length) return; writer.job = _jobs[0]; _jobs = _jobs.slice(1); writer.running = true; }
     function save(name, withWall) {
         name = name.trim(); if (!name) return;
         const set = { "look.style": Settings.v.look_style };
@@ -113,8 +117,7 @@ Singleton {
     // Поделиться: копия файла в «Загрузки»
     function share(p) {
         const to = (Env.sandbox ? Env.stateDir : downloads) + "/" + _file(p.name) + ".tacto.json";
-        _write(to, p.exact ? { name: p.name, about: p.about, set: Object.fromEntries(Object.entries(p.exact).filter(e => e[1] !== null).concat([["look.style", p.exact["look.style"] ?? "nothing"]])) } : p);
-        note = L.t("Сохранено: ") + to.replace(Env.home, "~");
+        _write(to, p.exact ? { name: p.name, about: p.about, set: Object.fromEntries(Object.entries(p.exact).filter(e => e[1] !== null).concat([["look.style", p.exact["look.style"] ?? "nothing"]])) } : p, true, f => note = L.t("Сохранено: ") + f.replace(Env.home, "~"));
     }
     function load(path) { if (!path.trim()) return; note = ""; reader.from = Env.expand(path.trim()); reader.running = true; }
     Process {
@@ -127,12 +130,17 @@ Singleton {
                 const c = root.clean(o, true);
                 if (!c) { root.note = L.t("Это не файл пресета"); return; }
                 let id = root._file(c.name); while (root.own.some(p => p.id === "own:" + id)) id += "-2";
-                root._write(root.dir + "/" + id + ".json", c);
-                root.note = L.t("Добавлен «") + c.name + L.t("»") + (c.bad.length ? L.t(", пропущено настроек: ") + c.bad.length : "");
+                root._write(root.dir + "/" + id + ".json", c, false, () => root.note = L.t("Добавлен «") + c.name + L.t("»") + (c.bad.length ? L.t(", пропущено настроек: ") + c.bad.length : ""));
             }
         }
     }
-    FileView { id: writer; printErrors: false; preload: false; atomicWrites: true; blockWrites: true }
+    Process {
+        id: writer
+        property var job: ({ path: "", text: "", free: "" })
+        command: ["sh", "-c", "f=\"$0\"; mkdir -p \"$(dirname \"$f\")\"; if [ -n \"$2\" ]; then i=2; while [ -e \"$f\" ] && ! printf %s \"$1\" | cmp -s - \"$f\"; do f=\"${0%.tacto.json}-$i.tacto.json\"; i=$((i + 1)); done; fi; printf %s \"$1\" > \"$f.new\" && mv -f \"$f.new\" \"$f\" && printf %s \"$f\"", job.path, job.text, job.free]
+        stdout: StdioCollector { onStreamFinished: { if (text) writer.job.done?.(text); else root.note = L.t("Не получилось сохранить пресет"); root.scan(); Qt.callLater(root._next); } }
+        onExited: root._next()
+    }
 
     function scan() { files.running = false; files.running = true; }
     Timer { id: reread; interval: 250; onTriggered: root.scan() }

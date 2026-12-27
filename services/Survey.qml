@@ -19,6 +19,8 @@ Singleton {
 
     readonly property var wins: Hypr.windows.filter(t => t.workspace && t.wayland && t.lastIpcObject?.size)
     function keyOf(ws) { return !ws ? "" : ws.id > 0 ? String(ws.id) : ws.name; }
+    // Выбранное окно закрылось: выбор переходит на то, где человек был перед ним, иначе Delete и Enter молчат
+    onWinsChanged: if (open && !seeking && sel && !byAddr(sel)) sel = _first(here)
     function on(key) { return wins.filter(t => keyOf(t.workspace) === key).sort(_order); }
     // Снизу вверх: обычные, плавающие, развёрнутые, внутри по времени последнего фокуса
     function _order(a, b) { const p = a.lastIpcObject, q = b.lastIpcObject, r = o => (o.fullscreen > 0 ? 2 : 0) + (o.floating ? 1 : 0); return r(p) - r(q) || (q.focusHistoryID ?? 99) - (p.focusHistoryID ?? 99); }
@@ -82,11 +84,13 @@ Singleton {
     function pick(t) { if (!t) { hide(); return; } target = t; Hypr.focusWindow(t); hide(); }
     // Пока обзор накрывает экран, столы под ним меняются без анимации
     function opened() { Hypr.evalLua("if tacto_spaces then tacto_spaces.hush(true) end"); }
-    function closed() { Hypr.evalLua("if tacto_spaces then tacto_spaces.hush(false) end"); const t = target, k = goal; target = null; goal = ""; if (!t && k && k !== here) Spaces.go(k); if (t && wins.includes(t) && Hypr.active !== t) Hypr.focusStill(t); }
+    function closed() { const t = target, k = goal; Hypr.evalLua("if tacto_spaces then " + (t ? "" : "tacto_spaces.bare() ") + "tacto_spaces.hush(false) end"); target = null; goal = ""; if (!t && k && k !== here) Spaces.go(k); if (t && wins.includes(t) && Hypr.active !== t) Hypr.focusStill(t); }
     // Окно закрывают: больше его не снимаем. Съёмка окна, которое в этот миг исчезает, может оборвать связь с Hyprland.
     // Программа переспросила и осталась: через полторы секунды копия снова живая
     property var dying: []
     function shutWindow(t) { if (!t) return; dying = dying.concat(t.address); spare_.restart(); Hypr.closeWindow(t); }
+    // Super+Q, пока открыт обзор: закрываем выбранное в нём окно, а не то, что Hyprland помнит под ним
+    Connections { target: Hyprland; function onRawEvent(e) { if (e.name !== "custom" || e.data !== "tacto-close") return; if (root.open) { if (root.view === "desk") root.shutWindow(root.byAddr(root.sel)); } else if (Hypr.hasWindow) Hypr.closeWindow(Hypr.active); } }
     Timer { id: spare_; interval: 1500; onTriggered: root.dying = [] }
     function drop(t, key) {
         const to = key === "+" ? empty : key; if (!t || !to || keyOf(t.workspace) === to) return false;

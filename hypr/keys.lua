@@ -48,26 +48,36 @@ function K.has(k)
     local n = same(k); for _, b in ipairs(K.all) do if b.keys and same(b.keys) == n then return true end end
     return false
 end
-local function add(id, k, act, flags, cmd, near)
+local function add(id, k, act, flags, cmd, near, own)
     local same = 1; for _, b in ipairs(K.all) do if b.first == id then same = same + 1 end end
-    K.all[#K.all + 1] = { id = same > 1 and id .. "#" .. same or id, first = id, keys = k, now = k, act = act, flags = flags or {}, cmd = cmd, near = near }
+    K.all[#K.all + 1] = { id = same > 1 and id .. "#" .. same or id, first = id, keys = k, now = k, act = act, flags = flags or {}, cmd = cmd, near = near, own = own }
 end
 
 -- Прочитать файл с сочетаниями ещё раз, ничего не назначая: так узнаём действия, которые Hyprland уже назначил
--- Заодно запоминаем, какие из них ведут на соседний стол («m+1», «e-1» и другие): их возьмёт spaces.lua
+-- Заодно запоминаем, какие из них ведут на соседний стол («m+1», «e-1» и другие), а какие закрывают или уносят окно в фокусе: их возьмёт spaces.lua
 function K.read(path)
-    local cmds, near = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
+    local cmds, near, own = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
     local function mark(d, o, move) local s = type(o) == "table" and type(o.workspace) == "string" and o.follow ~= false and o.workspace:match("^[mer]?([+-])1$"); if s then near[d] = { d = s == "+" and 1 or -1, move = move } end return d end
-    local window = setmetatable({ move = function(o, ...) return mark(hl.dsp.window.move(o, ...), o, true) end }, { __index = hl.dsp.window })
+    local function mine_(d, o, what) if type(o) ~= "table" or not o.window then own[d] = what end return d end
+    local window = setmetatable({ move = function(o, ...) local d = mark(hl.dsp.window.move(o, ...), o, true); return type(o) == "table" and o.workspace and mine_(d, o, "move") or d end,
+        close = function(o, ...) return mine_(hl.dsp.window.close(o, ...), o, "close") end, kill = function(o, ...) return mine_(hl.dsp.window.kill(o, ...), o, "close") end }, { __index = hl.dsp.window })
     local dsp = setmetatable({ window = window, focus = function(o, ...) return mark(hl.dsp.focus(o, ...), o, false) end,
         exec_cmd = function(c, ...) local d = hl.dsp.exec_cmd(c, ...); cmds[d] = c; return d end }, { __index = hl.dsp })
-    local mine = setmetatable({ dsp = dsp, unbind = forget, bind = function(k, act, flags) add(norm(k), k, act, flags, cmds[act], near[act]) end }, { __index = hl })
+    local mine = setmetatable({ dsp = dsp, unbind = forget, bind = function(k, act, flags) add(norm(k), k, act, flags, cmds[act], near[act], own[act]) end }, { __index = hl })
     local f = loadfile(path, "t", setmetatable({ hl = mine }, { __index = _G }))
     return f ~= nil and pcall(f)
 end
 -- Назначить своё вместо того, что стояло на этих клавишах
 function K.put(k, act, flags)
     forget(k); wipe(k); hl.bind(k, act, flags); add(norm(k), k, act, flags)
+end
+-- Одно ли действие стоит на этих клавишах
+function K.alone(b) local n, c = same(b.keys), 0; for _, o in ipairs(K.all) do if o.keys and same(o.keys) == n then c = c + 1 end end return c == 1 end
+local function kind(act) return tostring(act):match("^HL%.Dispatcher%((.*)%)$") or type(act) end
+-- То же действие, но с проверкой перед ним: в списке сочетаний оно выглядит как раньше
+function K.wrap(b, f)
+    b.kind = b.kind or kind(b.act); b.was = b.was or b.act
+    if b.keys then K.swap(b, f, b.flags.description) else b.act = f end
 end
 -- Те же клавиши и то же место в списке, но действие другое
 function K.swap(b, act, what)
@@ -101,8 +111,7 @@ end
 function K.dump()
     local out = {}
     for _, b in ipairs(K.all) do
-        local kind = tostring(b.act):match("^HL%.Dispatcher%((.*)%)$") or type(b.act)
-        out[#out + 1] = table.concat({ b.id, b.keys or "", kind, b.flags.non_consuming and "1" or "", (b.cmd or ""):gsub("%s", " "), b.flags.description or "" }, "\t")
+        out[#out + 1] = table.concat({ b.id, b.keys or "", b.kind or kind(b.act), b.flags.non_consuming and "1" or "", (b.cmd or ""):gsub("%s", " "), b.flags.description or "" }, "\t")
     end
     return table.concat(out, "\n")
 end

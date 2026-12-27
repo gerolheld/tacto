@@ -59,7 +59,7 @@ ShellRoot {
     LazyLoader { active: Display.pending !== ""; ModeConfirm {} }
     // После закрытия панели возвращаем память
     Timer { interval: 4000; running: Ctl.panel === "" && !Ctl.settings; onTriggered: gc() }
-    Component.onCompleted: { Power.applied; Bright.available; Care.done; HyprConf.path; Games.want; Notifs.count; AppTheme.key; Battery.has; Helpers.seen; Binds.lua; }
+    Component.onCompleted: { Power.applied; Bright.available; Care.done; HyprConf.path; Games.want; Notifs.count; AppTheme.key; Battery.has; Helpers.seen; Binds.lua; Focus.quiet; Tints.base; Splits.base; }
 
     // Горячие клавиши живут здесь, а не в синглтонах: иначе Quickshell падает при выходе
     component Key: GlobalShortcut { appid: "tacto" }
@@ -113,7 +113,9 @@ ShellRoot {
         function dock(): void { Ctl.dock(); }
         function overview(): void { Survey.toggle(); }
         function lock(): void { if (Env.sandbox) Ctl.locked = true; }      // только в песочнице
-        function surveyed(): string { return JSON.stringify({ open: Survey.open, calm: Survey.page ? Survey.page.settled : !Survey.open, view: Survey.view, query: Survey.query, sel: Survey.sel, title: Survey.byAddr(Survey.sel)?.title ?? "", hits: Survey.hits.map(t => t.title), offers: Survey.offers.map(o => o.title), desk: Survey.desk, took: Survey.took, stages: Survey.page?.stacked ?? 0, spots: Survey.page?.spots ?? {}, desks: (Survey.page?.keys ?? []).reduce((o, k) => { o[k] = Survey.page.slotOf(k); return o; }, {}) }); }
+        function surveyed(): string { return JSON.stringify({ open: Survey.open, calm: Survey.page ? Survey.page.settled : !Survey.open, view: Survey.view, query: Survey.query, sel: Survey.sel, title: Survey.byAddr(Survey.sel)?.title ?? "", hits: Survey.hits.map(t => t.title), offers: Survey.offers.map(o => o.title), desk: Survey.desk, took: Survey.took, stages: Survey.page?.stacked ?? 0, minis: Survey.page ? Survey.wins.reduce((o, t) => { o[t.address] = Survey.page.miniOf(t); return o; }, {}) : {}, spots: Survey.page?.spots ?? {}, desks: (Survey.page?.keys ?? []).reduce((o, k) => { o[k] = Survey.page.slotOf(k); return o; }, {}) }); }
+        function seen(where: string, kind: string): string { return Probe.dump(where, kind); }
+        function lookup(q: string): string { return JSON.stringify(Launch.settingsFor(q).slice(0, 40).map(h => ({ n: h.n, page: h.page, k: h.k }))); }
         function perf(): string { Perf.toggle(); return Perf.title; }
         function paused(): string { return (Perf.paused ? L.t("пауза: ") + Perf.gameName : L.t("без паузы")) + L.t(", профиль ") + Perf.title + L.t(", обои ") + (Engine.showing ? Engine.hold ? L.t("стоят") : L.t("идут") : Wall.kind) + L.t(", анимации ") + (Motion.on ? L.t("есть") : L.t("стоят")); }
         function language(): string { return Hypr.layout + " " + Hypr.keymapName; }

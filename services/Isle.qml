@@ -18,6 +18,8 @@ Singleton {
     function rank(id) { return order.findIndex(i => i[0] === id); }
     // Панель сверху держит для островка место в середине
     readonly property bool inBar: on && Place.side === "top" && Place.solid
+    // А эта, даже если прячется, раздвигается: выехала бы прямо под него
+    readonly property bool nearBar: on && Place.side === "top" && !Place.dial
     property real width: 0          // текущая ширина капсулы
     property string state: ""       // для проверок: вид и что показано
     signal toggle()

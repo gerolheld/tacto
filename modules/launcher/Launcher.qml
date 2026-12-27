@@ -174,7 +174,7 @@ Overlay {
                                 enabled: page.idle && !!row.r?.pin; target: null; xAxis.enabled: false; cursorShape: active ? Qt.ClosedHandCursor : Qt.ArrowCursor
                                 onActiveChanged: {
                                     if (active) { y0 = row.home; page.pins = Launch.pins.slice(); page.held = row.modelData; page.sel = row.at; Sfx.play("lift"); return; }
-                                    yy.jump(row.y); page.held = ""; const l = page.pins; page.pins = Qt.binding(() => Launch.pins); Settings.set("launcher.pins", l); Sfx.play("drop");
+                                    yy.start(row.y); page.held = ""; const l = page.pins; page.pins = Qt.binding(() => Launch.pins); Settings.set("launcher.pins", l); Sfx.play("drop");
                                 }
                                 onActiveTranslationChanged: if (row.mine) {
                                     const n = page.all.filter(r => r.pin).map(r => r.id), i = n.indexOf(row.modelData), to = Phys.clamp(Math.round((y0 + activeTranslation.y - page.tops[1]) / page.rowH), 0, n.length - 1);

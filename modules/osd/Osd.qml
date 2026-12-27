@@ -26,7 +26,7 @@ Scope {
     Timer { id: hide; interval: 1500; onTriggered: root.on = false }
     Spring { id: k; to: root.on ? 1 : 0; eps: 0.004 }
     LazyLoader {
-        active: root.on || k.value > 0.005
+        active: root.on || k.running || k.value > 0.005
         PanelWindow {
             id: win
             screen: root.screen

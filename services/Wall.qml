@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.core
+import "../core/tint.js" as Tint
 
 // Обои: что показывать, список картинок, плейлист.
 Singleton {
@@ -30,6 +31,18 @@ Singleton {
         const c = kind === "theme" ? Qt.color(colors(scene, paint)?.base ?? Theme.base) : null;
         return c ? scene === "balls" && !Theme.dark ? Qt.hsla(Math.max(0, c.hslHue), c.hslSaturation * 0.6, 1 - (1 - c.hslLightness) * 0.5, 1) : c : Theme.dark ? Theme.base : Theme.inkSolid.hslLightness > 0.5 ? Theme.inkSolid : Theme.card;
     }
+    // Картинка бывает не под тему: светлая в тёмной, тёмная в светлой. Меряем её и кладём подложку плотнее ровно настолько, чтобы дата читалась
+    property var glow: null          // яркость картинки: у тёмной четверти и у светлой
+    readonly property string _pic: kind === "image" ? path : ""
+    on_PicChanged: { glow = null; if (_pic) meter.exec(["sh", "-c", "magick -define jpeg:size=128x72 \"$0[0]\" -resize '16x9!' -colorspace sRGB -alpha off -depth 8 txt:-", _pic]); }
+    Process { id: meter; stdout: StdioCollector { onStreamFinished: { const l = (text.match(/#[0-9A-Fa-f]{6}/g) ?? []).map(c => Tint.lum(c)).sort((a, b) => a - b); if (l.length > 20) root.glow = { lo: l[Math.floor(l.length * 0.25)], hi: l[Math.floor(l.length * 0.75)] }; } } }
+    function _reads(k) {             // виден ли мелкий текст на подложке такой плотности
+        const v = Tint.lum(String(Theme.text)) > 0.4 ? glow.hi : glow.lo, s = v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055, p = Theme.mix(Qt.rgba(s, s, s, 1), air, k);
+        return Tint.contrast(String(p), String(Theme.mix(p, Theme.text, 0.82))) >= 4.5;
+    }
+    // Дата стоит у края, где мягкая тень уже вполовину слабее: если там не прочесть, край делаем круче
+    readonly property bool firm: !!glow && !_reads(Settings.v.widgets_shade * 0.6)
+    readonly property real shade: { let k = Settings.v.widgets_shade; if (firm) while (k < 0.94 && !_reads(k)) k = Math.min(0.94, k + 0.03); return k; }
     // Сцена встаёт там, где меньше виджетов: считаем их площадь слева и справа, середина не в счёт
     readonly property bool left: {
         const way = Settings.v.scene_side; if (way !== "auto") return way === "left"; if (!Widgets.shown) return false;

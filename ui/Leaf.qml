@@ -41,6 +41,6 @@ Item {
         Page { n: root.fwd ? root._was : root.shift }
     }
     Page { n: root.shift; visible: !turn.running && root.fwd }
-    WheelHandler { onWheel: e => root.go(root.shift + (e.angleDelta.y > 0 ? -1 : 1)) }
+    Wheel { onTurned: n => root.go(root.shift - n) }
     TapHandler { onTapped: root.go(root.shift + 1) }
 }

@@ -70,11 +70,16 @@ Scope {
 
         // С панелью из ящиков док выглядит так же: общей подложки нет, у каждой программы свой язычок у края, под курсором он выезжает
         readonly property bool keys: Bars.drawers
-        readonly property real s: Settings.v.dock_size
+        readonly property real asked: Settings.v.dock_size
+        // Значков больше, чем помещается: уменьшаем их, запас на увеличение под курсором уже учтён
+        readonly property real s: {
+            const lines = root.ids.filter(i => i[0] === "|").length, n = root.ids.length - lines, gaps = Math.max(0, root.ids.length - 1), room = width - Theme.l * 2 - lines * 9;
+            return Math.max(20, Math.min(asked, Math.floor((room - (keys ? gaps * 10 : 0)) / (n + (keys ? 0 : gaps * 0.2 + 0.4) + Math.max(0, zoom) * 2.4))));
+        }
         // Размер поменяли в настройках: док выезжает показать, что вышло
-        onSChanged: if (born) { root.peek = true; byKey.restart(); }
+        onAskedChanged: if (born) { root.peek = true; byKey.restart(); }
         property bool born: false
-        Component.onCompleted: born = true
+        Component.onCompleted: { born = true; Probe.add("dock", win.contentItem); }
         readonly property real gap: keys ? 10 : Math.round(s * 0.2)
         readonly property real pad: Math.round(s * 0.18)
         readonly property real foot: keys ? 6 : 7       // место под значком

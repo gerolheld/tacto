@@ -37,8 +37,9 @@ Singleton {
     Tile { id: tape; name: L.t("Лента окон"); icon: "tiles"; sub: Tape.on ? L.t("Листаются вбок") : L.t("Выключено"); on: Tape.on; ok: Tape.ok; page: "windows"; onAct: Tape.toggle() }
     Tile { id: awake_; name: L.t("Не спать"); icon: "cup"; sub: root.awake ? L.t("Экран не гаснет") : L.t("Выключено"); on: root.awake; page: "idle"; onAct: root.awake = !root.awake }
     Tile { id: record; name: Recorder.on ? L.t("Идёт запись") : L.t("Запись экрана"); icon: "record"; sub: Recorder.on ? L.t("Нажми, чтобы закончить") : Recorder.what; on: Recorder.on; page: "rec"; shuts: Recorder.on; onAct: { if (Recorder.on) Recorder.stop(); else if (Ctl.panel === "quick") root.menu = root.menu === "record" ? "" : "record"; else { Ctl.open("quick"); root.menu = "record"; } } }
-    Tile { id: shot; name: L.t("Снимок"); icon: "crop"; sub: L.t("Выбрать область"); page: "about"; shuts: true; onAct: Ctl.shot("area") }
-    Tile { id: picker; name: L.t("Пипетка"); icon: "brush"; sub: L.t("Цвет с экрана"); shuts: true; onAct: Env.run(["hyprpicker", "-a"]) }
+    Tile { id: shot; name: L.t("Снимок"); icon: "crop"; sub: L.t("Выбрать область"); page: "rec"; shuts: true; onAct: Ctl.shot("area") }
+    Tile { id: picker; name: L.t("Пипетка"); icon: "brush"; sub: L.t("Цвет с экрана"); shuts: true; onAct: { drop.interval = Ctl.leaving(); drop.restart(); } }
+    Timer { id: drop; onTriggered: Env.run(["hyprpicker", "-a"]) }
     Tile { id: wall; name: L.t("Обои"); icon: "image"; sub: L.t("Следующие"); page: "wall"; onAct: Ctl.nextWallpaper() }
     Tile { id: lock; name: L.t("Блокировка"); icon: "lock"; sub: L.t("Закрыть экран"); page: "idle"; shuts: true; onAct: Ctl.locked = true }
     Tile { id: settings; name: L.t("Настройки"); icon: "settings"; sub: L.t("Окно настроек"); page: "home"; shuts: true; onAct: Ctl.openSettings() }

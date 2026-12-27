@@ -12,7 +12,7 @@ var label = {}, byName = {};
 codes.forEach(function (c) { label[c[0]] = c[2]; byName[c[1]] = c[0]; });
 [["1234567890", 10], ["qwertyuiop", 24], ["asdfghjkl", 38], ["zxcvbnm", 52]].forEach(function (r) { for (var i = 0; i < r[0].length; i++) { label[r[1] + i] = r[0][i].toUpperCase(); byName[r[0][i]] = r[1] + i; } });
 for (var f = 1; f <= 12; f++) { var fc = f <= 10 ? 66 + f : 84 + f; label[fc] = "F" + f; byName["f" + f] = fc; }
-var other = { plus: "+", "mouse:272": "Мышь левая", "mouse:273": "Мышь правая", "mouse:274": "Мышь средняя", mouse_up: "Колесо вверх", mouse_down: "Колесо вниз" };
+var other = { plus: "+", "mouse:272": "Мышь левая", "mouse:273": "Мышь правая", "mouse:274": "Мышь средняя", mouse_up: "Колесо вверх", mouse_down: "Колесо вниз", mouse_left: "Колесо влево", mouse_right: "Колесо вправо" };
 
 // Super, Ctrl, Alt, Shift: бит в Hyprland, надпись, имя в файле, коды клавиш, бит в Qt
 var mods = [[64, "Super", "SUPER", [133, 134], 0x10000000], [4, "Ctrl", "CONTROL", [37, 105], 0x04000000], [8, "Alt", "ALT", [64, 108], 0x08000000], [1, "Shift", "SHIFT", [50, 62], 0x02000000]];

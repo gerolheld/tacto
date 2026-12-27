@@ -20,7 +20,7 @@ Column {
         width: parent.width; spacing: 12
         // Отступы окна у стилей разные: пока ширина меняется чуть-чуть, столбцов столько же
         property real wide: 0
-        readonly property int fit: Math.max(2, Math.min(cards.count + own.count, Math.floor((wide + spacing) / (least + spacing))))
+        readonly property int fit: Math.max(grid.width < 340 ? 1 : 2, Math.min(cards.count + own.count, Math.floor((wide + spacing) / (least + spacing))))
         onWidthChanged: if (Math.abs(width - wide) > 40) wide = width
         columns: fit === 3 && cards.count + own.count === 4 ? 2 : fit
         Repeater {

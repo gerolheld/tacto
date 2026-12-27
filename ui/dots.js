@@ -27,6 +27,8 @@ function ring(g, n, r, th, k, v, bg) {
         if (a < k) g[y * n + x] = v; else if (bg) g[y * n + x] = bg;
     }
 }
+// Кольцо таймера. Меньше десяти минут внутри стоит «4:59», оно шире: кольцо тоньше и ближе к краю
+function dial(g, sec, k, v) { var wide = sec < 600; ring(g, 25, wide ? 12 : 11, wide ? 1 : 2, k, v, 0.13); }
 // Рисунок строками: "#" горит, "r" красная, "+" половина
 function art(g, cols, rows, lines, x, y) {
     for (var j = 0; j < lines.length; j++) for (var i = 0; i < lines[j].length; i++) {

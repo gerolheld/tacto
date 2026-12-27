@@ -86,15 +86,23 @@ Singleton {
     function save(l) { keepPast(); _set(l); }
     // Готовая раскладка меняет и вид, поэтому в истории лежит всё вместе
     function shot() { return { l: saved, look: Settings.v.widgets_look, cell: Settings.v.widgets_cell, gap: Settings.v.widgets_gap }; }
-    function keepPast() { past = past.concat([shot()]).slice(-60); future = []; }
-    function _back(s) { for (const k of ["look", "cell", "gap"]) if (Settings.v["widgets_" + k] !== s[k]) Settings.set("widgets." + k, s[k]); _set(s.l); }
+    function keepPast() { _tuned = ""; past = past.concat([shot()]).slice(-60); future = []; }
+    function _back(s) { for (const k of ["look", "cell", "gap"]) if (Settings.v["widgets_" + k] !== s[k]) Settings.set("widgets." + k, s[k]); _tuned = ""; _set(s.l); }
     function _set(l) { Settings.set("widgets.layout", l); picked = picked.filter(id => l.some(w => w.id === id)); }
     function undo() { if (!past.length) { Sfx.play("stop"); return; } const s = past[past.length - 1]; future = future.concat([shot()]); past = past.slice(0, -1); _back(s); Sfx.play("tick"); }
     function redo() { if (!future.length) { Sfx.play("stop"); return; } const s = future[future.length - 1]; past = past.concat([shot()]); future = future.slice(0, -1); _back(s); Sfx.play("tick"); }
 
     function commit() { const l = list, ok = !bad; preview = null; if (ok && JSON.stringify(l) !== JSON.stringify(saved)) save(l); return ok; }
     function remove(ids) { save(saved.filter(w => !ids.includes(w.id))); }
-    function opt(id, k, v) { Settings.set("widgets.layout", saved.map(w => w.id === id ? Object.assign({}, w, { o: Object.assign({}, w.o, { [k]: v }) }) : w)); }
+    // Настройку помнит история, а число или строка за один ход это один шаг. Написанное в заметке сюда не попадает: это не настройка
+    property string _tuned: ""
+    Timer { id: tuned; interval: 1200; onTriggered: root._tuned = "" }
+    function _knob(type, k) { return common.concat(types[type]?.settings ?? []).find(s => s.k === k) ?? null; }
+    function opt(id, k, v) {
+        const w = saved.find(x => x.id === id), s = _knob(w?.type, k), long = s?.t === "int" || s?.t === "string";
+        if (s && !(long && _tuned === id + k)) keepPast(); if (long) { _tuned = id + k; tuned.restart(); }
+        Settings.set("widgets.layout", saved.map(w => w.id === id ? Object.assign({}, w, { o: Object.assign({}, w.o, { [k]: v }) }) : w));
+    }
     function lock(ids) { const on = !ids.every(id => get(id)?.lock); save(saved.map(w => ids.includes(w.id) ? Object.assign({}, w, { lock: on }) : w)); }
     // Сдвиг группы: вся группа упирается в край вместе
     function shifted(ids, dx, dy) {

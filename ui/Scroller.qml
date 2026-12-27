@@ -14,6 +14,8 @@ Item {
     property real speed: 90
     property bool bar: true
     property real fade: 18
+    property bool clips: true
+    property real aside: 0             // полоска стоит правее содержимого на столько точек
     // Отделка карточек выступает за их край: по бокам ей нужно место
     readonly property real side: Theme.coat > 0 ? 14 : 0
     onMaxYChanged: target = Phys.clamp(target, 0, maxY)
@@ -32,11 +34,11 @@ Item {
             root.target = t;
         }
     }
-    Item { x: -root.side; width: root.width + root.side * 2; height: root.height; clip: true; Item { id: inner; x: root.side; width: root.width; height: root.contentHeight; y: -Math.round(y_.value * 2) / 2 } }
+    Item { x: -root.side; width: root.width + root.side * 2; height: root.height; clip: root.clips; Item { id: inner; x: root.side; width: root.width; height: root.contentHeight; y: -Math.round(y_.value * 2) / 2 } }
     Rectangle {
         id: thumb
         visible: root.bar && root.maxY > 1
-        anchors.right: parent.right; anchors.rightMargin: 3
+        anchors.right: parent.right; anchors.rightMargin: 3 - root.aside
         width: grab.containsMouse || grab.pressed ? 7 : 4; radius: Theme.pill(width)
         height: Math.max(32, root.height * root.height / Math.max(1, root.contentHeight) - Math.max(0, -y_.value, y_.value - root.maxY))
         y: Phys.clamp(y_.value / Math.max(1, root.maxY), 0, 1) * (root.height - height - 8) + 4

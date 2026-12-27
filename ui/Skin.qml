@@ -30,11 +30,13 @@ Item {
         property real pitch: 9
         property real square: 1 - Theme.dots.round
         property real reach: 95
-        property real feather: Math.min(100, Math.min(width, height) / 2)
+        // Подложку уплотнили ради чтения: и края у неё круче, иначе дата внизу попала бы на прозрачное
+        property real feather: Math.min(Wall.firm ? 40 : 100, Math.min(width, height) / 2)
+        Behavior on feather { NumberAnimation { duration: Motion.ms(Motion.normalMs) } }
         property vector2d px: Qt.vector2d(width, height)
         property vector2d cursor: Qt.vector2d(root.last.x, root.last.y)
         property vector4d radii: root.mat === "air" ? Qt.vector4d(feather, feather, feather, feather) : root.radii
-        property color base: Theme.alpha(root.mat === "white" ? Theme.mix(Theme.solid, Theme.base, 0.04) : root.mat === "red" ? Theme.accent : root.mat === "dark" ? Theme.bar : root.mat === "metal" ? Theme.raised : root.mat === "air" ? Wall.air : Theme.card, root.mat === "air" ? Settings.v.widgets_shade : root.mat === "white" || root.mat === "red" ? 1 : root.strength)
+        property color base: Theme.alpha(root.mat === "white" ? Theme.mix(Theme.solid, Theme.base, 0.04) : root.mat === "red" ? Theme.accent : root.mat === "dark" ? Theme.bar : root.mat === "metal" ? Theme.raised : root.mat === "air" ? Wall.air : Theme.card, root.mat === "air" ? Wall.shade : root.mat === "white" || root.mat === "red" ? 1 : root.strength)
         property color line: Theme.line
         property color ink: root.mat === "white" ? Theme.inkSolid : root.mat === "red" ? Theme.inkAccent : Theme.text
         Behavior on base { ColorAnimation { duration: Motion.ms(Motion.normalMs) } }

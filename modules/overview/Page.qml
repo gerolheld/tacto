@@ -28,12 +28,16 @@ Item {
 
     function realOf(t) { const o = t?.lastIpcObject, m = t?.monitor ?? monitor; if (!o?.size) return { x: width * 0.3, y: height * 0.3, w: width * 0.4, h: height * 0.4 }; return { x: o.at[0] - (m?.x ?? 0), y: o.at[1] - (m?.y ?? 0), w: Math.max(1, o.size[0]), h: Math.max(1, o.size[1]) }; }
 
+    // Размер экрана, на котором стоит окно: у соседнего он может быть другим
+    function areaOf(t) { const m = t?.monitor; return m?.width ? { w: m.width / (m.scale || 1), h: m.height / (m.scale || 1) } : { w: width, h: height }; }
+    // Во сколько раз этот экран ужать, чтобы он лёг в карточку w на h, и куда сдвинуть, чтобы встал посередине
+    function lay(t, w, h) { const a = areaOf(t), q = Math.min(w / a.w, h / a.h); return { q: q, x: (w - a.w * q) / 2, y: (h - a.h * q) / 2 }; }
     // То же место, но для маленького стола: лента окон длиннее экрана, поэтому она ужимается целиком
     function fitOf(t) {
-        const r = realOf(t); let a = 0, b = width;
+        const r = realOf(t), s = areaOf(t); let a = 0, b = s.w;
         Survey.on(Survey.keyOf(t?.workspace)).forEach(w => { if (w.lastIpcObject.floating) return; const q = realOf(w); a = Math.min(a, q.x - 12); b = Math.max(b, q.x + q.w + 12); });
-        if (a > -30 && b < width + 30) return r;
-        const q = width / (b - a); return { x: (r.x - a) * q, y: r.y * q + height * (1 - q) / 2, w: r.w * q, h: r.h * q };
+        if (a > -30 && b < s.w + 30) return r;
+        const q = s.w / (b - a); return { x: (r.x - a) * q, y: r.y * q + s.h * (1 - q) / 2, w: r.w * q, h: r.h * q };
     }
 
     // ---- картинки окон: одна на окно, её показывают и раскладка, и лента
@@ -120,7 +124,7 @@ Item {
         o.cols = c; return o;
     }
     function slotOf(key) { return (Survey.view === "all" ? board : strip)[key] ?? { x: width / 2, y: height / 2, w: 10, h: 10 / ratio }; }
-    function miniOf(t) { const s = slotOf(Survey.keyOf(t.workspace)), r = fitOf(t), q = s.w / width; return { x: s.x + r.x * q, y: s.y + r.y * q, w: r.w * q, h: r.h * q }; }
+    function miniOf(t) { const s = slotOf(Survey.keyOf(t.workspace)), r = fitOf(t), l = lay(t, s.w, s.h), q = l.q; return { x: s.x + l.x + r.x * q, y: s.y + l.y + r.y * q, w: r.w * q, h: r.h * q }; }
     // Место под окна: всё, что осталось от ленты и поиска
     readonly property var room: {
         const s = strip.size + 18, l = Math.max(Place.left_, 30) + (side === "left" ? s : 0) + 34, r = Math.max(Place.right_, 30) + (side === "right" ? s : 0) + 34, t = Math.max(Place.top_, 14) + (side === "top" ? s + 14 : 0) + 78, b = Math.max(Place.bottom_, 14) + (side === "bottom" ? s : 0) + 22;
@@ -215,7 +219,7 @@ Item {
     }
     function release() {
         const t = Survey.carry, k = Survey.over, ok = Survey.drop(t, k); Survey.over = ""; settle_.restart();
-        if (ok) { const s = slotOf(k === "+" ? Survey.empty : k), r = realOf(t), q = s.w / width; hand.to = [s.x + (r.x + r.w / 2) * q, s.y + (r.y + r.h / 2) * q, q]; }
+        if (ok) { const s = slotOf(k === "+" ? Survey.empty : k), r = realOf(t), l = lay(t, s.w, s.h), q = l.q; hand.to = [s.x + l.x + (r.x + r.w / 2) * q, s.y + l.y + (r.y + r.h / 2) * q, q]; }
         else { Sfx.play("release"); hand.to = [from_.x + from_.width / 2, from_.y + from_.height / 2, from_.width / ghost.w]; }
         homing = true; if (!hand.running) land();
     }

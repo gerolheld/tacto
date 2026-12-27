@@ -39,6 +39,8 @@ function parse(src) {
     }
     var r = sum(); if (i < s.length) fail(); return r;
 }
+// Лишние знаки после запятой убираем, но огромное число от умножения стало бы бесконечностью
+function trim(v, k) { return String(Math.abs(v) < 1e15 ? Math.round(v * k) / k : v); }
 // Ответ: { text, value, note } или null
 function solve(q) {
     q = q.trim(); if (!q || q.length > 200) return null;
@@ -47,8 +49,8 @@ function solve(q) {
     m = /^(.*?[\d)])\s*([a-zа-яё\/]+)\s+(?:в|to|in|=)\s+([a-zа-яё\/]+)$/i.exec(q);
     if (m) {
         var a = unit(m[2]), b = unit(m[3]);
-        if (a && b && a[0] === b[0]) { try { var v = parse(m[1]) * a[1] / b[1]; return { text: fmt(v) + " " + (/^[a-z]/i.test(m[3]) ? m[3] : word(b, v)), value: String(Math.round(v * 1e6) / 1e6), note: a[0].charAt(0).toUpperCase() + a[0].slice(1) }; } catch (e) { return null; } }
+        if (a && b && a[0] === b[0]) { try { var v = parse(m[1]) * a[1] / b[1]; return { text: fmt(v) + " " + (/^[a-z]/i.test(m[3]) ? m[3] : word(b, v)), value: trim(v, 1e6), note: a[0].charAt(0).toUpperCase() + a[0].slice(1) }; } catch (e) { return null; } }
     }
     if (!/\d/.test(q) || !/[-+*\/^%×÷:(хx]|\*\*/i.test(q.replace(/^\s*-/, ""))) return null;
-    try { var r = parse(q); if (!isFinite(r)) return null; return { text: fmt(r), value: String(Math.round(r * 1e10) / 1e10), note: q }; } catch (e) { return null; }
+    try { var r = parse(q); if (!isFinite(r)) return null; return { text: fmt(r), value: trim(r, 1e10), note: q }; } catch (e) { return null; }
 }

@@ -10,7 +10,7 @@ import array, os, socket, struct, sys, time, json, subprocess
 
 # Коды клавиш evdev
 KEYS = dict(zip("1234567890", range(2, 12)), **dict(zip("qwertyuiop", range(16, 26))), **dict(zip("asdfghjkl", range(30, 39))), **dict(zip("zxcvbnm", range(44, 51))),
-    esc=1, minus=12, equal=13, backspace=14, tab=15, enter=28, comma=51, period=52, space=57, caps=58, num=69, up=103, left=105, right=106, down=108, delete=111, pageup=104, pagedown=109, print=99, kpminus=74, kpplus=78,
+    esc=1, minus=12, equal=13, backspace=14, tab=15, enter=28, comma=51, period=52, space=57, caps=58, num=69, home=102, end=107, up=103, left=105, right=106, down=108, delete=111, pageup=104, pagedown=109, print=99, kpminus=74, kpplus=78,
     **{"f%d" % n: c for n, c in zip(range(1, 13), [*range(59, 69), 87, 88])},
     XF86AudioMute=113, XF86AudioLowerVolume=114, XF86AudioRaiseVolume=115, XF86AudioNext=163, XF86AudioPlay=164, XF86AudioPrev=165, XF86MonBrightnessDown=224, XF86MonBrightnessUp=225)
 MODS = {"shift": (42, 1), "ctrl": (29, 4), "alt": (56, 8), "super": (125, 64)}
@@ -39,6 +39,7 @@ class Wl:
 
 def s(x): b = x.encode() + b"\0"; return struct.pack("<I", len(b)) + b + b"\0" * (-len(b) % 4)
 
+GR = [0]      # GRP=1: клавиатура сама держит вторую раскладку (русскую), как настоящая после Super+Пробел
 def main():
     if os.environ.get("TACTO_SANDBOX") != "1": raise SystemExit("только внутри песочницы")
     name = os.environ.get("TACTO_OUTPUT", "tacto-test")
@@ -72,19 +73,20 @@ def main():
             text = subprocess.check_output(["xkbcli", "compile-keymap", "--layout", "us,ru"]) + b"\0"
             fd = os.memfd_create("keymap"); os.write(fd, text)
             w.s.sendmsg([struct.pack("<IHHII", kb, 0, 16, 1, len(text))], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", [fd]))]); w.sync(); os.close(fd); time.sleep(.1)
+            if os.environ.get("GRP"): GR[0] = int(os.environ["GRP"]); w.send(kb, 2, struct.pack("<IIII", 0, 0, 0, GR[0])); w.sync(); time.sleep(.05)
     held = [0]
     def mod(n, st):      # зажать и отпустить Super, Ctrl, Alt, Shift: для колеса
         c, bit = MODS[n]; board(); held[0] = held[0] | bit if st else held[0] & ~bit
-        w.send(kb, 1, struct.pack("<III", t(), c, st)); w.send(kb, 2, struct.pack("<IIII", held[0], 0, lock[0], 0)); w.sync()
+        w.send(kb, 1, struct.pack("<III", t(), c, st)); w.send(kb, 2, struct.pack("<IIII", held[0], 0, lock[0], GR[0])); w.sync()
     def key(combo, ms):
         for n in combo.split("+")[:-1]: MODS[n]
         KEYS[combo.split("+")[-1]]        # опечатка должна всплыть до нажатия, иначе Super останется зажатым
         board()
         *mods, k = combo.split("+"); press = lambda c, st: (w.send(kb, 1, struct.pack("<III", t(), c, st)), w.sync()); mask = 0
-        for n in mods: press(MODS[n][0], 1); mask |= MODS[n][1]; w.send(kb, 2, struct.pack("<IIII", mask, 0, 0, 0)); w.sync()
+        for n in mods: press(MODS[n][0], 1); mask |= MODS[n][1]; w.send(kb, 2, struct.pack("<IIII", mask, 0, 0, GR[0])); w.sync()
         press(KEYS[k], 1); time.sleep(ms / 1000); press(KEYS[k], 0)
-        if k == "caps": lock[0] ^= 2; w.send(kb, 2, struct.pack("<IIII", mask, 0, lock[0], 0)); w.sync()
-        for n in reversed(mods): press(MODS[n][0], 0); mask &= ~MODS[n][1]; w.send(kb, 2, struct.pack("<IIII", mask, 0, 0, 0)); w.sync()
+        if k == "caps": lock[0] ^= 2; w.send(kb, 2, struct.pack("<IIII", mask, 0, lock[0], GR[0])); w.sync()
+        for n in reversed(mods): press(MODS[n][0], 0); mask &= ~MODS[n][1]; w.send(kb, 2, struct.pack("<IIII", mask, 0, 0, GR[0])); w.sync()
     a = sys.argv[1:]; i = 0
     def num(d=None):
         nonlocal i

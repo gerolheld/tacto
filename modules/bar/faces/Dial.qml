@@ -64,7 +64,7 @@ Item {
             readonly property bool alert: desk ? Spaces.urgent(modelData) : part === "status" && root.bar.news
             readonly property bool lifted: root.bar.heldPart === part
             property bool live: false
-            onSpecChanged: if (spec && !live) { an.jump(spec.ang); live = true; }
+            onSpecChanged: if (spec?.ang !== undefined && !live) { an.jump(spec.ang); live = true; }
             Spring { id: an; kind: Motion.space; to: p.spec?.ang ?? to; eps: 0.0005 }
             Spring { id: rr; kind: Motion.space; to: p.desk ? 60 + (root.bar.radii[p.ring] - 60) * root.bloom : root.rings[p.ring]; eps: 0.05; animate: p.live && root.bar.edit; Component.onCompleted: jump(to) }
             // Столы несут целым кольцом: оно идёт за курсором по радиусу

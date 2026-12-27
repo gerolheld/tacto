@@ -1,5 +1,49 @@
 # Что изменилось / Changelog
 
+## 0.12.3
+
+Настройки, виджеты, сочетания и обои остаются как были. / Your settings, widgets, shortcuts and wallpaper stay as they were.
+
+### ru
+
+Большая проверка всей оболочки: 55 исправлений, новых функций нет.
+
+- Обзор и столы: Super+Q после обзора больше не закрывает невидимое окно на прежнем столе. Окно, отправленное на пустой стол, не оставляет дыру в ленте. После закрытия окна выбирается соседнее. На двух экранах разного размера копии окон лежат внутри своих столов.
+- Лента окон: новая ширина действует на всех столах, выбранное окно остаётся на экране. Док и угол экрана работают, когда окно на весь экран уехало за край.
+- Эмодзи: после вставки печатается на том же языке.
+- Настройки: в маленьком окне и с крупным текстом ничего не разваливается, с клавиатуры список едет за выбранным. Поиск не показывает служебное и находит «Свои пресеты». Системный автозапуск не становится «Добавлено тобой».
+- Пресеты и цвета: свой пресет сохраняется всегда, файлы с похожими именами не затирают друг друга, «Вернуть базовый» возвращает цвет пресета. Очень тёмный акцент подсвечивается, чтобы не пропадали двоеточие и сегодняшний день.
+- Уведомления: обновляются на месте, показывают картинку из файла и весь текст, длинные кнопки не вылезают за край, в группе видно всё. «Фокус» молчит и сразу после перезапуска.
+- Быстрые настройки: «Снимок» и «Пипетка» ждут, пока панель уедет. Верх панели листается на невысоком экране. Без мини-плеера ползунки прежней толщины. Микрофон выключается, даже если он виртуальный.
+- Запись области начинается и на пустом столе.
+- Панель: модуль под мышью стоит на месте, когда панель раскрывается. Островок сверху не закрывает столы.
+- Островок: у закончившегося таймера кнопка «Ещё раз» и правда пускает его снова. Карточка разговора Discord говорит про микрофон правду. Низкий островок не обрезает уведомление.
+- Док с большим числом значков помещается на экран.
+- Лаунчер: закреплённая программа не пропадает, если её отпустить на том же месте. Калькулятор не путается в огромных числах.
+- «Пластилин» с упругими анимациями: закрытая панель не открывалась на миг второй раз. Светлое «Стекло»: фон за лаунчером и быстрыми настройками размыт.
+- Виджеты: колесо листает календарь и лист и меняет громкость Spotify. Заметка едет за курсором. Цифры таймера не лежат на кольце. Дата под часами читается, даже если картинка обоев не под тему. «Мировое время» можно растянуть в ширину. Ctrl+Z отменяет настройку виджета, не трогая перенос.
+- Два монитора: смена частоты одного не переставляет другой, виджетам доступен весь большой экран.
+
+### en
+
+A full check of the whole shell: 55 fixes, no new features.
+
+- Overview and workspaces: Super+Q after the overview no longer closes an invisible window on the previous workspace. A window sent to an empty workspace leaves no hole in the strip. After closing a window its neighbour gets selected. With two screens of different size window copies stay inside their workspaces.
+- Window tape: a new width applies to every workspace and the selected window stays on the screen. The dock and the screen corner work when a fullscreen window has scrolled away.
+- Emoji: after inserting one you keep typing in the same language.
+- Settings: nothing falls apart in a small window or with large text, the list follows the keyboard. Search hides internal entries and finds “My presets”. System autostart entries no longer turn into “Added by you”.
+- Presets and colors: your preset is always saved, files with similar names do not overwrite each other, “Back to base” restores the color of the preset. A very dark accent is lightened so that the colon and today's date stay visible.
+- Notifications: they update in place, show a picture sent as a file and the whole text, long buttons stay on the screen, a group shows everything. Focus is quiet right after a restart too.
+- Quick settings: Screenshot and Color picker wait until the panel is gone. The top of the panel scrolls on a low screen. Without the mini player the sliders keep their thickness. The microphone can be muted even if it is a virtual one.
+- Recording an area starts on an empty workspace too.
+- Bar: the module under the mouse stays put when the bar opens up. The island at the top no longer covers the workspaces.
+- Island: “Again” on a finished timer really starts it again. The Discord call card tells the truth about the microphone. A low island does not cut a notification.
+- A dock with many icons fits the screen.
+- Launcher: a pinned app no longer disappears when dropped where it was. The calculator handles huge numbers.
+- Clay with rubber animations: a closed panel no longer opens for a moment again. Light Glass: the background behind the launcher and quick settings is blurred.
+- Widgets: the wheel turns the calendar and changes Spotify volume. A note follows the cursor. Timer digits no longer sit on the ring. The date under the clock is readable even if the wallpaper picture does not match the theme. World time can be stretched wide. Ctrl+Z undoes a widget setting without touching the move.
+- Two monitors: changing the refresh rate of one does not move the other, widgets can use the whole large screen.
+
 ## 0.12.2
 
 Настройки, виджеты, сочетания и обои остаются как были. / Your settings, widgets, shortcuts and wallpaper stay as they were.

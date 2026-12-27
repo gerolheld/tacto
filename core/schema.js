@@ -37,6 +37,7 @@ var pages = [
 ];
 // Части разделов со своим местом на странице. До 0.10 часть из них была отдельными разделами, поэтому id работает как имя раздела.
 var parts = [
+    { id: "presets", p: "look", n: "Свои пресеты", h: "Сохранить облик, поделиться, добавить из файла", kw: "пресет пресеты preset тема облик" },
     { id: "sound", p: "motion", n: "Звуки интерфейса", h: "Щелчки и громкость" },
     { id: "bt", p: "net", n: "Bluetooth", h: "Устройства" },
     { id: "defaults", p: "apps", n: "Приложения по умолчанию", h: "Чем открывать файлы и ссылки" },
@@ -49,6 +50,7 @@ var items = [
     // Внешний вид
     { k: "look.style", t: "string", d: "nothing", p: "look", g: "Стиль", n: "Стиль", hid: true, kw: "тема оформление" },
     { k: "look.glass", t: "string", d: "red", p: "look", g: "Стекло", n: "Цвет стекла", hid: true, kw: "цвет красный голубой" },
+    { k: "look.glassBase", t: "string", d: "red", p: "look", g: "Стекло", n: "Последний готовый цвет", hid: true },
     { k: "look.glassSaved", t: "json", d: [], p: "look", g: "Стекло", n: "Свои цвета", hid: true },
     { k: "look.glassDensity", t: "real", d: 1, min: 0.9, max: 1.25, step: 0.05, p: "look", g: "Стекло", n: "Плотность стекла", h: "Меньше: сквозь стекло видно больше", u: "×", kw: "прозрачность" },
     { k: "look.presetPrev", t: "json", d: {}, p: "look", g: "Пресеты", n: "Облик до последнего пресета", hid: true },
@@ -61,6 +63,7 @@ var items = [
     { k: "look.dotHeads", t: "bool", d: true, adv: 1, p: "look", g: "Текст", n: "Точечные заголовки", h: "Крупные заголовки набраны точечным шрифтом" },
     { k: "look.radius", t: "real", d: 1, min: 0, max: 1.5, step: 0.1, adv: 1, p: "look", g: "Форма", n: "Скругление элементов", u: "×", kw: "углы" },
     { k: "look.hardware", t: "bool", d: true, adv: 1, p: "look", g: "Форма", n: "Детали корпуса", h: "Тонкие линии, винты и вырезы", kw: "винты линии" },
+    { k: "look.glitchBase", t: "string", d: "neon", p: "look", g: "Глитч", n: "Последняя готовая палитра", hid: true },
     { k: "look.glitchPal", t: "string", d: "neon", p: "look", g: "Глитч", n: "Цвета глитча", hid: true, kw: "палитра цвет глитч glitch" },
     { k: "look.glitchSaved", t: "json", d: [], p: "look", g: "Глитч", n: "Свои палитры", hid: true },
     { k: "look.glitch", t: "bool", d: true, p: "look", g: "Глитч", n: "Эффект битого экрана", h: "Строки развёртки, зерно и короткие сбои. Нажатия от них не задерживаются", glitch: 1, kw: "помехи сбои экран glitch" },
@@ -427,8 +430,9 @@ function book(tr) {
     if (_book && _tongue === tr("Внешний вид")) return _book;
     function add(hit, name, kw, side) { hit.i = all.length; hit.f = [[Fuzzy.norm(tr(name)), 1], [Fuzzy.norm(kw), 0.85], [Fuzzy.norm(side), 0.6]]; if (tr(name) !== name) hit.f.push([Fuzzy.norm(name), 1]); all.push(hit); }
     pages.forEach(function (p) { add({ id: "page:" + p.id, page: p.id, n: tr(p.n), sub: tr(p.h), k: "" }, p.n, p.kw || "", p.h + " " + tr(p.h)); });
-    parts.forEach(function (p) { var pg = page(p.p); add({ id: "@" + p.id, page: p.p, n: tr(p.n), sub: tr(pg.n), k: "@" + p.id }, p.n, "", p.h + " " + tr(p.h) + " " + pg.n + " " + tr(pg.n)); });
+    parts.forEach(function (p) { var pg = page(p.p); add({ id: "@" + p.id, page: p.p, n: tr(p.n), sub: tr(pg.n), k: "@" + p.id }, p.n, p.kw || "", p.h + " " + tr(p.h) + " " + pg.n + " " + tr(pg.n)); });
     items.forEach(function (it) {
+        if (it.hid && !it.kw) return;      // служебная запись: строки в настройках у неё нет
         var pg = page(it.p), h = it.h || "";
         add({ id: it.k, page: it.p, n: tr(it.n), sub: tr(pg.n) + " · " + tr(it.g), k: it.k }, it.n, it.kw || "", [it.g, tr(it.g), pg.n, tr(pg.n), pg.kw || "", h, tr(h), it.adv ? "дополнительно " + tr("Дополнительно") : ""].join(" "));
     });

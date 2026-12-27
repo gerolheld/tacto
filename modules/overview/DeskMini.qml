@@ -53,14 +53,15 @@ Item {
             id: th
             required property var modelData
             readonly property var r: root.host.fitOf(modelData)
-            readonly property real q: root.width / root.host.width
+            readonly property var lay: root.host.lay(modelData, root.host.width, root.host.height)
+            readonly property real q: lay.q * root.width / root.host.width
             readonly property var pic: root.host.view(modelData)
             readonly property bool held: Survey.carry === modelData
             readonly property bool dimmed: Survey.seeking && !Survey.hits.includes(modelData)
             Behavior on x { enabled: root.host.settled; NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutCubic } }
             Behavior on y { enabled: root.host.settled; NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutCubic } }
-            readonly property real bx: r.x / root.host.width
-            readonly property real by: r.y / root.host.height
+            readonly property real bx: (lay.x + r.x * lay.q) / root.host.width
+            readonly property real by: (lay.y + r.y * lay.q) / root.host.height
             x: bx * root.width; y: by * root.height; width: Math.max(6, r.w * q); height: Math.max(6, r.h * q)
             // Пока окна этого стола летят в сетку, маленьких копий ещё нет
             opacity: held || root.host.covers(root.key) ? 0 : dimmed ? 0.25 : 1; scale: th.held ? 0.8 : ta.containsMouse && root.grid ? 1.08 : 1

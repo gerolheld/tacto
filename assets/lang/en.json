@@ -1500,5 +1500,9 @@
 "Как у стиля": "From the style",
 "Тёмный пластилин": "Dark clay",
 "Сливовая глина, яркие комки в темноте": "Plum clay, bright blobs in the dark",
-"Светлый пластилин": "Light clay"
+"Светлый пластилин": "Light clay",
+"Не получилось сохранить пресет": "Couldn't save the preset",
+"Фоны tacto сами берут цвет из темы. Свой цвет есть у картинки и живых обоев": "tacto backgrounds take their colour from the theme. Pictures and live wallpapers have their own",
+"Последний готовый цвет": "Last preset colour",
+"Последняя готовая палитра": "Last preset palette"
 }

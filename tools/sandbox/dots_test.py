@@ -8,7 +8,7 @@ I = lambda *a: subprocess.run(["qs", "ipc", "--pid", pid, "call", "tacto", *map(
 M = lambda *a: subprocess.run(["python3", os.path.join(os.path.dirname(__file__), "mouse.py"), *map(str, a)], check=True)
 X = {"glass glass-blue": 801, "glass glass-red": 825, "glass glass-night": 848, "glass glass-matte": 872, "nothing nothing": 1264, "nothing minimal": 1288, "clay clay": 1473, "clay clay-dark": 1497}
 Y, bad, n = 254, 0, int(sys.argv[1]) if len(sys.argv) > 1 else 40
-file = os.environ["TACTO_CONFIG_DIR"] + "/settings.json"; before = open(file).read(); random.seed(7)
+file = os.environ["TACTO_CONFIG_DIR"] + "/settings.json"; before = open(file).read(); random.seed(int(os.environ.get("SEED", 7)))
 M("move", 1000, 900); I("preset", "glass-blue"); time.sleep(.6); I("settings", sys.argv[2] if len(sys.argv) > 2 else "look"); time.sleep(1.5)
 want = [random.choice(list(X)) for _ in range(n)]
 for i, w in enumerate(want):
@@ -18,6 +18,6 @@ for i, w in enumerate(want):
     elif slow == 1: M("move", x, y, "wait", 250, "click", x, y)
     else: M("click", x, y)
     time.sleep(.45); got = I("style")
-    if got != w: bad += 1; print(f"✗ {i}: нажал {w} ({x},{y}), стало {got}", flush=True)
+    if got != w: time.sleep(.8); late = I("style"); bad += 1; print("поздно" if late == w else "совсем", f"✗ {i}: нажал {w} ({x},{y}), стало {got}", flush=True)
 print("✓" if not bad else "✗", f"щелчков {n}, мимо {bad}")
 time.sleep(.8); open(file, "w").write(before); time.sleep(.6); raise SystemExit(bad > 0)

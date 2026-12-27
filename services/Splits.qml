@@ -12,12 +12,14 @@ Singleton {
     readonly property var saved: Settings.v.look_glitchSaved
     readonly property bool own: now.startsWith("#")
     readonly property var cur: Tint.pair(now)
-    property string base: "neon"     // куда вернёт «вернуть базовый»
+    readonly property string base: own ? Settings.v.look_glitchBase : now     // куда вернёт «вернуть базовый»
+    onNowChanged: _keepBase()
+    Component.onCompleted: _keepBase()
+    function _keepBase() { if (!now.startsWith("#") && !Settings.previewing && Settings.v.look_glitchBase !== now) Settings.set("look.glitchBase", now); }
 
     function pair(id) { return Tint.pair(id); }
     // Выбрали палитру: акцент снова берётся из неё
     function set(id) {
-        if (!id.startsWith("#")) base = id;
         Settings.set("look.glitchPal", id);
         if (Settings.v.look_accent !== "") Settings.set("look.accent", "");
     }

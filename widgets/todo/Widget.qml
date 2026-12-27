@@ -60,7 +60,7 @@ Widget {
                         Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.fastMs); easing.type: Easing.OutBack } }
                         Rectangle { anchors.centerIn: parent; width: 10; height: 10; radius: width * (0.1 + 0.4 * Theme.dots.round); color: root.mark; scale: row.gone ? 1 : area.containsMouse ? 0.45 : 0; Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutBack } } }
                     }
-                    Txt { id: txt; x: 28; y: 6; width: parent.width - x; text: row.it.t; color: root.ink; wrapMode: Text.Wrap; verticalAlignment: Text.AlignTop; font.pixelSize: Theme.tM; maximumLineCount: 4 }
+                    Txt { id: txt; x: 28; y: 6; width: parent.width - x; text: row.it.t; color: root.ink; wrapMode: Text.Wrap; verticalAlignment: Text.AlignTop; font.pixelSize: Theme.tM; maximumLineCount: 4; elide: Text.ElideRight }
                     Rectangle { x: 28; y: 15; height: 1.5; width: Math.min(txt.implicitWidth, txt.width) * strike.value; color: root.mark; opacity: txt.opacity; visible: strike.value > 0.01 }
                     Dust { id: dust; x: 28; y: 4; width: Math.min(txt.implicitWidth, txt.width); height: 20; color: root.ink; amount: Math.max(14, Math.min(60, Math.round(width / 5))) }
                     MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: row.hit() }

@@ -34,8 +34,8 @@ Widget {
         Column {
             visible: big.tall; anchors.bottom: parent.bottom; width: parent.width; spacing: Theme.s
             Repeater {
-                model: [[L.t("Память"), Sys.mem, Sys.memUsed.toFixed(1).replace(".", ",") + L.t(" ГБ")], [L.t("Диск"), Sys.disk, Math.round(Sys.diskFree) + L.t(" ГБ своб.")], [L.t("Температура"), Sys.temp / 100, Math.round(Sys.temp) + L.t("°, видео ") + Math.round(Sys.gpuTemp) + "°"]]
-                Item { required property var modelData; width: parent.width; height: 16; Txt { width: 92; text: parent.modelData[0]; color: root.ink2; font.pixelSize: Theme.tS } DotBar { x: 96; width: parent.width - 96 - vt.width - Theme.s; anchors.verticalCenter: parent.verticalCenter; value: parent.modelData[1]; pitch: 6; onColor: root.ink; offColor: root.off; accentColor: root.mark } Txt { id: vt; anchors.right: parent.right; text: parent.modelData[2]; color: root.ink; font.pixelSize: Theme.tS; kind: "mono" } }
+                model: [[L.t("Память"), Sys.mem, Sys.memUsed.toFixed(1).replace(".", ",") + L.t(" ГБ")], [L.t("Диск"), Sys.disk, Math.round(Sys.diskFree) + L.t(" ГБ своб.")], [L.t("Температура"), Sys.temp / 100, Math.round(Sys.temp) + L.t("°, видео ") + Math.round(Sys.gpuTemp) + "°", Math.round(Sys.temp) + "°"]]
+                Item { id: ln; required property var modelData; width: parent.width; height: 16; TextMetrics { id: whole; font: vt.font; text: ln.modelData[2] } Txt { id: nm; width: Math.min(92, parent.width - vt.width - Theme.s); text: parent.modelData[0]; color: root.ink2; font.pixelSize: Theme.tS } DotBar { x: 96; visible: width > 11; width: parent.width - 96 - vt.width - Theme.s; anchors.verticalCenter: parent.verticalCenter; value: parent.modelData[1]; pitch: 6; onColor: root.ink; offColor: root.off; accentColor: root.mark } Txt { id: vt; anchors.right: parent.right; text: ln.modelData[3] && nm.implicitWidth + whole.advanceWidth + Theme.s > ln.width ? ln.modelData[3] : ln.modelData[2]; color: root.ink; font.pixelSize: Theme.tS; kind: "mono" } }
             }
         }
     }

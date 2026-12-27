@@ -58,5 +58,5 @@ Item {
             }
         }
     }
-    WheelHandler { onWheel: e => root.go(e.angleDelta.y > 0 ? -1 : 1) }
+    Wheel { onTurned: n => root.go(-n) }
 }

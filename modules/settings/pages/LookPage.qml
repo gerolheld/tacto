@@ -25,6 +25,6 @@ Column {
     Loader { active: !!Theme.glassTint; visible: active; width: parent.width; sourceComponent: TintEditor { width: root.width } }
     Txt { visible: !!Theme.glitchTint; text: L.t("Цвета глитча"); dim: true; leftPadding: Theme.s; font.pixelSize: Theme.tS }
     Loader { active: !!Theme.glitchTint; visible: active; width: parent.width; sourceComponent: SplitEditor { width: root.width } }
-    Fold { title: L.t("Свои пресеты"); note: L.t("Сохранить облик, поделиться, добавить из файла"); PresetShelf { width: parent.width } }
+    Fold { objectName: "row:@presets"; keys: ["@presets"]; title: L.t("Свои пресеты"); note: L.t("Сохранить облик, поделиться, добавить из файла"); PresetShelf { width: parent.width } }
     AutoPage { page: "look"; skip: ["Стекло", "Пресеты", "Язык"]; base: 3 }
 }

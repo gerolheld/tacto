@@ -25,7 +25,7 @@ Singleton {
             if (Settings.v.rec_area !== "region") { root._go(["-w", Hyprland.focusedMonitor?.name ?? "screen"]); return; }
             const seen = Hyprland.monitors.values.map(m => m.activeWorkspace), boxes = Hyprland.toplevels.values.filter(t => seen.includes(t.workspace) && t.lastIpcObject?.size).map(t => { const o = t.lastIpcObject; return o.at[0] + "," + o.at[1] + " " + o.size[0] + "x" + o.size[1]; }).join("\n");
             const hex = c => { const s = String(c); return (s.length > 7 ? "#" + s.slice(3) + s.slice(1, 3) : s + "ff"); };
-            pick.exec(["sh", "-c", "command -v slurp >/dev/null || exit 127; printf '%s\\n' \"$0\" | slurp -d -w 2 -b \"$1\" -c \"$2\" -f '%wx%h+%x+%y'", boxes, hex(Theme.alpha(Theme.base, 0.5)), hex(Theme.accent)]);
+            pick.exec(["sh", "-c", "command -v slurp >/dev/null || exit 127; printf '%s\\n' \"$0\" | sed '/^$/d' | slurp -d -w 2 -b \"$1\" -c \"$2\" -f '%wx%h+%x+%y'", boxes, hex(Theme.alpha(Theme.base, 0.5)), hex(Theme.accent)]);
         }
     }
     // Щелчок по окну берёт его целиком, протянутая рамка берёт область

@@ -52,7 +52,7 @@ Scope {
         Behavior on ink { ColorAnimation { duration: Motion.ms(Motion.normalMs) } }
         readonly property bool looked: inside || edit
         onLookedChanged: if (looked) { doze.stop(); if (edit || hides) awake = true; else wake.start(); } else { wake.stop(); doze.start(); }
-        Timer { id: wake; interval: 80; onTriggered: win.awake = true }
+        Timer { id: wake; interval: 80; onTriggered: { win.grip(); win.awake = true; } }
         Timer { id: doze; interval: 550; onTriggered: win.awake = false }
         property var pings: ({})         // модули, которым есть что сказать
         function ping(id, on) { if (!!pings[id] === on) return; const o = Object.assign({}, pings); o[id] = on; pings = o; }
@@ -77,49 +77,66 @@ Scope {
         // Длина названия окна лежит отдельно: она сама зависит от длины остальных
         property var wants: ({})
         property real titleWant: 0
+        property var mosts: ({})
+        function most(id) { return id === "title" ? titleWant : Math.max(want(id), mosts[id] || 0); }
+        function full(id, n) { if (mosts[id] === n) return; const o = Object.assign({}, mosts); o[id] = n; mosts = o; }
         function want(id) { return id === "title" ? titleWant : wants[id] || 0; }
         function report(id, n) { if (id === "title") { titleWant = n; return; } if (wants[id] === n) return; const o = Object.assign({}, wants); o[id] = n; wants = o; }
         readonly property real room: (vert ? height : width) - Place.edge * 2
         readonly property var laid: lay(Bars.list)
         readonly property real titleRoom: { // сколько достаётся названию окна
-            const p = Bars.get("title"); if (!p) return 0; const sum = z => Bars.list.filter(q => q.on && q.zone === z && q.id !== "title" && wants[q.id] > 0).reduce((s, q) => s + wants[q.id] + _gap(q), 0);
+            const p = Bars.get("title"); if (!p) return 0; const sum = z => Bars.list.filter(q => q.on && q.zone === z && q.id !== "title" && wants[q.id] > 0).reduce((s, q) => s + most(q.id) + _gap(q), 0);
             const c = sum("center"); if (p.zone === "center" || !c || Settings.v.bar_length === "content" || Place.free) return Math.max(t, room - sum("start") - c - sum("end") - 60);
             // Середина уходит от центра, если с другой стороны тесно или рядом островок: название уступает и там
-            const far = sum(p.zone === "start" ? "end" : "start"), edge = look === "board" ? 22 : 0, isle = p.zone === "start" && Isle.inBar && Isle.width > 0 ? Isle.width + space * 2 : 0;
+            const far = sum(p.zone === "start" ? "end" : "start"), edge = look === "board" ? 22 : 0, isle = p.zone === "start" && Isle.nearBar && Isle.width > 0 ? Isle.width + space * 2 : 0;
             return Math.max(t, (isle ? (room - isle) / 2 - c : Math.min((room - c) / 2, room - c - far - space * 1.5 - edge)) - sum(p.zone) - space * 3);
         }
         function _gap(p) { return (p.join && !slim ? 2 : space) + (p.gap ?? 0); }
         readonly property real pad: look === "caps" ? Math.round(t * 0.24) : 0        // запас капсулы по краям
         function lay(list) {
-            const out = {}, zone = {}, turn = {}, tight = Place.free || Settings.v.bar_length === "content"; let used = [];
+            const out = {}, zone = {}, turn = {}, tight = Place.free || Settings.v.bar_length === "content", isle = Isle.nearBar && Isle.width > 0 ? Isle.width + space * 2 : 0;    // место островка: модули центра встают слева от него
+            // Короткую панель островок режет пополам: начало и столы прижаты к нему слева, конец справа
+            const split = tight && isle > 0 && Settings.v.bar_align === "center"; let used = [];
             Bars.zones.forEach(z => {
                 let n = 0; const all = list.filter(p => p.on && p.zone === z && want(p.id) > 0), l = [], calm = all.map(p => Bars.calm(p));
                 all.forEach((p, i) => {
                     const up = shows(p);
                     // Спрятанный снаружи от видимого держит своё место, иначе видимое убегало бы из-под курсора. Остальные места не занимают
-                    const hold = !up && !tight && (z === "end" ? calm.lastIndexOf(true, i) >= 0 : z === "start" ? calm.indexOf(true, i) >= 0 : false);
+                    const hold = !up && (split || !tight) && (split ? z === "end" ? calm.indexOf(true, i) >= 0 : z === "start" && calm.lastIndexOf(true, i) >= 0 : z === "end" ? calm.lastIndexOf(true, i) >= 0 : z === "start" && calm.indexOf(true, i) >= 0);
                     turn[p.id] = Math.max(0, Math.min(...calm.map((c, j) => c ? Math.abs(i - j) : 99)) - 1) % 90;
-                    if (up || hold) { if (n) n += _gap(p); out[p.id] = n; n += want(p.id); if (up) l.push(p); } else out[p.id] = n;
+                    if (up || hold) { if (n) n += _gap(p); const more = split && z === "end" && up ? most(p.id) - want(p.id) : 0; out[p.id] = n + more; n += want(p.id) + more; if (up) l.push(p); } else out[p.id] = n;
                 });
-                zone[z] = { l: l, n: n }; if (n) used.push(z);
+                zone[z] = { l: l, n: n, all: all.reduce((s, p, i) => s + (i ? _gap(p) : 0) + most(p.id), 0) }; if (n) used.push(z);
             });
-            const isle = Isle.inBar && Isle.width > 0 ? Isle.width + space * 2 : 0;    // место островка: модули центра встают слева от него
             const pad = look === "caps" ? win.pad : look === "edge" ? 14 : look !== "board" ? 0 : tight ? 8 : 22, big = look === "caps" ? win.pad * 2 + 8 : space * 1.5; let from = 0, to = room, mid = -1;
-            const base = {}, s = zone.start.n, c = zone.center.n, e = zone.end.n;
-            if (tight) { let p = pad; used.forEach((z, i) => { if (i) p += big; base[z] = p; p += zone[z].n; }); p += pad; const pos = Place.free ? Phys.clamp(vert ? Settings.v.bar_freeY : Settings.v.bar_freeX, 0, 1) : Settings.v.bar_align === "start" ? 0 : Settings.v.bar_align === "end" ? 1 : 0.5, m = used.includes("center") ? base.center + c / 2 : -1;
-                // Раскрылась: столы остаются там, где стояли в покое, остальное растёт в стороны от них
-                const a = Phys.clamp(awake && !edit && still >= 0 && m >= 0 ? still - m : pos * (room - p), 0, Math.max(0, room - p)); mid = m + a; used.forEach(z => base[z] += a); from = a; to = a + p; }
-            else if (isle) { base.start = pad; base.end = room - e - pad; base.center = Math.max(s ? s + big + pad : pad, (room - isle) / 2 - c - (look === "caps" ? win.pad : 0)); }
-            else { base.start = pad; base.end = room - e - pad; base.center = Math.max(s ? s + big + pad : pad, Math.min(room - c - (e ? e + big : 0) - pad, (room - c) / 2)); }
-            if (tight && isle && Settings.v.bar_align === "center") { used.forEach(z => { if (base[z] + zone[z].n / 2 < room / 2) base[z] -= isle / 2; else base[z] += isle / 2; }); from -= isle / 2; to += isle / 2; }
+            const base = {}, s = zone.start.n, c = zone.center.n, e = zone.end.n, sa = zone.start.all, ea = zone.end.all;      // sa и ea: сколько займут, когда раскроются. Столы встают с этим запасом и потом не двигаются
+            if (split) {
+                const w = look === "caps" ? win.pad : 0, out_ = Math.max(0, pad - ((room - isle) / 2 - w - c - (s ? (c ? big : 0) + s : 0)));
+                base.center = (room - isle) / 2 - w - c + out_; base.start = base.center - (c ? big : 0) - s; base.end = (room + isle) / 2 + w;
+                from = (s ? base.start : c ? base.center : e ? base.end : room / 2) - pad; to = (e ? base.end + e : c ? base.center + c : s ? base.start + s : room / 2) + pad;
+            }
+            else if (tight) { let p = pad; used.forEach((z, i) => { if (i) p += big; base[z] = p; p += zone[z].n; }); p += pad; const pos = Place.free ? Phys.clamp(vert ? Settings.v.bar_freeY : Settings.v.bar_freeX, 0, 1) : Settings.v.bar_align === "start" ? 0 : Settings.v.bar_align === "end" ? 1 : 0.5, m = used.includes("center") ? base.center + c / 2 : -1;
+                // Раскрылась: то, к чему подвели мышь, стоит на месте (не нашлось, так столы), остальное растёт в стороны
+                const g = awake && !edit && anchor ? Bars.zones.find(z => zone[z].l.some(p => p.id === anchor.id)) : null;
+                const a = Phys.clamp(g ? anchor.at - base[g] - out[anchor.id] - root_(anchor.id) : awake && !edit && still >= 0 && m >= 0 ? still - m : pos * (room - p), 0, Math.max(0, room - p)); mid = m + a; used.forEach(z => base[z] += a); from = a; to = a + p; }
+            else if (isle) { base.start = pad; base.end = room - e - pad; base.center = Math.max(s ? sa + big + pad : pad, (room - isle) / 2 - c - (look === "caps" ? win.pad : 0)); }
+            else { base.start = pad; base.end = room - e - pad; base.center = Math.max(s ? sa + big + pad : pad, Math.min(room - c - (ea ? ea + big : 0) - pad, (room - c) / 2)); }
             Bars.zones.forEach(z => zone[z].l.forEach(p => out[p.id] += base[z]));
             return { at: out, from: from, to: to, base: base, zone: zone, turn: turn, mid: mid };
         }
         // Середины модулей на экране, для проверок
         function spy() { const o = {}; Bars.zones.forEach(z => laid.zone[z].l.forEach(p => { const a = laid.at[p.id] + want(p.id) / 2; o[p.id] = vert ? [org.x + t / 2, org.y + a] : [org.x + a, org.y + t / 2]; })); return o; }
-        Component.onCompleted: Bars.spies[screen.name] = spy
+        Component.onCompleted: { Bars.spies[screen.name] = spy; if (screen.name !== "WAYLAND-1") Probe.add("bar", win.contentItem); }
         property real still: -1          // середина короткой панели в покое
-        onLaidChanged: if (!awake && !edit) still = laid.mid
+        property var calmly: ({})        // середины модулей в покое, вдоль панели
+        property var anchor: null        // модуль под мышью в миг, когда панель проснулась
+        onLaidChanged: if (!awake && !edit) { still = laid.mid; const o = {}; Bars.zones.forEach(z => laid.zone[z].l.forEach(p => o[p.id] = laid.at[p.id] + want(p.id) / 2)); calmly = o; }
+        function grip() {
+            const at = (vert ? over.point.position.y : over.point.position.x) + laid.from; let best = null, d = t;
+            for (const id in calmly) { const n = Math.abs(calmly[id] - at) - want(id) / 2; if (n < d) { d = n; best = id; } }
+            anchor = over.hovered && best ? { id: best, at: laid.at[best] + root_(best) } : null;
+        }
+        function root_(id) { return Bars.get(id)?.zone === "end" ? want(id) : 0; }        // край, от которого модуль растёт: у конца панели он дальний
         function miss(list, id, x, y) { return Math.abs(lay(list).at[id] + want(id) / 2 - (vert ? y - org.y : x - org.x)); }
         function outside(x, y) { return Math.abs(vert ? x - strip.x - strip.width / 2 : y - strip.y - strip.height / 2) > t * 1.7; }
         readonly property real size: laid.to - laid.from
@@ -262,9 +279,9 @@ Scope {
                             id: ld
                             anchors.fill: parent
                             Component.onCompleted: { const d = Bars.partDefs[slot.modelData]; if (d) setSource("parts/" + d.file + ".qml", { bar: win, pid: slot.modelData }); }     // в миг смены облика список ещё от ящиков
-                            onLoaded: { const p = item as Part; if (!p) return; p.hot = Qt.binding(() => win.hotPart === slot.modelData && !win.edit); win.report(slot.modelData, p.want); win.ping(slot.modelData, p.ping); }
+                            onLoaded: { const p = item as Part; if (!p) return; p.hot = Qt.binding(() => win.hotPart === slot.modelData && !win.edit); win.full(slot.modelData, p.most); win.report(slot.modelData, p.want); win.ping(slot.modelData, p.ping); }
                         }
-                        Connections { target: slot.part; function onWantChanged() { win.report(slot.modelData, slot.part.want); } function onPingChanged() { win.ping(slot.modelData, slot.part.ping); } }
+                        Connections { target: slot.part; function onWantChanged() { win.report(slot.modelData, slot.part.want); } function onMostChanged() { win.full(slot.modelData, slot.part.most); } function onPingChanged() { win.ping(slot.modelData, slot.part.ping); } }
                         MouseArea { // правка: модуль берётся и переставляется
                             anchors.fill: parent; enabled: win.edit; visible: win.edit; preventStealing: true; cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                             onPressed: e => { const q = mapToItem(full, e.x, e.y); editor.lift(slot.modelData, q.x, q.y); }

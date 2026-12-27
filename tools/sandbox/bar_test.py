@@ -56,7 +56,7 @@ for look in looks:
             # у лежачих ящиков середина стоит сразу после начала: посередине края живёт островок
             elif abs(t[who][ax] - a) > room * .22 and not (look in ("drawers", "wire", "mercury") and not v): fail(f"{look} {side}: {who} отпущен на {a:.0f}, а уехал на {t[who][ax]:.0f}")
         at = spy()["at"]; q = at["clock"]; n += 1        # вынести за край
-        to = {"left": (q[0] + 260, q[1]), "right": (q[0] - 260, q[1]), "top": (q[0], q[1] + 220), "bottom": (q[0], q[1] - 220), "free": (q[0], q[1] - 220)}[side]
+        to = {"left": (q[0] + 260, q[1]), "right": (q[0] - 260, q[1]), "top": (q[0], q[1] + 220), "bottom": (q[0], q[1] - 220), "free": (q[0], q[1] + (-220 if q[1] > 240 else 220))}[side]
         mouse("drag", *q, *to, 150); time.sleep(.25)
         if any(p[0] == "clock" for p in spy()["list"]): fail(f"{look} {side}: вынесенные часы не убрались")
         n += 2; mouse("key", "ctrl+z"); time.sleep(.3)

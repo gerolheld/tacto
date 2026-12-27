@@ -21,16 +21,18 @@ case "$c" in
   keys) # настоящие сочетания в песочницу: файл пользователя и наш live.lua
       $R hyprctl reload >/dev/null; sleep 0.5      # иначе второй вызов назначит всё ещё раз
       $R hyprctl eval "dofile('$HOME/.config/hypr/config/variables.lua'); dofile('$HOME/.config/hypr/config/binds.lua'); dofile('$PWD/hypr/live.lua')";;
-  sh) printf "auth required pam_exec.so quiet expose_authtok %s\naccount required pam_permit.so\n" "$PWD/tools/sandbox/pam-check.sh" > "$B/state/tacto"
+  sh) printf "auth required pam_exec.so quiet expose_authtok [%s]\naccount required pam_permit.so\n" "$PWD/tools/sandbox/pam-check.sh" > "$B/state/tacto"
       stop
       $R setsid tools/start.sh > "$LOG" 2>&1 < /dev/null & 
       for i in $(seq 1 40); do grep -qE 'Configuration Loaded|Failed to load' "$LOG" 2>/dev/null && break; sleep 0.15; done; sleep "${1:-0.6}"; grep -avE 'INFO|host portal|^\s*$' "$LOG" | head -${2:-40};;
-  fakes) # поддельные программы в трее и плеер, старые свои останавливает
+  fakes) export ART="${1:-}"   # путь к обложке может быть с пробелом, поэтому не в строке команды
+      # поддельные программы в трее и плеер, старые свои останавливает
       for f in "$B"/fake-*.pid; do [ -f "$f" ] && { p=$(cat "$f"); grep -qa 'tools/sandbox/' /proc/$p/cmdline 2>/dev/null && kill $p; rm -f "$f"; }; done
-      n=0; for a in 'tray.py Терминал kitty' 'tray.py Музыка audio-x-generic' "player.py $1" 'tray.py Телеграм org.telegram.desktop' 'tray.py Дискорд discord' 'tray.py Стим steam'; do n=$((n+1)); $R setsid python3 tools/sandbox/$a > "$B/fake-$n.log" 2>&1 < /dev/null & echo $! > "$B/fake-$n.pid"; done; sleep 0.8;;
-  spotify) # поддельные Spotify: плеер и сервер Web API, старые свои останавливает
+      n=0; for a in 'tray.py Терминал kitty' 'tray.py Музыка audio-x-generic' player.py 'tray.py Телеграм org.telegram.desktop' 'tray.py Дискорд discord' 'tray.py Стим steam'; do n=$((n+1)); $R setsid python3 tools/sandbox/$a > "$B/fake-$n.log" 2>&1 < /dev/null & echo $! > "$B/fake-$n.pid"; done; sleep 0.8;;
+  spotify) [ "${1:-}" = off ] || export ART="${1:-}"
+      # поддельные Spotify: плеер и сервер Web API, старые свои останавливает
       for i in 9 10; do f="$B/fake-$i.pid"; [ -f "$f" ] && { p=$(cat "$f"); grep -qa 'tools/sandbox/' /proc/$p/cmdline 2>/dev/null && kill $p; rm -f "$f"; }; done; [ "$1" = off ] && exit 0
-      n=8; for a in "player.py $1" 'spotify_server.py 18077'; do n=$((n+1)); FAKE=spotify $R setsid python3 tools/sandbox/$a > "$B/fake-$n.log" 2>&1 < /dev/null & echo $! > "$B/fake-$n.pid"; done; sleep 0.8;;
+      n=8; for a in player.py 'spotify_server.py 18077'; do n=$((n+1)); FAKE=spotify $R setsid python3 tools/sandbox/$a > "$B/fake-$n.log" 2>&1 < /dev/null & echo $! > "$B/fake-$n.pid"; done; sleep 0.8;;
   lyrics) # поддельный сайт с текстами песен, прежний свой останавливает
       f="$B/fake-11.pid"; [ -f "$f" ] && { p=$(cat "$f"); grep -qa 'tools/sandbox/' /proc/$p/cmdline 2>/dev/null && kill $p; rm -f "$f"; }; [ "$1" = off ] && exit 0
       $R setsid python3 tools/sandbox/lyrics_server.py 18078 > "$B/fake-11.log" 2>&1 < /dev/null & echo $! > "$B/fake-11.pid";;

@@ -28,7 +28,7 @@ LazyLoader {
         color: Theme.clear
         mask: Region { item: area }
         function layout() { let y = 0; for (let i = 0; i < rep.count; i++) { const t = rep.itemAt(win.up ? i : rep.count - 1 - i) as Toast; if (!t) continue; t.want = y; y += t.leaving ? 0 : t.h + Theme.s; } total = y; }
-        Component.onCompleted: root.busy = true
+        Component.onCompleted: { root.busy = true; Probe.add("notifs", win.contentItem); }
         Item { id: area; x: win.toRight ? 420 - width : 0; y: win.up ? 0 : win.height - height; width: win.total > 0 ? 420 : 0; height: win.total + Theme.s }
         Timer { id: idle; interval: 700; running: Notifs.popups.length === 0; onTriggered: root.busy = false }
         Repeater {
@@ -52,6 +52,7 @@ LazyLoader {
                 Spring { id: enter; kind: Motion.space; to: 0; eps: 0.003; Component.onCompleted: { start(0); to = 1; } }
                 Spring { id: yy; to: t.want; eps: 0.1 }
                 property real remain: modelData.life
+                Connections { target: t.modelData; function onTurnChanged() { t.remain = t.modelData.life; } }
                 Timer { interval: 100; repeat: true; running: t.modelData.life > 0 && !t.hovered && !t.gone; onTriggered: { t.remain -= 100; if (t.remain <= 0) Notifs.hide(t.modelData); } }
                 Card {
                     id: card

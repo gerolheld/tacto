@@ -23,6 +23,12 @@ Singleton {
     signal nextWallpaper()
     signal dock()
 
+    // Сколько мс ждать, пока панель уедет с экрана: перед снимком, записью и пипеткой
+    property real _shut: 0
+    property string _was: ""
+    onPanelChanged: { if (_was && !panel) _shut = Date.now(); _was = panel; }
+    function leaving() { const all = Motion.ms(420) + 60; return panel ? all : Math.max(1, Math.min(all, _shut + all - Date.now())); }
+
     function open(name, m) { overview = false; mode = m || ""; if (panel !== name) Sfx.play("open"); panel = name; }
     function close(name) { if (!name || panel === name) panel = ""; }
     function toggle(name, m) { if (panel === name) close(); else open(name, m); }

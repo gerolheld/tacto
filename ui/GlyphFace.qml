@@ -47,7 +47,7 @@ DotGrid {
         else if (now === "system") num(String(Math.round(Sys.cpu * 100)), Sys.cpu, Sys.cpu > 0.9);
         else if (now === "timer") {
             const s = Countdown.left, m = Math.floor(s / 60);
-            Dots.ring(g, 25, 11, 2, Countdown.done ? 1 : Countdown.progress, Countdown.done ? 3 : 1, 0.13);
+            Dots.dial(g, Countdown.done ? 600 : s, Countdown.done ? 1 : Countdown.progress, Countdown.done ? 3 : 1);
             if (Countdown.done) Dots.art(g, 25, 25, ["r", "r", "r", "r", "r", " ", "r"].map(x => x + x), 12, 9); else if (m >= 10) Dots.centered(g, 25, 25, String(m), 9, 1); else { Dots.centered(g, 25, 25, m + ":" + String(s % 60).padStart(2, "0"), 9, 1); }
         } else if (now === "bell") Dots.art(g, 25, 25, ["     #     ", "    ###    ", "   #####   ", "  #######  ", "  #######  ", "  #######  ", " ######### ", "###########", "           ", "    rrr    "], 7, 7);
         else if (now === "music") { Cava.bars.forEach((b, i) => { const h = Math.max(1, Math.round(b * 17)), x = i * 2; if (x > 24) return; for (let y = 0; y < h; y++) { const yy = 12 + (y % 2 ? 1 : -1) * Math.ceil(y / 2); Dots.put(g, 25, 25, x, yy, y >= 13 ? 3 : 1); } }); }

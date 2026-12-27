@@ -12,6 +12,8 @@ Widget {
     readonly property var zones: Array.isArray(o.cities) ? o.cities : []
     readonly property int rows: Math.max(1, Math.min(zones.length, Math.floor((height - pad * 2 + 8) / 46)))
     readonly property real each: Math.min(78, (height - pad * 2) / rows)
+    // Точка не выше места под подписью: в широком виде их больше, каждая уже не час, а половина или четверть
+    readonly property int parts: { const w = width - pad * 2, room = Math.max(6, each - 28); return w / 25 <= room ? 1 : w / 49 <= room ? 2 : w / 97 <= room ? 4 : 8; }
     property real shift: 0           // на сколько часов потянули
     readonly property real now: clock.date.getTime() + Math.round(shift * 4) / 4 * 3600000
     onZonesChanged: Zones.need(zones)
@@ -36,8 +38,8 @@ Widget {
                     Txt { id: time; anchors.right: parent.right; height: 20; kind: "mono"; strong: true; color: root.shift !== 0 ? root.mark : root.ink; text: String(r.h).padStart(2, "0") + ":" + String(r.t.m % 60).padStart(2, "0"); Behavior on color { ColorAnimation { duration: Motion.ms(Motion.normalMs) } } }
                     DotGrid {
                         id: strip
-                        y: 24; cols: 25; rows: 1; cell: parent.width / 25; onColor: root.ink; offColor: root.off; accentColor: root.mark; duration: hand.pressed ? Motion.fastMs : Motion.normalMs; stagger: 0.2; touch: root.alive
-                        frame: { const o = []; for (let i = 0; i < 25; i++) { const q = ((r.h + i - 12) % 24 + 24) % 24; o.push(i === 12 ? 3 : q >= 8 && q < 18 ? 1 : q >= 6 && q < 21 ? 0.55 : 0.12); } return o; }
+                        y: 24; cols: 24 * root.parts + 1; rows: 1; cell: parent.width / cols; onColor: root.ink; offColor: root.off; accentColor: root.mark; duration: hand.pressed ? Motion.fastMs : Motion.normalMs; stagger: 0.2; touch: root.alive
+                        frame: { const o = []; const p = root.parts, h = p > 1 ? r.t.m / 60 : r.h; for (let i = 0; i <= 24 * p; i++) { const q = ((h + i / p - 12) % 24 + 24) % 24; o.push(i === 12 * p ? 3 : q >= 8 && q < 18 ? 1 : q >= 6 && q < 21 ? 0.55 : 0.12); } return o; }
                     }
                 }
             }

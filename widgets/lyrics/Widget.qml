@@ -50,7 +50,7 @@ Widget {
             }
         }
         HoverHandler { id: over }
-        WheelHandler { enabled: root.ready; onWheel: w => { root.peek = Math.max(-list.height, Math.min(list.height, root.peek - w.angleDelta.y * 0.5)); home.restart(); } }
+        WheelHandler { acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad; enabled: root.ready; onWheel: w => { root.peek = Math.max(-list.height, Math.min(list.height, root.peek - w.angleDelta.y * 0.5)); home.restart(); } }
     }
     Column {
         visible: opacity > 0.01; opacity: root.ready ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.normalMs) } }

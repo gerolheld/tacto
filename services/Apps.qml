@@ -36,8 +36,8 @@ Singleton {
         command: ["sh", "-c", "mkdir -p \"$0\"; for d in \"$0\" /etc/xdg/autostart; do for f in \"$d\"/*.desktop; do [ -f \"$f\" ] || continue; printf '%s\\t%s\\t%s\\t%s\\t%s\\n' \"$f\" \"$(grep -m1 \"^Name\\[$1\\]=\" \"$f\" | cut -d= -f2-)\" \"$(grep -m1 '^Name=' \"$f\" | cut -d= -f2-)\" \"$(grep -m1 '^Icon=' \"$f\" | cut -d= -f2-)\" \"$(grep -m1 '^Hidden=' \"$f\" | cut -d= -f2-)\"; done; done", Env.autostartDir, L.lang]
         stdout: StdioCollector {
             onStreamFinished: {
-                const seen = {}, out = [];
-                text.split("\n").filter(l => l).forEach(l => { const p = l.split("\t"), id = p[0].split("/").pop(); if (seen[id]) return; seen[id] = 1; out.push({ file: p[0], id: id, name: p[1] || p[2] || id, icon: p[3], on: p[4] !== "true", sys: p[0].startsWith("/etc/") }); });
+                const seen = {}, out = [];      // выключенный системный пункт лежит копией у пользователя, но остаётся системным
+                text.split("\n").filter(l => l).forEach(l => { const p = l.split("\t"), id = p[0].split("/").pop(); const sys = p[0].startsWith("/etc/"); if (seen[id]) { if (sys) seen[id].sys = true; return; } out.push(seen[id] = { file: p[0], id: id, name: p[1] || p[2] || id, icon: p[3], on: p[4] !== "true", sys: sys }); });
                 root.auto_ = out;
             }
         }

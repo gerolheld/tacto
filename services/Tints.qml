@@ -12,7 +12,11 @@ Singleton {
     readonly property var bases: Tint.bases
     readonly property var saved: Settings.v.look_glassSaved
     readonly property bool own: now.startsWith("#")
-    property string base: "red"      // куда вернёт «вернуть базовый»
+    // Куда вернёт «вернуть базовый»: последний готовый цвет, кто бы его ни поставил, и после перезапуска тоже
+    readonly property string base: own ? Settings.v.look_glassBase : now
+    onNowChanged: _keepBase()
+    Component.onCompleted: _keepBase()
+    function _keepBase() { if (!now.startsWith("#") && !Settings.previewing && Settings.v.look_glassBase !== now) Settings.set("look.glassBase", now); }
     property string note: ""
     readonly property string wallFile: Settings.v.wall_kind === "engine" ? Settings.v.wall_engineId : Settings.v.wall_kind === "image" ? Env.expand(Settings.v.wall_path) : ""
 
@@ -21,7 +25,6 @@ Singleton {
     function fromHsl(h, s, l) { return Tint.fromHsl(h, s, l); }
     // Выбрали цвет стекла: акцент снова берётся из него
     function set(id) {
-        if (!id.startsWith("#")) base = id;
         Settings.set("look.glass", id);
         if (Settings.v.look_accent !== "") Settings.set("look.accent", "");
     }
@@ -32,7 +35,7 @@ Singleton {
     property var _to: null
     function _got(c) { if (_to) _to(c.toUpperCase()); else code(c); }
     function eye(to) { _to = to ?? null; note = ""; dropper.running = true; }
-    function fromWall(to) { _to = to ?? null; if (!wallFile) { note = L.t("У точечных обоев своего цвета нет"); return; } note = ""; wall.running = true; }
+    function fromWall(to) { _to = to ?? null; if (!wallFile) { note = Settings.v.wall_kind === "dots" ? L.t("У точечных обоев своего цвета нет") : L.t("Фоны tacto сами берут цвет из темы. Свой цвет есть у картинки и живых обоев"); return; } note = ""; wall.running = true; }
 
     Process {
         id: dropper

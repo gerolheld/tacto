@@ -22,7 +22,7 @@ Scope {
     onOpenChanged: if (open) screen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     Spring { id: grow; to: root.open ? 1 : 0; eps: 0.003 }
     LazyLoader {
-        active: root.open || root.warming || grow.value > 0.004
+        active: root.open || root.warming || grow.running || grow.value > 0.004       // пружина отскакивает: пока не успокоится, окно не разбираем
         PanelWindow {
             id: win
             screen: root.screen
@@ -40,7 +40,7 @@ Scope {
                 anchors.fill: parent; focus: true
                 Keys.onEscapePressed: Ctl.close(root.name)
                 Keys.onPressed: e => { if (e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab) Ui.keyboard = true; }
-                Loader { id: page; anchors.fill: parent; focus: true; sourceComponent: root.content; onLoaded: (item as Item).forceActiveFocus() }
+                Loader { id: page; anchors.fill: parent; focus: true; sourceComponent: root.content; onLoaded: { (item as Item).forceActiveFocus(); Probe.add(root.name, item); } }
             }
         }
     }

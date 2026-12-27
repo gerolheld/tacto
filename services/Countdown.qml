@@ -16,6 +16,8 @@ Singleton {
     readonly property string text: { const h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), s = left % 60, z = n => String(n).padStart(2, "0"); return h ? h + ":" + z(m) + ":" + z(s) : z(m) + ":" + z(s); }
     function setTotal(s) { if (running) return; total = Math.max(60, Math.min(5400, s)); left = total; done = held = false; }
     function toggle() { if (done) { reset(); return; } if (running) running = false; else { until = Date.now() + left * 1000; running = true; } held = !running; Sfx.play(running ? "on" : "off"); }
+    // Сначала пуск, потом снимаем «вышло»: иначе островок на миг решил бы, что таймера нет, и закрыл карточку
+    function again() { left = total; until = Date.now() + left * 1000; running = true; done = held = false; Sfx.play("on"); }
     function more(s) { if (running) until += s * 1000; total = Math.max(total, left + s); left += s; }
     function reset() { running = done = held = false; left = total; }
     Timer {

@@ -19,7 +19,7 @@ Source {
             implicitWidth: 330; implicitHeight: 134
             DotText { anchors.horizontalCenter: parent.horizontalCenter; y: 4; text: Countdown.text; cell: 6.4; redChars: Countdown.running ? ":" : "" }
             DotBar { y: 64; width: parent.width; pitch: 8; value: Countdown.progress }
-            Row { anchors.horizontalCenter: parent.horizontalCenter; y: 88; spacing: Theme.s; Btn { icon: Countdown.running ? "pause" : "play"; look: "accent"; size: 42; text: Countdown.running ? L.t("Пауза") : L.t("Пуск"); onClicked: Countdown.toggle() } Btn { size: 42; icon: "refresh"; onClicked: Countdown.reset() } Btn { size: 42; text: L.t("+1 мин"); enabled: !Countdown.done; onClicked: Countdown.more(60) } }
+            Row { anchors.horizontalCenter: parent.horizontalCenter; y: 88; spacing: Theme.s; Btn { icon: Countdown.running ? "pause" : "play"; look: "accent"; size: 42; text: Countdown.done ? L.t("Ещё раз") : Countdown.running ? L.t("Пауза") : L.t("Пуск"); onClicked: Countdown.done ? Countdown.again() : Countdown.toggle() } Btn { size: 42; icon: "refresh"; onClicked: Countdown.reset() } Btn { size: 42; text: L.t("+1 мин"); enabled: !Countdown.done; onClicked: Countdown.more(60) } }
         }
     }
 }

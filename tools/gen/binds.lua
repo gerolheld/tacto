@@ -11,5 +11,5 @@ local none; none = setmetatable({}, { __index = function() return none end, __ca
 hl = setmetatable({ dsp = dsp("") }, { __index = function() return none end })
 dofile("hypr/live.lua")
 local out = {}
-for _, b in ipairs(tacto_keys.all) do out[#out + 1] = table.concat({ b.id, b.keys and tacto_keys.same(b.keys) or "-", b.flags.description or "", type(b.act) == "string" and b.act or "function" }, "\t") end
+for _, b in ipairs(tacto_keys.all) do out[#out + 1] = table.concat({ b.id, b.keys and tacto_keys.same(b.keys) or "-", b.flags.description or "", type(b.was or b.act) == "string" and (b.was or b.act) or "function" }, "\t") end
 table.sort(out); print(table.concat(out, "\n"))

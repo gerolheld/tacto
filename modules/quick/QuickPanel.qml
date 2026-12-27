@@ -26,9 +26,13 @@ Overlay {
                 opacity: Math.max(0, Math.min(1, root.k * 1.5)); color: Theme.panel; border.width: Theme.lineW; border.color: Theme.line; radius: Theme.radiusXl
                 transform: Scale { origin.x: page.atRight ? panel.w : 0; origin.y: panel.height; xScale: 0.85 + 0.15 * root.k; yScale: 0.92 + 0.08 * root.k }
                 MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: page.edit = false }
+                Scroller { // на невысоком экране плитки с меню не помещаются: верх листается, уведомлениям остаётся своё место
+                    id: roof
+                    x: Theme.l; y: Theme.l; width: parent.width - Theme.l * 2; clips: maxY > 1; bar: maxY > 1; aside: 14
+                    contentHeight: top_.implicitHeight; height: Math.min(contentHeight, panel.height - Theme.l * 2 - (Notifs.count ? Theme.s + 120 : 0))
                 Column {
                     id: top_
-                    x: Theme.l; y: Theme.l; width: parent.width - Theme.l * 2; spacing: Theme.m
+                    width: parent.width; spacing: Theme.m
                     Item {
                         width: parent.width; height: 40
                         Column { anchors.verticalCenter: parent.verticalCenter; Head { title: Qt.formatTime(clock.date, "HH:mm"); font.pixelSize: Theme.tXl } Txt { text: L.cap(L.full(clock.date)); dim: true; font.pixelSize: Theme.tS } }
@@ -44,13 +48,15 @@ Overlay {
                     Item { // меню записи раскрывается под плитками
                         width: parent.width; height: Math.max(0, mk.value) * rm.height; clip: mk.value < 0.999; visible: mk.value > 0.004; opacity: Math.min(1, Math.max(0, mk.value))
                         Spring { id: mk; to: Quick.menu === "record" && !page.edit ? 1 : 0; eps: 0.003 }
+                        Connections { target: Quick; function onMenuChanged() { if (Quick.menu) look.restart(); } }
+                        Timer { id: look; interval: Motion.ms(Motion.normalMs); onTriggered: roof.reveal(rm, 0) }
                         RecordMenu { id: rm; width: parent.width; scale: 0.96 + 0.04 * mk.value; transformOrigin: Item.Top }
                     }
                     Flickable { // стили и свои пресеты одной строкой, листаются колесом. Стоят над цветами: у других стилей цветов нет, и кнопки бы прыгали
                         id: looks
                         width: parent.width; height: 30; contentWidth: chips.width; clip: true; boundsBehavior: Flickable.StopAtBounds; flickableDirection: Flickable.HorizontalFlick
                         Behavior on contentX { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutCubic } }
-                        WheelHandler { onWheel: e => looks.contentX = Math.max(0, Math.min(looks.contentWidth - looks.width, looks.contentX - (e.angleDelta.y || e.angleDelta.x))) }
+                        WheelHandler { enabled: looks.contentWidth > looks.width; acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad; onWheel: e => looks.contentX = Math.max(0, Math.min(looks.contentWidth - looks.width, looks.contentX - (e.angleDelta.y || e.angleDelta.x))) }
                         Row {
                             id: chips
                             spacing: Theme.s
@@ -76,14 +82,14 @@ Overlay {
                         Spring { id: addH; to: page.edit && adder.rest.length ? fl.implicitHeight : 0; eps: 0.1 }
                         Flow { id: fl; width: parent.width; spacing: Theme.s; Repeater { model: adder.rest; Btn { required property string modelData; text: Quick.get(modelData)?.name ?? ""; icon: "plus"; size: 32; onClicked: Settings.set("quick.tiles", Settings.v.quick_tiles.concat([[modelData, 1]])) } } }
                     }
-                    Row {
+                    Flow { // без плеера ползунки лежат на всю ширину
                         id: mid
                         readonly property bool m: Settings.v.quick_media
                         readonly property bool s: Settings.v.quick_sliders
-                        visible: m || s; width: parent.width; height: 158; spacing: 10
-                        MediaCard { visible: mid.m; width: parent.width - (mid.s ? (62 + 10) * 2 : 0); height: parent.height }
-                        Slider { visible: mid.s; vertical: true; thick: mid.m ? 62 : (mid.width - 10) / 2; height: parent.height; from: 0; to: 100; step: 5; icon: Audio.icon; value: Math.round(Audio.volume * 100); onMoved: v => Audio.setVolume(v / 100) }
-                        Slider { visible: mid.s; vertical: true; thick: mid.m ? 62 : (mid.width - 10) / 2; height: parent.height; from: 0; to: 100; step: 5; icon: "sun"; value: Math.round(Bright.value * 100); enabled: Bright.available; onMoved: v => Bright.set(v / 100) }
+                        visible: m || s; width: parent.width; spacing: 10
+                        Item { visible: mid.m; width: parent.width - (mid.s ? (62 + 10) * 2 : 0); height: 158; Sole { under: media } MediaCard { id: media; anchors.fill: parent } }
+                        Slider { visible: mid.s; vertical: mid.m; thick: mid.m ? 62 : 56; width: mid.m ? 62 : mid.width; height: mid.m ? 158 : 56; from: 0; to: 100; step: 5; icon: Audio.icon; value: Math.round(Audio.volume * 100); onMoved: v => Audio.setVolume(v / 100) }
+                        Slider { visible: mid.s; vertical: mid.m; thick: mid.m ? 62 : 56; width: mid.m ? 62 : mid.width; height: mid.m ? 158 : 56; from: 0; to: 100; step: 5; icon: "sun"; value: Math.round(Bright.value * 100); enabled: Bright.available; onMoved: v => Bright.set(v / 100) }
                     }
                     Item {
                         width: parent.width; height: 34
@@ -93,10 +99,11 @@ Overlay {
                             Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutBack } } }
                     }
                 }
+                }
                 Scroller {
                     id: feed
                     property bool sweeping: false
-                    anchors { top: top_.bottom; topMargin: Theme.s; bottom: parent.bottom; bottomMargin: Theme.l; left: parent.left; right: parent.right; leftMargin: Theme.l; rightMargin: Theme.l }
+                    anchors { top: roof.bottom; topMargin: Theme.s; bottom: parent.bottom; bottomMargin: Theme.l; left: parent.left; right: parent.right; leftMargin: Theme.l; rightMargin: Theme.l }
                     contentHeight: groups.height; bar: false
                     Column {
                         id: groups
@@ -105,7 +112,7 @@ Overlay {
                     }
                 }
                 Column {
-                    anchors.centerIn: feed; spacing: Theme.m; opacity: Notifs.count ? 0 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.slowMs) } }
+                    anchors.centerIn: feed; spacing: Theme.m; opacity: Notifs.count || feed.height < 170 ? 0 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.slowMs) } }
                     DotGrid { anchors.horizontalCenter: parent.horizontalCenter; circle: true; cols: 25; rows: 25; cell: 4.4; frame: { const g = Dots.grid(25, 25); Dots.art(g, 25, 25, ["#####", "   # ", "  #  ", " #   ", "#####"], 6, 12); Dots.art(g, 25, 25, ["+++", " + ", "+++"], 13, 8); Dots.art(g, 25, 25, ["rr", "rr"], 18, 5); return g; } }
                     Txt { anchors.horizontalCenter: parent.horizontalCenter; text: L.t("Пока тихо"); dim: true }
                 }

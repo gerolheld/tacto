@@ -9,6 +9,7 @@ Item {
     property bool hot: false             // курсор на модуле
     property bool ping: false            // есть что сказать: спрятанный модуль покажется сам
     property real want: t                // длина вдоль панели
+    property real most: want             // длина, когда на панель смотрят: место под неё учтено заранее
     readonly property bool vert: bar.vert
     readonly property bool slim: bar.slim          // без подложек, значки в одну нитку
     readonly property bool awake: bar.awake        // на панель смотрят

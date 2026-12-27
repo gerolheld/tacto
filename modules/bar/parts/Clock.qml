@@ -15,7 +15,7 @@ Part {
     readonly property real h1: dots ? cell_ * 7 : px * 1.05
     readonly property real tile: vert ? Math.round(h1 + (tiles ? t * 0.4 : 5)) : Math.round(w1 + (tiles ? t * 0.42 : 7))
     readonly property bool dated: Settings.v.bar_date && awake
-    want: tile * 2 + 2 + (dated ? vert ? 22 : 50 : 0)
+    want: tile * 2 + 2 + (dated ? vert ? 22 : 50 : 0); most: tile * 2 + 2 + (Settings.v.bar_date ? vert ? 22 : 50 : 0)
     SystemClock { id: clock; precision: SystemClock.Minutes }
     Spring { id: gap; kind: Motion.snap; to: root.hot ? 5 : 2; eps: 0.02 }
     Spring { id: day; to: root.dated ? 1 : 0; eps: 0.004 }

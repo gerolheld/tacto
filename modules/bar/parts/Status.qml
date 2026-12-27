@@ -13,8 +13,8 @@ Part {
     // Самое важное сейчас, иначе то, что выбрано в настройках
     readonly property string lead: Battery.low ? "battery" : Hypr.caps ? "lock" : Notifs.unread > 0 && !Notifs.dnd ? "bell" : !Net.online ? "net" : Audio.muted ? "volume" : Settings.v.bar_lead
     readonly property var line: { const l = all.filter(k => k !== lead); return knob ? all.filter(k => k !== "volume") : far ? l.concat([lead]) : [lead].concat(l); }
-    readonly property bool wide: awake
-    want: slim ? (wide ? line.length : 1) * cell : t + (wide && line.length ? 2 + box.len : 0)
+    readonly property bool wide: awake || !Settings.v.bar_calm       // покой выключен: раскрыто всегда, иначе от наведения всё прыгало бы
+    want: wide ? most : slim ? cell : t; most: slim ? line.length * cell : t + (line.length ? 2 + box.len : 0)
     function icon(k) {
         return k === "volume" ? Audio.icon : k === "bell" ? "bellDot" : k === "mic" ? (Audio.micMuted ? "micOff" : "mic") : k === "net" ? Net.icon : k === "bt" ? "bluetooth" : k === "lock" ? (Hypr.caps ? "caps" : "num") : k === "perf" ? Perf.icon : k === "battery" ? Battery.icon : "";
     }

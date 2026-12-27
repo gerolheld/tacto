@@ -20,7 +20,7 @@ Scope {
     readonly property string raw: Quickshell.env("XDG_RUNTIME_DIR") + "/tacto-shot" + (Env.sandbox ? "-box" : "") + ".ppm"
     readonly property string dir: Env.sandbox ? Env.stateDir + "/shots" : Env.expand(Settings.v.shot_dir)
     // О размере окна, который меняли мышью, Hyprland не сообщает: перед выбором спрашиваем заново
-    Connections { target: Ctl; function onShot(k) { Hyprland.refreshToplevels(); root.kind = k; const wait = Ctl.panel !== ""; Ctl.close(); delay.interval = wait ? Motion.ms(420) : 1; root.stage = ""; delay.restart(); } }
+    Connections { target: Ctl; function onShot(k) { Hyprland.refreshToplevels(); root.kind = k; delay.interval = Ctl.leaving(); Ctl.close(); root.stage = ""; delay.restart(); } }
     Timer { id: delay; onTriggered: { root.screen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]; grim.exec(["grim", "-t", "ppm", "-o", root.screen.name, root.raw]); } }
     Process { id: grim; onExited: code => { if (code !== 0) { Env.run(["notify-send", "-a", L.t("Снимок"), L.t("Снимок не получился"), L.t("Программа grim не ответила")]); return; } root.turn++; root.saved = false; root.stage = "pick"; if (root.kind === "screen") all.start(); } }
     Timer { id: all; interval: 60; onTriggered: root.take(Qt.rect(0, 0, root.screen.width, root.screen.height)) }

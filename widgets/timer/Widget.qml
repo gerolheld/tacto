@@ -16,7 +16,7 @@ Widget {
         onScrolled: d => { Countdown.setTotal(Countdown.total + d * 60); Sfx.play("tick"); }
         DotGrid {
             anchors.centerIn: parent; circle: true; onColor: root.ink; offColor: root.off; accentColor: root.mark; cols: 25; rows: 25; cell: (Math.min(face.width, face.height) - 18) / 25; duration: Motion.normalMs
-            frame: { const g = Dots.grid(25, 25); Dots.ring(g, 25, 11, 2, Countdown.done ? 1 : Countdown.running ? Countdown.progress : Math.min(1, Countdown.total / 3600), Countdown.done ? 3 : 1, 0.13); const m = Math.floor(Countdown.left / 60); if (Countdown.left >= 600) Dots.centered(g, 25, 25, String(m), 9, 1); else Dots.centered(g, 25, 25, m + ":" + String(Countdown.left % 60).padStart(2, "0"), 9, Countdown.done ? 3 : 1); if (!Countdown.running && !Countdown.done) Dots.art(g, 25, 25, ["r  ", "rr ", "rrr", "rr ", "r  "], 11, 18); return g; }
+            frame: { const g = Dots.grid(25, 25); Dots.dial(g, Countdown.left, Countdown.done ? 1 : Countdown.running ? Countdown.progress : Math.min(1, Countdown.total / 3600), Countdown.done ? 3 : 1); const m = Math.floor(Countdown.left / 60); if (Countdown.left >= 600) Dots.centered(g, 25, 25, String(m), 9, 1); else Dots.centered(g, 25, 25, m + ":" + String(Countdown.left % 60).padStart(2, "0"), 9, Countdown.done ? 3 : 1); if (!Countdown.running && !Countdown.done) Dots.art(g, 25, 25, ["r  ", "rr ", "rrr", "rr ", "r  "], 11, 18); return g; }
         }
     }
     Column {

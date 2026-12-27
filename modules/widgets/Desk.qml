@@ -32,7 +32,7 @@ PanelWindow {
     Variants { id: spots; model: win.whole ? [] : Widgets.list; Region { required property var modelData; x: grid.x + modelData.x * grid.step; y: grid.y + modelData.y * grid.step; width: grid.px(modelData.w); height: grid.px(modelData.h) } }
     Item { id: all; anchors.fill: parent }
     // Курсор над столом. Слушает само окно: соседние слои до отдельного элемента наведение не пропускают
-    Eye { id: eye; parent: win.contentItem }
+    Eye { id: eye; parent: win.contentItem; Component.onCompleted: if (win.screen.name === "tacto-test") Probe.add("desk", win.contentItem) }
     // Пока кнопка зажата, наведение молчит: крутят громкость, а фон стоит и потом прыгает
     Item { anchors.fill: parent; z: 999; PointHandler { target: null; onPointChanged: if (active) Widgets.see(eye, point.position.x, point.position.y) } }
     readonly property real dock: Settings.v.dock_on && Settings.v.dock_hide !== "always" ? Settings.v.dock_size * 1.36 + 7 : 0     // док стоит на пустом столе
@@ -98,16 +98,19 @@ PanelWindow {
         // Сколько четвертей ячейки у каждого края закрыто
         readonly property bool sized: win.width > 100 && win.height > 100
         function shut(n, off) { return Math.max(0, Math.ceil((n + gap * 0.4 - off) / step * 4) / 4); }
-        Binding { target: Widgets; property: "edge"; when: grid.sized; value: ({ l: grid.shut(Place.left_, grid.x), t: grid.shut(Place.top_, grid.y), r: grid.shut(Place.right_, grid.x), b: grid.shut(Math.max(Place.bottom_, win.dock), grid.y), low: grid.shut(Place.bottom_, grid.y) }) }
+        Binding { target: Widgets; property: "edge"; when: grid.sized && grid.chief; value: ({ l: grid.shut(Place.left_, grid.x), t: grid.shut(Place.top_, grid.y), r: grid.shut(Place.right_, grid.x), b: grid.shut(Math.max(Place.bottom_, win.dock), grid.y), low: grid.shut(Place.bottom_, grid.y) }) }
         // Где начиналась прежняя сетка, поменьше
         // Расстановка на все экраны одна, поэтому место ей считает только самый большой
         readonly property bool chief: Quickshell.screens.reduce((a, c) => c.width * c.height > a.width * a.height ? c : a, Quickshell.screens[0] ?? win.modelData).name === win.modelData.name
         readonly property bool old: sized && chief && !Settings.v.widgets_whole
         onOldChanged: if (old) Qt.callLater(widen)
         function widen() { if (!old) return; const at = (a, b, all) => { const f = all - a - b - gap * 2, n = Math.max(1, Math.floor((f + gap) / step * 4) / 4); return a + gap + (f - px(n)) / 2; }; Widgets.cols = cols; Widgets.rows = rows; Widgets.widen((at(Place.left_, Place.right_, win.width) - x) / step, (at(Place.top_, Place.bottom_, win.height) - y) / step); }
-        onColsChanged: if (win.width > 100) Widgets.cols = cols
-        onRowsChanged: if (win.height > 100) Widgets.rows = rows
-        Component.onCompleted: { if (win.width > 100) { Widgets.cols = cols; Widgets.rows = rows; } if (old) Qt.callLater(widen); }
+        function lead() { if (sized && chief) { Widgets.cols = cols; Widgets.rows = rows; } }
+        onColsChanged: lead()
+        onRowsChanged: lead()
+        onSizedChanged: lead()
+        onChiefChanged: lead()
+        Component.onCompleted: { lead(); if (old) Qt.callLater(widen); }
 
         // Перенос выбранных
         property bool dragging: false

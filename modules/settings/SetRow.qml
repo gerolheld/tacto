@@ -17,8 +17,11 @@ Item {
     readonly property bool wide: it.t === "string" || it.t === "enum" && it.o.length > 3
     width: parent ? parent.width : 400
     readonly property bool many: it.t === "enum" && it.o.length > 6      // в одну строку не влезут: кнопки ложатся под подпись
-    implicitHeight: Math.max(58, texts.implicitHeight + 22) + (many ? ctl.height + 6 : stacked ? 46 : 0)
-    readonly property bool stacked: many || width < 520 && it.t !== "bool"
+    implicitHeight: Math.max(58, texts.implicitHeight + 22) + (many ? ctl.height + 6 : stacked ? Math.max(46, ctl.height + 8) : 0)
+    // Подписи должно остаться место хотя бы на пару слов в строке: крупный текст и длинный выбор съедали его целиком
+    readonly property bool stacked: many || it.t !== "bool" && (width < 520 || need_ > width - Theme.l * 3 - back.width - 170 * Settings.v.look_fontScale)
+    property real need_: 0           // сколько хочет выбор в одну строку. Присваиваем после раскладки, иначе высота строки ждёт сама себя
+    Binding { target: root; property: "need_"; value: (ctl.item as Choice)?.need ?? 0; delayed: true }
     enabled: !off
     function fmt(v) { const d = it.step < 0.1 ? 2 : it.step < 1 ? 1 : 0; return Number(v).toFixed(d).replace(".", L.lang === "en" || L.lang === "zh" ? "." : ",") + (it.u ? (it.u === "×" || it.u === "%" ? "" : " ")  + L.t(it.u) : ""); }
     function flash() { glow.restart(); }
@@ -56,12 +59,12 @@ Item {
         id: slider
         Row {
             spacing: Theme.m
-            Txt { text: root.fmt(s.shown); kind: "mono"; dim: true; width: 72; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter }
-            Slider { id: s; width: root.stacked ? root.width - 160 : Math.min(260, root.width * 0.36); thick: 34; from: root.it.min; to: root.it.max; step: root.it.step; value: root.val; onMoved: v => Settings.set(root.key, v) }
+            Txt { id: num; text: root.fmt(s.shown); kind: "mono"; dim: true; width: Math.max(72, Math.ceil(Math.max(lo.advanceWidth, hi.advanceWidth)) + 2); TextMetrics { id: lo; font: num.font; text: root.fmt(root.it.min) } TextMetrics { id: hi; font: num.font; text: root.fmt(root.it.max) } horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter }
+            Slider { id: s; width: root.stacked ? root.width - 88 - num.width : Math.min(260, root.width * 0.36); thick: 34; from: root.it.min; to: root.it.max; step: root.it.step; value: root.val; onMoved: v => Settings.set(root.key, v) }
         }
     }
-    Component { id: choice; Choice { options: root.key === "bar.side" ? Place.sides : root.it.o; value: root.val; onPicked: v => Settings.set(root.key, v) } }
+    Component { id: choice; Choice { room: root.width - Theme.l * 2; options: root.key === "bar.side" ? Place.sides : root.it.o; value: root.val; onPicked: v => Settings.set(root.key, v) } }
     Component { id: flow; Flow { width: root.width - Theme.l * 2; spacing: 6; Repeater { model: root.it.o; Btn { required property var modelData; size: 34; text: L.t(modelData[1]); look: root.val === modelData[0] ? "solid" : "plain"; onClicked: Settings.set(root.key, modelData[0]) } } } }
     Component { id: field; Field { width: Math.min(280, root.width * 0.42); text: root.val; hint: root.it.d || L.t("Не задано"); onAccepted: t => Settings.set(root.key, t); input.onActiveFocusChanged: if (!input.activeFocus && text !== root.val) Settings.set(root.key, text) } }
-    Component { id: color_; ColorPick { value: root.val || String(Theme.want.accent); onPicked: c => Settings.set(root.key, c) } }
+    Component { id: color_; ColorPick { room: root.width - Theme.l * 2; value: root.val || String(Theme.want.accent); onPicked: c => Settings.set(root.key, c) } }
 }

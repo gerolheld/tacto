@@ -17,13 +17,13 @@ Source {
     wide: Component { Row { spacing: Theme.m; leftPadding: Theme.s; rightPadding: Theme.s; AppIcon { cls: "discord"; size: 24; anchors.verticalCenter: parent.verticalCenter } Txt { anchors.verticalCenter: parent.verticalCenter; text: L.t("Разговор в Discord"); strong: true } } }
     card: Component {
         Item {
-            implicitWidth: 360; implicitHeight: 158
+            implicitWidth: 360; implicitHeight: Discord.micOff ? 158 : 102
             AppIcon { cls: "discord"; size: 40 }
             Txt { x: 54; text: L.t("Разговор в Discord"); strong: true; font.pixelSize: Theme.tL }
             SwapTxt { x: 54; y: 24; width: 240; height: 18; text: Discord.micOff ? L.t("Микрофон заглушён") : L.t("Тебя слышно"); dim: true; pixelSize: Theme.tS }
             Txt { anchors.right: parent.right; text: Players.time(root.secs); kind: "mono"; font.pixelSize: Theme.tL }
             Row { y: 58; spacing: Theme.s; Btn { size: 44; width: 220; icon: Discord.micOff ? "mic" : "micOff"; text: Discord.micOff ? L.t("Включить микрофон") : L.t("Заглушить"); look: Discord.micOff ? "accent" : "solid"; onClicked: Discord.toggleMic() } Btn { size: 44; text: L.t("Открыть"); onClicked: Discord.open() } }
-            Txt { y: 114; width: parent.width; wrapMode: Text.Wrap; text: L.t("Собеседники тебя не слышат, но значок микрофона внутри Discord не меняется"); faint: true; font.pixelSize: Theme.tS }
+            Txt { y: 114; visible: opacity > 0.01; opacity: Discord.micOff ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.normalMs) } } width: parent.width; wrapMode: Text.Wrap; text: L.t("Собеседники тебя не слышат, но значок микрофона внутри Discord не меняется"); faint: true; font.pixelSize: Theme.tS }
         }
     }
 }

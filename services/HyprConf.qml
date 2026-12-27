@@ -60,8 +60,9 @@ Singleton {
     }
     property string _turn: ""
     // Размытие за стеклом. Порог прозрачности не даёт размыть пустые места больших окон и мягкие тени.
+    // Окна во весь экран целиком лежат на вуали, а светлая вуаль тоньше четверти: им порог ниже.
     // У виджетов порог выше: тень под точками «Роя» это не стекло
-    readonly property string glass: [["tacto-glass", "bar|island|dock|quick|notifs|osd|launcher|clip|emoji|power|confirm|dash", 0.25], ["tacto-glass-desk", "widgets", 0.6]]
+    readonly property string glass: [["tacto-glass", "bar|island|dock|notifs|osd", 0.25], ["tacto-glass-pane", "quick|launcher|clip|emoji|power|confirm|dash", 0.08], ["tacto-glass-desk", "widgets", 0.6]]
         .map(r => "hl.layer_rule({ name = '" + r[0] + "', match = { namespace = '^tacto-(" + r[1] + ")$' }, blur = " + Theme.frosted + ", ignore_alpha = " + r[2] + " })").join("; ")
     property string _glass: ""
     property var _was: ({})      // снимок живых значений под наложением

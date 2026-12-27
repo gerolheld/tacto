@@ -82,8 +82,25 @@ function S.step(d)
     if not k or k == from then S.edge(d); return end
     aim(from, k, d); hl.dispatch(hl.dsp.focus({ workspace = to(k) }))
 end
+-- Окно в фокусе, которого не видно. Пока обзор держит клавиатуру, Hyprland не снимает фокус с окна прежнего стола,
+-- и на пустом столе Super+Q закрыло бы его вслепую
+function S.blind() local a = hl.get_active_window(); return a ~= nil and a.workspace ~= nil and not a.workspace.visible end
+-- Действие с окном в фокусе. Обзор накрыл экран: «закрыть» относится к окну, выбранному в нём
+function S.mind(what, act)
+    if what == "close" then for _, l in ipairs(hl.get_layers()) do if l.namespace == "tacto-overview" then hl.dispatch(hl.dsp.event("tacto-close")); return end end end
+    if not S.blind() then hl.dispatch(act) end
+end
+-- Обзор закрыли на пустом столе: снять фокус с окна другого стола можно только переходом, поэтому туда и обратно, за один кадр
+function S.bare()
+    local a, w = hl.get_active_window(), hl.get_active_workspace()
+    if not a or not w or w.special or w.windows > 0 or not a.workspace or key(a.workspace) == key(w) then return end
+    local k, l, c = key(w), S.list(), hl.get_cursor_pos(); local by = l[1] ~= k and l[1] or l[2] or key(a.workspace)
+    hl.dispatch(hl.dsp.focus({ workspace = to(by) })); hl.dispatch(hl.dsp.focus({ workspace = to(k) }))
+    if c then hl.dispatch(hl.dsp.cursor.move({ x = c.x, y = c.y })) end
+end
 -- Перейти и унести окно с собой
 function S.carry(d)
+    if S.blind() then return end
     local k, from = S.near(d)
     if not k or k == from then S.edge(d); return end
     aim(from, k, d); hl.dispatch(hl.dsp.window.move({ workspace = to(k) }))
@@ -111,8 +128,26 @@ end
 function S.slideRoll(down) S.slide((down and 1 or -1) * S.wheel) end
 -- Ширина столбца: по кругу треть, половина, две трети, весь экран
 function S.widen(d) if S.taped() then hl.dispatch(hl.dsp.layout("colresize " .. (d > 0 and "+" or "-") .. "conf")) end end
--- Новая ширина сразу всем столбцам этого стола
-function S.even(k) if S.taped() then hl.dispatch(hl.dsp.layout("colresize all " .. k)) end end
+-- Новая ширина сразу всем столбцам этого стола. Выбранное окно могло уехать за край: подводим ленту к нему.
+-- Hyprland слушает только стол с фокусом, поэтому остальные запоминаем и правим, когда на них придут
+local late = {}
+function S.even(k)
+    for _, w in ipairs(hl.get_workspaces()) do if w.tiled_layout == "scrolling" and not w.special then late[key(w)] = k end end
+    S.catch()
+end
+function S.catch()
+    local w, a = hl.get_active_workspace(), hl.get_active_window(); local k = w and late[key(w)]
+    if not k or not S.taped() then return end
+    if w.windows == 0 then late[key(w)] = nil; return end
+    if not a or not a.workspace or key(a.workspace) ~= key(w) then return end      -- фокуса на столе ещё нет: поймаем, когда придёт
+    late[key(w)] = nil
+    -- В фокусе плавающее окно (например, сами настройки): лента слушает только своё, поэтому на миг отдаём фокус ей
+    local t, warp; if a.floating then for _, x in ipairs(w:get_windows()) do if not x.floating and (not t or x.focus_history_id < t.focus_history_id) then t = x end end; if not t then return end end
+    if t then warp = hl.get_config("cursor.no_warps"); hl.config({ cursor = { no_warps = true } }); hl.dispatch(hl.dsp.focus({ window = t })) end
+    hl.dispatch(hl.dsp.layout("colresize all " .. k)); hl.dispatch(hl.dsp.layout("fit_into_view"))
+    if t then hl.dispatch(hl.dsp.focus({ window = a })); hl.config({ cursor = { no_warps = warp } }) end
+end
+if hl.on then pcall(hl.on, "window.active", function() if next(late) then hl.timer(S.catch, { timeout = 1, type = "oneshot" }) end end) end
 
 -- Сочетания «на соседний стол» из файлов пользователя переводим на общий путь. Клавиши остаются теми же
 function S.adopt(K)
@@ -122,6 +157,8 @@ function S.adopt(K)
             local f = function() (carry and S.carry or S.step)(d) end
             if wheel then local down = wheel == "down"; d = down and 1 or -1; f = function() (carry and S.rollCarry or S.roll)(down) end end
             K.swap(b, f, carry and (d > 0 and "Окно на следующий стол" or "Окно на предыдущий стол") or (d > 0 and "Следующий стол" or "Предыдущий стол"))
+        elseif b.own and b.keys and K.alone(b) then
+            local act, what = b.act, b.own; K.wrap(b, function() S.mind(what, act) end)
         end
     end
 end

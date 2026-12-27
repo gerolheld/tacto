@@ -36,7 +36,7 @@ Widget {
                 HoverHandler { id: over }
                 DotGrid {
                     id: tube
-                    cols: Math.max(3, Math.min(7, Math.floor(th.width / 9))); cell: 8.5; rows: Math.max(4, Math.floor((th.height - 40) / 8.5)); anchors.horizontalCenter: parent.horizontalCenter; touch: root.alive; onColor: root.ink; offColor: root.off; accentColor: root.mark; duration: Motion.slowMs
+                    cell: Math.max(3, Math.min(8.5, (th.height - 38) / 4)); cols: Math.max(3, Math.min(7, Math.floor(th.width / (cell + 0.5)))); rows: Math.max(4, Math.floor((th.height - 40) / 8.5)); anchors.horizontalCenter: parent.horizontalCenter; touch: root.alive; onColor: root.ink; offColor: root.off; accentColor: root.mark; duration: Motion.slowMs
                     readonly property int lvl: Math.max(1, Math.round((th.t.val - 20) / 80 * rows))
                     readonly property int mem: Math.max(1, Math.min(rows, Math.round((th.t.peak - 20) / 80 * rows)))
                     readonly property int red: Math.round((th.hot - 20) / 80 * rows)

@@ -3,6 +3,7 @@
  "set": {
   "look.style": "nothing",
   "look.glass": "red",
+  "look.glassBase": "red",
   "look.glassSaved": [],
   "look.glassDensity": 1,
   "look.presetPrev": {},
@@ -15,6 +16,7 @@
   "look.dotHeads": true,
   "look.radius": 1,
   "look.hardware": true,
+  "look.glitchBase": "neon",
   "look.glitchPal": "neon",
   "look.glitchSaved": [],
   "look.glitch": true,

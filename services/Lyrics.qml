@@ -24,7 +24,7 @@ Singleton {
     onWantChanged: _look()
     onKeyChanged: _look()
     function _look() {
-        if (key === _for && (state !== "net" || !want)) return;
+        if (on && key === _for && (state !== "net" || !want)) return;
         lines = []; line = -1; _for = ""; later.stop();
         if (!want) { state = ""; return; }
         if (_kept[key]) { _take(_kept[key]); return; }

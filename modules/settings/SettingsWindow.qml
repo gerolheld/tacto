@@ -22,6 +22,9 @@ FloatingWindow {
     property string query: ""
     readonly property var hits: Launch.settingsFor(query)
     property int sel: 0
+    readonly property bool tight: width < 640       // плитку Hyprland сжимает меньше нашего предела: меню сворачивается в значки
+    property bool wideMenu: false
+    onTightChanged: wideMenu = false
 
     function openHit(h) { Ctl.settingsKey = ""; Ctl.settingsPage = h.page; Ctl.settingsKey = h.k; search.text = ""; query = ""; if (h.k && page === h.page) goKey.restart(); }
     // Открыты на другом столе, а позвали с этого: окно приходит сюда со всем, что в нём набрано
@@ -32,6 +35,11 @@ FloatingWindow {
     onPageChanged: { scroll.scrollTo(0, true); goKey.restart(); Glitch.hit(page_, 0.8, 140); }
     Component.onCompleted: goKey.restart()
     Timer { id: goKey; interval: 260; onTriggered: win._reveal() }
+    // С клавиатуры: страница, меню и найденное едут за выбранным
+    readonly property Item focused: desk_.Window.activeFocusItem
+    onFocusedChanged: if (Ui.keyboard && focused) Qt.callLater(_follow)
+    function _follow() { for (let i = focused; i; i = i.parent) { if (i === scroll.holder) { scroll.reveal(focused, 60); return; } if (i === navs.holder) { navs.reveal(focused, 40); return; } } }
+    onSelChanged: { const y = sel * 52; if (y < found.target) found.scrollTo(y); else if (y + 52 > found.target + found.height) found.scrollTo(y + 52 - found.height); }
     function _find(it, name) { if (it.objectName === name) return it; for (const c of it.children) { const r = _find(c, name); if (r) return r; } return null; }
     function _reveal() {
         if (!Ctl.settingsKey) return;
@@ -44,8 +52,8 @@ FloatingWindow {
     }
 
     Item {
-        id: top
-        anchors.fill: parent
+        id: desk_
+        anchors.fill: parent; Component.onCompleted: Probe.add("settings", desk_)
         focus: true
         Keys.onPressed: e => {
             if (e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab) Ui.keyboard = true;
@@ -55,11 +63,12 @@ FloatingWindow {
         // Разделы
         Rectangle {
             id: side
-            width: Math.max(210, Math.min(270, win.width * 0.25)); height: parent.height; color: Theme.bar
+            width: win.tight && !win.wideMenu ? 56 : Math.max(210, Math.min(270, win.width * 0.25)); height: parent.height; color: Theme.bar; z: 5; clip: win.tight
+            Behavior on width { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutCubic } }
             Rectangle { anchors.right: parent.right; width: Theme.lineW; height: parent.height; color: Theme.line }
             Field {
                 id: search
-                x: Theme.m; y: Theme.m; width: parent.width - Theme.m * 2; icon: "search"; hint: L.t("Найти настройку")
+                x: win.tight ? Theme.s : Theme.m; y: Theme.m; width: parent.width - x * 2; icon: "search"; hint: L.t("Найти настройку"); input.onActiveFocusChanged: if (win.tight) win.wideMenu = input.activeFocus
                 onEdited: t => { win.query = t; win.sel = 0; }
                 onAccepted: if (win.hits.length) win.openHit(win.hits[Math.min(win.sel, win.hits.length - 1)])
                 input.Keys.onDownPressed: win.sel = Math.min(win.hits.length - 1, win.sel + 1)
@@ -85,7 +94,7 @@ FloatingWindow {
                         y: mark.value - stretch * 0.3; height: 36 + stretch * 0.6
                         readonly property real stretch: Math.min(30, Math.abs(mark.velocity) * 0.02)
                         Trail { upright: true; by: mark.velocity * 0.008; most: 9 }
-                        Spring { id: mark; to: nav.ys[nav.cur]; eps: 0.05 }
+                        Spring { id: mark; to: nav.ys[nav.cur] ?? 0; eps: 0.05 }
                     }
                     Repeater {
                         model: Schema.groups.filter(g => g[0])
@@ -100,7 +109,7 @@ FloatingWindow {
                             readonly property bool on: nav.cur === index
                             x: Theme.s; y: nav.ys[index]; width: nav.width - Theme.s * 2; height: 36; radius: Theme.pill(36)
                             color: Theme.clear; hoverColor: on ? Theme.clear : Theme.card; downColor: hoverColor; ripple: !on
-                            onClicked: Ctl.settingsPage = modelData.id
+                            onClicked: { Ctl.settingsPage = modelData.id; win.wideMenu = false; }
                             Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; name: ni.modelData.i; size: 20; color: ni.on ? Theme.inkSolid : Theme.text }
                             Txt { x: 44; width: parent.width - 54; anchors.verticalCenter: parent.verticalCenter; text: L.t(ni.modelData.n); strong: ni.on; color: ni.on ? Theme.inkSolid : Theme.text; Behavior on color { ColorAnimation { duration: Motion.ms(Motion.normalMs) } } }
                         }
@@ -130,12 +139,13 @@ FloatingWindow {
         // Страница
         Scroller {
             id: scroll
-            anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom }
+            anchors { left: parent.left; leftMargin: win.tight ? 56 : side.width; right: parent.right; top: parent.top; bottom: parent.bottom }
             contentHeight: page_.height + Theme.xl * 2
             Column {
                 id: page_
-                x: Math.max(Theme.xl, (scroll.width - width) / 2); y: 28
-                width: Math.min(820, scroll.width - Theme.xl * 2); spacing: 18      // верх страницы не зависит от темы: стиль меняют прямо здесь, и карточки не должны уезжать из-под мыши
+                readonly property real edge: win.tight ? Theme.m : Theme.xl
+                x: Math.max(edge, (scroll.width - width) / 2); y: 28
+                width: Math.min(820, scroll.width - edge * 2); spacing: 18      // верх страницы не зависит от темы: стиль меняют прямо здесь, и карточки не должны уезжать из-под мыши
                 Item {
                     width: parent.width; height: 58
                     SwapTxt { width: parent.width - resetBtn.width; text: L.t(win.info.n); kind: "head"; pixelSize: Theme.tXl; height: 32 }

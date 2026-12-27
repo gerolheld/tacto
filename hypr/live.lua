@@ -69,21 +69,23 @@ pcall(function() hl.gesture({ fingers = 4, direction = "up", action = function()
 local more = {}
 for _, m in ipairs({ " + ALT + ", " + CONTROL + ", " + SHIFT + CONTROL + ", " + SHIFT + ALT + " }) do more[m] = not K or K.has(M .. m .. digit(1)) end
 
+-- Унести окно в фокусе, но только если его видно: последнему назначенному действию добавляем эту проверку
+local function sighted() local b = K and S and K.all[#K.all]; if b then local act = b.act; K.wrap(b, function() S.mind("move", act) end) end end
 -- Цифры: рабочие столы. С Alt и Ctrl всё остаётся как было.
 for d = 1, 10 do
     local k = digit(d % 10)
     put(M .. " + " .. k, "Стол " .. d, hl.dsp.focus({ workspace = d }))
-    put(M .. " + SHIFT + " .. k, "Перенести окно на стол " .. d, hl.dsp.window.move({ workspace = d }))
+    put(M .. " + SHIFT + " .. k, "Перенести окно на стол " .. d, hl.dsp.window.move({ workspace = d })); sighted()
 end
 
 -- Файлы пользователя могут знать только первые столы. Остальным те же сочетания: перейти, унести окно с собой, отправить окно.
 -- Занятое не трогаем
 for d = 4, 10 do
-    local function also(m, what, act) local k = M .. m .. digit(d % 10); if more[m] and not (K and K.has(k)) then put(k, what .. d, act) end end
+    local function also(m, what, act, move) local k = M .. m .. digit(d % 10); if more[m] and not (K and K.has(k)) then put(k, what .. d, act); if move then sighted() end end end
     also(" + ALT + ", "Стол ", hl.dsp.focus({ workspace = d }))
     also(" + CONTROL + ", "Стол ", hl.dsp.focus({ workspace = d }))
-    also(" + SHIFT + CONTROL + ", "Перенести окно на стол ", hl.dsp.window.move({ workspace = d }))
-    also(" + SHIFT + ALT + ", "Отправить окно на стол ", hl.dsp.window.move({ workspace = d, follow = false }))
+    also(" + SHIFT + CONTROL + ", "Перенести окно на стол ", hl.dsp.window.move({ workspace = d }), true)
+    also(" + SHIFT + ALT + ", "Отправить окно на стол ", hl.dsp.window.move({ workspace = d, follow = false }), true)
 end
 
 -- Лупа: Super и клавиша «=» без Shift, обратно Super и «-», если эти клавиши свободны

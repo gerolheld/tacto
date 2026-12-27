@@ -26,6 +26,6 @@ Singleton {
     // приносит чужую раскладку, и после неё сбивались язык и его значок
     function use(e, type) {
         recent = [e].concat(recent.filter(x => x[0] !== e[0])).slice(0, 27); keep.setText(JSON.stringify(recent));
-        Env.run(["sh", "-c", "printf %s \"$0\" | wl-copy" + (type ? "; sleep 0.18; hyprctl eval \"local w = hl.get_active_window(); if w then hl.dispatch(hl.dsp.send_shortcut({ mods = '$1', key = 'code:55', window = 'activewindow' })) end\"" : ""), e[0], _shell(Hypr.active?.lastIpcObject?.class) ? "CTRL SHIFT" : "CTRL"]);
+        Env.run(["sh", "-c", "printf %s \"$0\" | wl-copy" + (type ? "; sleep 0.18; hyprctl eval \"local w = hl.get_active_window(); if w then hl.dispatch(hl.dsp.send_shortcut({ mods = '$1', key = 'code:55', window = 'activewindow' })) end\"; [ \"$3\" -lt 1 ] || hyprctl --batch \"switchxkblayout $2 next ; switchxkblayout $2 $3\"" : ""), e[0], _shell(Hypr.active?.lastIpcObject?.class) ? "CTRL SHIFT" : "CTRL", Hypr._main, String(Hypr.layouts.indexOf(Hypr.layout))]);
     }
 }

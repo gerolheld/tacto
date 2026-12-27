@@ -8,10 +8,12 @@ import qs.core
 Singleton {
     id: root
     readonly property var all: Hyprland.workspaces.values
+    // Номер стола. Незнакомый стол Quickshell заводит с номером -1, настоящий тогда виден только по имени
+    function num(w) { return w.id > 0 ? w.id : /^\d+$/.test(w.name) ? Number(w.name) : 0; }
     readonly property var keys: {
-        const ids = all.filter(x => x.id > 0).map(x => x.id), top = Math.max(Settings.v.bar_wsCount, ...ids), out = [];
+        const ids = all.map(num).filter(n => n > 0), top = Math.max(Settings.v.bar_wsCount, ...ids), out = [];
         for (let i = 1; i <= top; i++) if (i <= Settings.v.bar_wsCount || ids.includes(i)) out.push(String(i));
-        all.filter(x => x.id < 0 && !x.name.startsWith("special") && (x.toplevels.values.length || x.focused)).forEach(x => out.push(x.name));
+        all.filter(x => !num(x) && !x.name.startsWith("special") && (x.toplevels.values.length || x.focused)).forEach(x => out.push(x.name));
         return out;
     }
     readonly property string current: { const f = Hyprland.focusedWorkspace; return !f ? "" : f.id > 0 ? String(f.id) : f.name; }

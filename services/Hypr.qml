@@ -25,7 +25,9 @@ Singleton {
     function tiled(ws) { return !!ws && Hyprland.toplevels.values.some(t => t.workspace === ws && (t.lastIpcObject?.floating === false || (t.lastIpcObject?.fullscreen ?? 0) > 0)); }
     readonly property var windows: Hyprland.toplevels.values
     // Настоящий полный экран. Развёрнутое окно (Super+D) сюда не входит, а hasFullscreen у стола его считает
-    function filled(ws) { return !!ws && Hyprland.toplevels.values.some(t => t.workspace === ws && (t.lastIpcObject?.fullscreen ?? 0) >= 2); }
+    // В ленте такое окно может уйти за край, на экране остаётся полоска в отступ: тогда оно ничего не закрывает
+    function filled(ws) { return !!ws && Hyprland.toplevels.values.some(t => t.workspace === ws && (t.lastIpcObject?.fullscreen ?? 0) >= 2 && onScreen(t.lastIpcObject, ws.monitor)); }
+    function onScreen(o, m) { if (!m || !o?.at || !o.size) return true; const w = m.width / (m.scale || 1), x = o.at[0] - m.x; return x < w - 40 && x + o.size[0] > 40; }
     function dispatch(lua) { Hyprland.dispatch(lua); }
     function evalLua(lua) { Quickshell.execDetached(["hyprctl", "eval", lua]); }
     function goto(name) { dispatch("hl.dsp.focus({ workspace = " + (typeof name === "number" ? name : "'" + name + "'") + " })"); }
@@ -75,11 +77,14 @@ Singleton {
     // Виртуальные клавиатуры (wtype, экранная) на миг становятся главными и приносят свою раскладку. На язык они не влияют
     property string _main: ""
     function _virtual(name) { return name.startsWith("hl-virtual-keyboard"); }
-    function refreshKeys() { devices.running = true; }
+    // Спросили, пока прошлый ответ ещё идёт: он может быть уже старым, спрашиваем ещё раз
+    property bool _again: false
+    function refreshKeys() { if (devices.running) _again = true; else devices.running = true; }
     Process {
         id: devices
         running: true
         command: ["hyprctl", "devices", "-j"]
+        onExited: if (root._again) { root._again = false; Qt.callLater(root.refreshKeys); }
         stdout: StdioCollector {
             onStreamFinished: {
                 let o; try { o = JSON.parse(text); } catch (e) { return; }
@@ -96,15 +101,16 @@ Singleton {
     Connections {
         target: Hyprland
         function onRawEvent(e) {
-            if (e.name === "activelayout") { const p = e.data.split(","); if (root._virtual(p[0])) return; root.keymapName = p[p.length - 1]; root.refreshKeys(); }
+            if (e.name === "activelayout") { const p = e.data.split(","); if (root._virtual(p[0])) return; root.keymapName = p[p.length - 1]; const c = root._code(root.keymapName); if (root.layouts.includes(c)) root.layout = c; root.refreshKeys(); }
             else if (e.name === "submap") root.submap = e.data;
             else if (e.name === "activespecial") root.special = e.data.split(",")[0].replace(/^special:?/, "") || (e.data.startsWith("special") ? L.t("особый") : "");
             else if (["openwindow", "closewindow", "movewindow", "windowtitle", "fullscreen", "changefloatingmode", "activewindow"].includes(e.name)) late.restart();
         }
     }
     Timer { id: late; interval: 60; onTriggered: Hyprland.refreshToplevels() }
+    // Столы Quickshell узнаёт сам. refreshWorkspaces() здесь опережал его, пустые столы терялись, а потом появлялись двойниками с номером -1
     // После перезагрузки окна уже известны. Прежняя копия ещё мгновение подписана на них и сыплет в журнал, даём ей уйти
     Timer { id: first; interval: 400; onTriggered: root._ask() }
-    function _ask() { Hyprland.refreshToplevels(); Hyprland.refreshWorkspaces(); }
+    function _ask() { Hyprland.refreshToplevels(); }
     Component.onCompleted: Hyprland.toplevels.values.length ? first.start() : _ask()
 }

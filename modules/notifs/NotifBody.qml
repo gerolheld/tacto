@@ -29,14 +29,15 @@ Item {
             Txt { id: when; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: L.ago(root.n.time, Math.max(root.now, root.n.time)); faint: true; font.pixelSize: Theme.tS }
         }
         Txt { visible: root.showApp; width: parent.width; text: root.n.title; strong: true }
-        Txt { visible: text !== ""; width: parent.width - root.reserve; text: root.n.body.replace(/<[^>]+>/g, ""); dim: true; wrapMode: Text.Wrap; maximumLineCount: root.lines; elide: Text.ElideRight }
+        Txt { visible: text !== ""; width: parent.width - root.reserve; text: Notifs.plain(root.n.body); dim: true; wrapMode: Text.Wrap; maximumLineCount: root.lines; elide: Text.ElideRight }
         Item {
             visible: root.n.image !== ""; width: parent.width; height: visible ? 116 : 0
             Rectangle { anchors.fill: parent; anchors.topMargin: Theme.xs; radius: Theme.radiusS; color: Theme.control; clip: true; Image { anchors.fill: parent; source: root.n.image; fillMode: Image.PreserveAspectCrop; sourceSize.width: 640; asynchronous: !String(source).startsWith("image:") } }
         }
         Flow {
+            id: acts
             visible: root.n.actions.length > 0; width: parent.width; spacing: Theme.s; topPadding: Theme.xs
-            Repeater { model: root.n.actions; Btn { required property var modelData; required property int index; text: modelData.text; size: 32; look: index ? "plain" : "solid"; onClicked: Notifs.act(root.n, modelData) } }
+            Repeater { model: root.n.actions; Btn { required property var modelData; required property int index; text: modelData.text; width: Math.min(implicitWidth, acts.width); size: 32; look: index ? "plain" : "solid"; onClicked: Notifs.act(root.n, modelData) } }
         }
     }
 }
