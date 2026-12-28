@@ -1,31 +1,29 @@
 # tacto
 
-> **English:** tacto is a desktop shell for Hyprland built with Quickshell: panel, island, dock, widgets, launcher, quick settings, notifications, lock screen, and a settings window for all of it. It needs Hyprland 0.57+ and Quickshell 0.3+; on Arch and derivatives the installer adds the packages. The interface speaks English, Russian, Ukrainian, Polish and Chinese.
->
-> **[Read the full README in English →](README.en.md)**
+**[Русский](README.ru.md)**
 
-Оболочка рабочего стола для Hyprland на Quickshell: панель, островок, док, виджеты, лаунчер, быстрые настройки, уведомления, блокировка и настройки всего этого мышью, без правки файлов.
+A desktop shell for Hyprland built with Quickshell: panel, island, dock, widgets, launcher, quick settings, notifications, lock screen, and a settings window for all of it, so you never have to edit files.
 
-![Рабочий стол](docs/img/ru-desktop.webp)
+![Desktop](docs/img/en-desktop.webp)
 
 | | |
 |---|---|
-| ![Тема «Глитч»](docs/img/ru-glitch.webp) | ![Светлая тема и живой фон](docs/img/ru-light.webp) |
-| ![Стекло и быстрые настройки](docs/img/ru-glass.webp) | ![Окно настроек](docs/img/ru-settings.webp) |
-| ![Обзор окон](docs/img/ru-overview.webp) | ![Тема «Пластилин»](docs/img/ru-clay.webp) |
-| ![Дашборд](docs/img/ru-dash.webp) | ![Правка виджетов](docs/img/ru-widgets.webp) |
+| ![Glitch theme](docs/img/en-glitch.webp) | ![Light theme with a live background](docs/img/en-light.webp) |
+| ![Glass style and quick settings](docs/img/en-glass.webp) | ![Settings window](docs/img/en-settings.webp) |
+| ![Window overview](docs/img/en-overview.webp) | ![Clay theme](docs/img/en-clay.webp) |
+| ![Dashboard](docs/img/en-dash.webp) | ![Editing widgets](docs/img/en-widgets.webp) |
 
-## Установка
+## Install
 
-Нужна система на основе Arch (Arch, CachyOS, EndeavourOS и другие) или любая другая, где уже стоят **Hyprland 0.57+** и **Quickshell 0.3+**.
+You need an Arch-based system (Arch, CachyOS, EndeavourOS and others), or any other system that already has **Hyprland 0.57+** and **Quickshell 0.3+**.
 
-Одной командой:
+One command:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/gerolheld/tacto/main/install.sh | bash
 ```
 
-Или спокойно: скачай, прочитай, посмотри план и только потом ставь.
+Or take your time: download it, read it, look at the plan, then install.
 
 ```bash
 curl -fsSL https://github.com/gerolheld/tacto/archive/refs/heads/main.tar.gz | tar xz
@@ -35,138 +33,138 @@ less install.sh
 ./install.sh
 ```
 
-Установщик сначала показывает, что сделает, и ждёт «да». Дальше он:
+The installer shows what it is going to do and waits for a yes. Then it:
 
-- ставит недостающие пакеты через `sudo pacman -S --needed` (только на Arch и производных, на остальных скажет, чего не хватает);
-- кладёт tacto в `~/.local/share/tacto` и ссылку на неё в `~/.config/quickshell/tacto`;
-- добавляет **одну строку** в конец твоего `~/.config/hypr/hyprland.lua`. Если настроек Hyprland ещё нет, предлагает готовый базовый конфиг;
-- показывает, какие сочетания клавиш у тебя уже заняты, и спрашивает, чьи оставить;
-- спрашивает, брать ли вид окон от tacto или оставить твой;
-- делает копию всего, что меняет, в `~/.config/tacto/backups`. Если что-то не получилось, возвращает как было.
+- installs missing packages with `sudo pacman -S --needed` (only on Arch and derivatives, elsewhere it tells you what is missing);
+- puts tacto in `~/.local/share/tacto` and links it from `~/.config/quickshell/tacto`;
+- adds **one line** to the end of your `~/.config/hypr/hyprland.lua`. If you have no Hyprland config yet, it offers a ready base config;
+- shows which shortcuts you already use and asks whose to keep;
+- asks whether to use the tacto window look or keep yours;
+- copies everything it changes to `~/.config/tacto/backups`. If something fails, it puts everything back.
 
-Запускать от своего имени, не через sudo. Повторный запуск ничего не портит, а испорченные файлы программы чинит.
+Run it as yourself, not with sudo. Running it again is safe and repairs damaged program files.
 
-Вслед за темой tacto переключает светлое и тёмное и у программ (GTK), терминал kitty она красит, только если ты сам подключишь её файл. Выключается в настройках: «Внешний вид» → «Красить терминал и GTK». При удалении возвращается то, что стояло раньше. Профиль питания при первом запуске остаётся таким, какой стоит в системе, дальше его меняют режимы производительности.
+tacto switches apps (GTK) between light and dark along with its own theme. It colors the kitty terminal only if you include its file yourself. You can turn this off in settings: Appearance → Color terminal and GTK. Uninstalling puts back what was set before. The power profile stays as your system had it on the first start; after that the performance modes change it.
 
-## Обновление
+## Update
 
 ```bash
 ~/.config/quickshell/tacto/update.sh
 ```
 
-Или кнопкой: `Super+Z` → «О системе» → «Проверить обновления». Сама tacto за обновлениями в сеть не ходит.
+Or use the button: `Super+Z` → About → Check for updates. tacto never looks for updates on its own.
 
-- Настройки, виджеты, пресеты и обои остаются как были. Если в новой версии меняется что-то по умолчанию, у тебя остаётся прежнее.
-- Если новой версии нужны ещё пакеты, она покажет список и поставит их через sudo.
-- Новое сочетание клавиш не отберёт клавишу, которая у тебя уже занята: оно подождёт в настройках.
-- Новая версия ложится в отдельную папку. Если она не запустилась, сразу возвращается прежняя вместе с настройками.
-- Вернуться самому: `~/.config/quickshell/tacto/update.sh --back`
+- Settings, widgets, presets and wallpapers stay as they were. If a new version changes a default, you keep the old value.
+- If the new version needs more packages, it lists them and installs them with sudo.
+- A new shortcut never takes a key you already use: it waits in settings.
+- The new version goes to its own folder. If it does not start, the previous one comes back right away, with your settings.
+- To go back yourself: `~/.config/quickshell/tacto/update.sh --back`
 
-## Удаление
+## Uninstall
 
 ```bash
 ~/.config/quickshell/tacto/uninstall.sh
 ```
 
-Убирает строку из `hyprland.lua`, ссылку и программу. Настройки по умолчанию остаются, `--purge` удалит и их. Пакеты не трогает.
+Removes the line from `hyprland.lua`, the link and the program. Settings stay by default, `--purge` removes them too. Packages are left alone.
 
-## Главные клавиши
+## Main shortcuts
 
-| Клавиши | Что делают |
+| Keys | Action |
 |---|---|
-| `Super+Z` | настройки |
-| `Super+R` | лаунчер: программы, окна, настройки, счёт, команды |
-| `Super+G`, ещё раз `Super+G` | обзор окон стола, обзор всех столов |
-| `Super+Y`, `Super+Alt+колесо` | лента окон, листать её вбок |
-| `Super+A` | быстрые настройки и уведомления |
-| `Super+X` | дашборд |
-| `Super+V`, `Super+.` | буфер обмена, эмодзи |
-| `Super+B`, `Super+I` | док, островок |
-| `Super+L`, `Super+Alt+C` | блокировка, меню питания |
-| `Print`, `Super+Print` | снимок области, всего экрана |
-| `Super+1…0`, с `Shift` | перейти на стол, перенести окно |
+| `Super+Z` | settings |
+| `Super+R` | launcher: apps, windows, settings, maths, commands |
+| `Super+G`, `Super+G` again | overview of this workspace, of all workspaces |
+| `Super+Y`, `Super+Alt+wheel` | window ribbon, scroll it sideways |
+| `Super+A` | quick settings and notifications |
+| `Super+X` | dashboard |
+| `Super+V`, `Super+.` | clipboard, emoji |
+| `Super+B`, `Super+I` | dock, island |
+| `Super+L`, `Super+Alt+C` | lock, power menu |
+| `Print`, `Super+Print` | screenshot of an area, of the whole screen |
+| `Super+1…0`, with `Shift` | go to a workspace, move a window there |
 
-Сочетания tacto меняются в настройках: «Горячие клавиши». Там же меняются и твои, если они лежат в `~/.config/hypr/config/binds.lua`. Остальные там видны, но правятся в своих файлах.
+tacto shortcuts can be changed in settings, Shortcuts section. So can yours, if they are in `~/.config/hypr/config/binds.lua`. The rest are listed there, but are edited in their own files.
 
-## Виджеты
+## Widgets
 
-Правая кнопка по пустому столу или долгое нажатие открывают правку.
+Right-click an empty spot on the desktop, or press and hold, to start editing.
 
-- Ставь куда угодно: сетка идёт от края до края экрана. Панель и док всегда лежат поверх виджетов.
-- Размер меняется за правый край, за нижний и за уголок. Со `Shift` размер меняют стрелки.
-- `Super+Z` → «Виджеты»: меню, где каждый виджет показан таким, каким он будет на столе. Там же размер, материал и настройки.
-- Для музыки есть «Спектр», «Пульс», «Рельеф», «Афиша», «Кассета», «Стрелки звука» и «Микшер». Когда звука нет, волны опускаются до ровной линии и замирают.
-- «Текст песни» берёт слова с [LRCLIB](https://lrclib.net) и по умолчанию выключен: пока не включишь, запросов нет.
+- Put them anywhere: the grid runs from edge to edge. The panel and the dock always stay on top of widgets.
+- Resize by the right edge, the bottom edge or the corner. The arrow keys with `Shift` resize too.
+- `Super+Z` → Widgets: a menu that shows every widget the way it will look on the desktop, with its size, material and options.
+- Spectrum, Pulse, Relief, Poster, Cassette, VU meters and Mixer go with your music. When the sound stops, the waves settle to a flat line and stay still.
+- Lyrics come from [LRCLIB](https://lrclib.net) and are off by default: nothing is requested until you turn them on.
 
-## Обзор окон и рабочие столы
+## Window overview and workspaces
 
-- `Super+G` показывает все окна стола, внизу лента столов. Окно можно перетащить на другой стол, закрыть или найти, просто начав печатать.
-- Открывается ещё кнопкой в доке, четырьмя пальцами вверх по тачпаду и углом экрана, как в KDE: довёл мышь до угла, открылся, ещё раз, закрылся. Угол выбирается здесь: `Super+Z` → «Окна» → «Обзор окон».
-- `Super+Y` ставит окна в ленту: они стоят в ряд и листаются вбок через `Super+Alt+колесо` или `Super+стрелки`. `Super+Alt+стрелки` переставляют окно и меняют его ширину.
-- Как листаются столы (направление, вид, скорость, пружина, по кругу), выбираешь там же: «Переключение столов».
+- `Super+G` shows every window of the workspace, with a strip of workspaces below. Drag a window to another workspace, close it, or just start typing to find it.
+- It also opens from a dock button, a four-finger swipe up on the touchpad and, like in KDE, a screen corner: move the mouse there to open it, once more to close it. Pick the corner here: `Super+Z` → Windows → Window overview.
+- `Super+Y` puts windows on a ribbon: they stand in a row and scroll sideways with `Super+Alt+wheel` or `Super+arrows`. `Super+Alt+arrows` move a window and change its width.
+- How workspaces switch (direction, look, speed, spring, wrap around) is set in the same place: Switching desktops.
 
-## Темы и нагрузка ПК
+## Themes and PC load
 
-- `Super+Z` → «Внешний вид»: «Точка», «Стекло», «Глитч» и «Пластилин», светлые и тёмные. Обои выбираются отдельно, любые к любому стилю. Есть и свои живые фоны: «Затмение», «Шары», «Срез» или «Комки».
-- Островок показывает загрузку процессора и видеокарты. Нажми на него: там графики, температуры и самые тяжёлые программы. Когда его показывать и о чём предупреждать: «Островок» → «Нагрузка ПК».
+- `Super+Z` → Appearance: Dot, Glass, Glitch and Clay, light and dark. Wallpaper is chosen separately, any wallpaper with any style. There are live backgrounds too: Eclipse, Balls, Slice or Blobs.
+- The island shows processor and graphics load. Click it for graphs, temperatures and the heaviest programs. When it appears and what it warns about: Island → PC load.
 
-## Запись экрана
+## Screen recording
 
-`Super+A` → плитка записи. Перед началом выбираешь звук, микрофон, курсор, весь экран или область и число кадров. Чтобы записать одно окно, выбери «Область» и щёлкни по нему. Микрофон по умолчанию выключен. Если запись идёт с микрофоном, его можно заглушить кнопкой в островке. Качество, сжатие, отдельные дорожки и папка: `Super+Z` → «Запись экрана».
+`Super+A` → the recording tile. Before you start, choose sound, microphone, cursor, the whole screen or an area, and the frame rate. To record one window, choose Area and click the window. The microphone is off by default. If you record with it, a button in the island mutes it. Quality, codec, separate tracks and the folder: `Super+Z` → Screen recording.
 
-## Если что-то сломалось
+## If something breaks
 
-Скорая помощь лежит в `~/.config/quickshell/tacto/tools/tacto-switch`, ниже просто `tacto-switch`. Она работает и из консоли: `Ctrl+Alt+F3`.
+First aid is in `~/.config/quickshell/tacto/tools/tacto-switch`, shortened to `tacto-switch` below. It also works from a console: `Ctrl+Alt+F3`.
 
-- **Оболочка пропала.** `tacto-switch restart`. Что пошло не так, покажет `qs log -p ~/.config/quickshell/tacto`.
-- **Сломалось после обновления.** `~/.config/quickshell/tacto/update.sh --back`, тоже работает из консоли.
-- **Hyprland ругается на настройки.** `tacto-switch safe` уберёт строку tacto из `hyprland.lua`, останется Hyprland с твоими сочетаниями. Вернуть: `tacto-switch tacto`.
-- **Сбились настройки.** Копии лежат в `~/.config/tacto/backups`. Последняя рабочая: `last-good.json`, её можно положить на место `~/.config/tacto/settings.json`. Испорченный файл tacto не затирает, а откладывает туда же.
-- **Не видно уведомлений или две панели.** Убери из автозапуска waybar, dunst, mako, swaync или другую оболочку: показывать уведомления может только одна программа.
-- **Экран закрыт и не открывается.** Войди в консоль и выполни `tacto-switch unlock`, а потом напиши об этом в Issues.
+- **The shell is gone.** `tacto-switch restart`. `qs log -p ~/.config/quickshell/tacto` shows what went wrong.
+- **It broke after an update.** `~/.config/quickshell/tacto/update.sh --back`, this also works from a console.
+- **Hyprland complains about the config.** `tacto-switch safe` takes the tacto line out of `hyprland.lua` and leaves Hyprland with your own shortcuts. To go back: `tacto-switch tacto`.
+- **Settings are wrong.** Copies are in `~/.config/tacto/backups`. The last working one is `last-good.json`, you can put it in place of `~/.config/tacto/settings.json`. tacto never overwrites a damaged file, it moves it to the same folder.
+- **No notifications, or two panels.** Remove waybar, dunst, mako, swaync or another shell from autostart: only one program can show notifications.
+- **The screen is locked and will not open.** Log in on a console, run `tacto-switch unlock`, and please open an issue.
 
-В Issues приложи вывод `qs log -p ~/.config/quickshell/tacto` и версии со страницы «О системе».
+When you open an issue, add the output of `qs log -p ~/.config/quickshell/tacto` and the versions from the About page.
 
-## Что проверено, а что нет
+## What has been tested and what has not
 
-Честно: tacto делалась на одном компьютере, это версия 0.12.
+To be honest: tacto was made on one computer, and this is version 0.12.
 
-**Проверено:** Hyprland 0.57.2, Quickshell 0.3.2 (пакет `quickshell` из Arch и `quickshell-git`), видеокарта Intel, настольный компьютер, CachyOS. Установка, повторная установка, обновление, откат сломанного обновления и удаление проверены с пустой домашней папкой.
+**Tested:** Hyprland 0.57.2, Quickshell 0.3.2 (both the Arch `quickshell` package and `quickshell-git`), Intel graphics, a desktop computer, CachyOS. Installing, installing again, updating, rolling back a broken update and uninstalling were tested with an empty home folder.
 
-**Не проверено на настоящем железе:** NVIDIA и AMD, ноутбук (заряд, яркость экрана, закрытие крышки), Wi-Fi и Bluetooth, несколько настоящих мониторов, установка на только что поставленную систему, дистрибутивы не на основе Arch, вход в Spotify и связь с Discord на настоящих сервисах (только на поддельных), вход по паролю на экране блокировки у пользователей systemd-homed и сетевых учётных записей. Код для этого есть, поэтому сообщения об ошибках особенно полезны.
+**Not tested on real hardware:** NVIDIA and AMD, laptops (battery, screen brightness, closing the lid), Wi-Fi and Bluetooth, several real monitors, a freshly installed system, distributions that are not based on Arch, Spotify sign-in and Discord against the real services (only simulated ones), unlocking the screen with systemd-homed or network accounts. The code for these is there, so bug reports are especially useful.
 
-**Ограничения:**
+**Limits:**
 
-- Настройки лежат только в `~/.config`, другой `XDG_CONFIG_HOME` не поддерживается.
-- `hyprland.conf` не подойдёт: Hyprland 0.57 читает только `hyprland.lua`. Старый файл установщик не трогает, но и не переносит.
-- Языки: русский, украинский, английский, польский, китайский. Названия эмодзи только на русском, искать можно и по-английски.
-- Клавиши с буквами Hyprland ищет в первой раскладке: первой в `kb_layout` должна стоять латинская, например `us,ru`.
-- Громкость работает через PipeWire, список Wi-Fi через NetworkManager.
+- Settings live in `~/.config` only, another `XDG_CONFIG_HOME` is not supported.
+- `hyprland.conf` will not work: Hyprland 0.57 only reads `hyprland.lua`. The installer leaves your old file alone but does not convert it.
+- Languages: Russian, Ukrainian, English, Polish, Chinese. Emoji names are in Russian only, but you can search in English.
+- Hyprland looks up letter shortcuts in the first keyboard layout: the first one in `kb_layout` has to be Latin, for example `us,ru`.
+- Volume needs PipeWire, the Wi-Fi list needs NetworkManager.
 
-## По желанию
+## Optional
 
-- **Живые обои из Wallpaper Engine**: сторонний движок [waywallen](https://github.com/waywallen/waywallen), 217 МБ. `~/.config/quickshell/tacto/tools/install-engine.sh`. Нужен сам Wallpaper Engine в Steam.
-- **Spotify и Discord**: `Super+Z` → «Интеграции». Для входа в Spotify нужны Premium, своё приложение на developer.spotify.com и хранилище паролей, например `gnome-keyring`: без него вход не сохранится.
-- **Погода**: назови город в виджете. Прогноз даёт [Open-Meteo](https://open-meteo.com), пока город не назван, запросов нет.
+- **Live Wallpaper Engine wallpapers**: the third-party [waywallen](https://github.com/waywallen/waywallen) engine, 217 MB. `~/.config/quickshell/tacto/tools/install-engine.sh`. You need Wallpaper Engine itself in Steam.
+- **Spotify and Discord**: `Super+Z` → Integrations. Signing in to Spotify takes Premium, your own app on developer.spotify.com and a password store such as `gnome-keyring`: without one the sign-in is not saved.
+- **Weather**: name your city in the widget. Forecasts come from [Open-Meteo](https://open-meteo.com), nothing is requested until you name a city.
 
-## Что нужно для работы
+## Dependencies
 
-<details><summary>Пакеты Arch, их поставит установщик</summary>
+<details><summary>Arch packages, the installer takes care of them</summary>
 
-Обязательные: `hyprland` `quickshell` `qt6-multimedia` `qt6-multimedia-ffmpeg` `qt6-svg` `qt6-imageformats` `grim` `imagemagick` `wl-clipboard` `cliphist` `hyprpicker` `libnotify` `cava` `curl` `python` `xdg-utils` `xdg-user-dirs` `glib2` `gtk3` `pipewire` `pipewire-pulse` `wireplumber` `upower` `hyprpolkitagent` `iproute2` `pciutils` `libsecret` `kitty` `procps-ng` `xdg-desktop-portal-hyprland` `fontconfig`
+Required: `hyprland` `quickshell` `qt6-multimedia` `qt6-multimedia-ffmpeg` `qt6-svg` `qt6-imageformats` `grim` `imagemagick` `wl-clipboard` `cliphist` `hyprpicker` `libnotify` `cava` `curl` `python` `xdg-utils` `xdg-user-dirs` `glib2` `gtk3` `pipewire` `pipewire-pulse` `wireplumber` `upower` `hyprpolkitagent` `iproute2` `pciutils` `libsecret` `kitty` `procps-ng` `xdg-desktop-portal-hyprland` `fontconfig`
 
-Если нет замены: `power-profiles-daemon`, `noto-fonts-emoji` (шрифт эмодзи), `xdg-desktop-portal-gtk` (окна выбора файла), `noto-fonts-cjk` (если язык системы китайский). Если есть адаптер: `bluez`. `networkmanager` установщик сам не ставит, чтобы не сломать твою сеть: без него пуст только список Wi-Fi.
+Unless you use a replacement: `power-profiles-daemon`, `noto-fonts-emoji` (emoji font), `xdg-desktop-portal-gtk` (file dialogs), `noto-fonts-cjk` (if your system language is Chinese). If you have an adapter: `bluez`. The installer does not add `networkmanager`, so as not to break your network: without it only the Wi-Fi list stays empty.
 
-По желанию: `swappy` (правка снимков), `gpu-screen-recorder` (запись экрана), `slurp` (запись области), `ddcutil` (яркость монитора), `gnome-keyring` (хранит вход в Spotify, если другого хранилища паролей нет), `libarchive` (движок живых обоев), `pacman-contrib` (виджет обновлений), `thunar` (если нет файлового менеджера).
+Optional: `swappy` (edit screenshots), `gpu-screen-recorder` (screen recording), `slurp` (recording an area), `ddcutil` (monitor brightness), `gnome-keyring` (keeps the Spotify sign-in if you have no other password store), `libarchive` (live wallpaper engine), `pacman-contrib` (updates widget), `thunar` (if you have no file manager).
 
 </details>
 
-## Лицензии
+## Licenses
 
-tacto: © 2026 gerolheld, [GPL-3.0](LICENSE). Пользуйся, меняй и раздавай, но переделки, которые раздаёшь, тоже должны быть открыты под этой лицензией.
+tacto: © 2026 gerolheld, [GPL-3.0](LICENSE). Use it, change it and share it, but if you share a modified version, it has to stay open under the same license.
 
-Чужое внутри: шрифты [Doto](https://github.com/oliverlalan/Doto), [Geist](https://github.com/vercel/geist-font) и [Matrix Sans](https://github.com/FriedOrange/MatrixSans) (SIL OFL 1.1, тексты в `assets/fonts`), названия эмодзи из Unicode CLDR (`assets/LICENSE-UNICODE.txt`). Иконки и звуки свои.
+Third-party parts: the fonts [Doto](https://github.com/oliverlalan/Doto), [Geist](https://github.com/vercel/geist-font) and [Matrix Sans](https://github.com/FriedOrange/MatrixSans) (SIL OFL 1.1, texts in `assets/fonts`), emoji names from Unicode CLDR (`assets/LICENSE-UNICODE.txt`). Icons and sounds are original.
 
-tacto не связана с Hyprland, Quickshell, Spotify, Discord, Valve и Wallpaper Engine. Их названия принадлежат их владельцам.
+tacto is not affiliated with Hyprland, Quickshell, Spotify, Discord, Valve or Wallpaper Engine. Their names belong to their owners.
 
-Автор: [gerolheld](https://github.com/gerolheld)
+Author: [gerolheld](https://github.com/gerolheld)

@@ -193,7 +193,7 @@ word() { # подпись tacto на языке пользователя
 keep_binds() { # keep_binds СОЧЕТАНИЕ[=false]…: дописать решения. true остаётся за человеком, false отдано tacto
     local k f="$CONF/binds-keep.lua" old=""
     [ ! -f "$f" ] || old="$(sed 's/--.*//' "$f" | grep -oE "\\[[\"'][^]\"']+[\"']\\] *= *(true|false)" || true)"
-    { echo "-- Занятые сочетания: true остаётся за тобой, false отдано tacto. Поменял здесь, выполни hyprctl reload"; echo "return {"
+    { echo "-- $(t "Занятые сочетания: true остаётся за тобой, false отдано tacto. Поменял здесь, выполни hyprctl reload" "Shortcuts you already had: true stays yours, false is given to tacto. After a change here run hyprctl reload")"; echo "return {"
         [ -z "$old" ] || printf '%s\n' "$old" | sed 's/^/    /; s/$/,/'
         for k in "$@"; do printf '    ["%s"] = %s,\n' "${k%=false}" "$(case "$k" in *=false) echo false;; *) echo true;; esac)"; done; echo "}"; } > "$f.new"
     mv -- "$f.new" "$f"

@@ -3,7 +3,7 @@
 #   ./install.sh             всё покажет, спросит и поставит / shows the plan, asks, installs
 #   ./install.sh --dry-run   только показать, что будет сделано / only show the plan
 #   ./install.sh --yes       принять ответы по умолчанию / accept the defaults
-# Root не нужен, sudo только для пакетов. Перед правкой любого файла делается копия, при ошибке всё возвращается.
+# Root не нужен, sudo только для пакетов. Перед правкой файла делается копия, при ошибке всё возвращается. / No root, sudo only for packages. Files are copied before any change, and an error undoes everything.
 set -Eeuo pipefail
 # Где лежит этот файл. Узнаём снаружи main: внутри функции bash и для скрипта из трубы называет источник,
 # и установка через curl брала бы файлы из папки, где стоит человек, а не с GitHub
