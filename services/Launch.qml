@@ -69,7 +69,7 @@ Singleton {
         return c;
     }
     // Настройки по запросу, без строк, которых при нынешнем облике нет на странице
-    function settingsFor(q, strict) { return Schema.search(q, L.t, strict).filter(h => { const it = Schema.get(h.k); return !(it && (it.old && Bars.drawers || it.glitch && !Theme.style.glitch.on || it.k === "look.glassDensity" && !Theme.glassTint)); }); }
+    function settingsFor(q, strict) { return Schema.search(q, L.t, strict).filter(h => { const it = Schema.get(h.k); return !(it && (it.old && Bars.drawers)); }); }
     // Закреплённое: имена вида app:firefox, cmd:lock, set:look.mode. Чего больше нет, то не показываем, но и не забываем
     readonly property var pins: Settings.v.launcher_pins
     function byId(id) {

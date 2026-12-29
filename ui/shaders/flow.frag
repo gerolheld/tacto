@@ -6,7 +6,7 @@ layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix; float qt_Opacity;
     float wire; float level; float neck; vec2 size; float flip; float vert;
     float lw; float n; float gain; float room; float pull; float pullAt; float pluck; float pluckAt;
-    vec4 fill; vec4 line; vec4 lineB; vec4 lit; vec4 litBox;
+    vec4 fill; vec4 line; vec4 lit; vec4 litBox;
     mat4 d0; mat4 d1; mat4 d2; mat4 d3; mat4 d4;
 };
 layout(binding = 1) uniform sampler2D wave;
@@ -29,7 +29,7 @@ void main() {
     float a = clamp(0.5 - s, 0.0, 1.0); if (a <= 0.0) { fragColor = vec4(0.0); return; }
     float edge = smoothstep(-lw - 0.6, -lw + 0.4, s);
     // В «Глитче» левая и правая кромки разного цвета, в остальных стилях одинаковые
-    vec2 n0 = vec2(dFdx(s), dFdy(s)); vec4 rim = mix(line, lineB, smoothstep(-0.5, 0.5, n0.x));
+    vec2 n0 = vec2(dFdx(s), dFdy(s)); vec4 rim = line;
     vec4 c;
     if (wire > 0.5) c = mix(fill, rim, max(edge, clamp(4.0 - solid, 0.0, 1.0)));
     else { // блик по краю капли, как на ртути

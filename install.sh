@@ -150,7 +150,7 @@ clashes() {
     if [ "$HOW" = linked ] && is_tree "$LINK"; then held="$(clash_list "$(readlink -f "$LINK")" "$CONF/keys.lua" | cut -f1)" || held=""; fi
     if ! w="$(clash_list "$SRC")"; then warn "Не смог проверить совпадения сочетаний, продолжаю. Поменять их можно в настройках tacto." "Could not check for shortcut clashes, continuing. You can change shortcuts in tacto settings."; return 0; fi
     while IFS=$'\t' read -r a b c d; do case "$a" in "") ;; "~") FIRST="${b%%,*}";; *) decided "$a" || printf '%s\n' "$held" | grep -qxF -- "$a" || { ids+=("$a"); his+=("$b"); ours+=("$c"); acts+=("$d"); };; esac; done <<< "$w"        # второй раз о том же не спрашиваем
-    if [ -n "$FIRST" ] && foreign "$FIRST"; then warn "Первой у тебя стоит раскладка $FIRST. Буквы в сочетаниях Hyprland ищет в первой, поэтому Super+Z и другие не сработают: поставь us первой в kb_layout." "Your first keyboard layout is $FIRST. Hyprland looks up shortcut letters in the first one, so Super+Z and others will not work: put us first in kb_layout."; fi
+    if [ -n "$FIRST" ] && foreign "$FIRST"; then warn "Первой у тебя стоит раскладка $FIRST. Буквы в сочетаниях Hyprland ищет в первой, поэтому Super+I и другие не сработают: поставь us первой в kb_layout." "Your first keyboard layout is $FIRST. Hyprland looks up shortcut letters in the first one, so Super+I and others will not work: put us first in kb_layout."; fi
     [ ${#ids[@]} -gt 0 ] || return 0
     head_ "Эти сочетания у тебя уже заняты" "These shortcuts are already taken"
     for i in "${!ids[@]}"; do printf '  %2d. %-24s %s%s%s  →  tacto: %s\n' $((i + 1)) "${his[i]}" "$D" "${acts[i]}" "$N" "$(word "${ours[i]}")"; done
@@ -200,7 +200,7 @@ plan() {
 }
 
 hint() { # главные клавиши, кроме оставленных человеку
-    local a k r e out=(); for a in "super+z|Super+Z|настройки|settings" "super+r|Super+R|программы|apps" "super+a|Super+A|быстрые настройки|quick settings"; do
+    local a k r e out=(); for a in "super+i|Super+I|настройки|settings" "super+r|Super+R|программы|apps" "super+a|Super+A|быстрые настройки|quick settings"; do
         IFS='|' read -r k a r e <<< "$a"; grep -qsE "^[^-]*\\[\"${k/+/\\+}\"\\] *= *true" "$CONF/binds-keep.lua" || out+=("$a $(t "$r" "$e")"); done
     [ ${#out[@]} -gt 0 ] || { t "Главные сочетания остались твоими. Назначить свои для tacto: ~/.config/tacto/binds-keep.lua" "The main shortcuts stayed yours. To give them to tacto edit ~/.config/tacto/binds-keep.lua"; return; }
     printf '%s' "${out[0]}"; [ ${#out[@]} = 1 ] || printf ', %s' "${out[@]:1}"

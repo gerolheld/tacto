@@ -46,6 +46,7 @@ Column {
         Flow {
             width: parent.width; spacing: Theme.s
             Btn { text: L.t("Проверить обновления"); icon: "download"; onClicked: if (!ask.running) ask.running = true }
+            Btn { text: L.t("Что нового"); icon: "star"; onClicked: News.show() }
             Btn { visible: root.newer; text: L.t("Обновить"); look: "accent"; icon: "download"; onClicked: Quickshell.execDetached(["env", "TACTO_LANG=" + L.lang, "kitty", "--hold", "-T", "tacto", Env.shellDir + "/update.sh"]) }
         }
     }

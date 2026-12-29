@@ -33,7 +33,6 @@ Item {
     ShaderEffect {
         visible: !root.blank
         width: root.side; height: root.side; anchors.centerIn: parent
-        layer.enabled: !root.blank && Theme.glitch > 0.01; layer.effect: Fringe { gap: root.pitch * 0.22 * Math.min(1.5, Glitch.power); row: root.pitch * 2 }
         property var cover: pic
         property real side: root.side
         property real pitch: root.pitch

@@ -21,14 +21,14 @@ def wait(f, t=2.0):
     return False
 def show(d=1):
     if S()["open"]: M("key", "esc", "wait", 60, "key", "esc")
-    shut(); go(d); M("move", 1200, 1050, "key", "super+g"); rest()
+    shut(); go(d); M("move", 1200, 1050, "key", "super+tab"); rest()
 mid = lambda r: (r["x"] + r["w"] / 2, r["y"] + r["h"] / 2)
 win = lambda t: mid(S()["spots"][adr(t)]); mini = lambda k: mid(S()["desks"][k])
 def rest(): wait(lambda: S()["open"] and S()["calm"]); time.sleep(.05)
 def shut(): r = wait(lambda: not S()["open"] and S()["calm"]); time.sleep(.06); return r
 subprocess.run(["bash", "tools/sandbox/windows.sh"]); time.sleep(.6)
 
-show(); ok("Super+G открыл", S()["open"]); M("click", *win("Почта")); ok("щелчок по окну закрыл обзор", shut()); ok("и дал фокус окну", foc(), "проба Почта")
+show(); ok("Super+Tab открыл", S()["open"]); M("click", *win("Почта")); ok("щелчок по окну закрыл обзор", shut()); ok("и дал фокус окну", foc(), "проба Почта")
 show(); M("move", *win("Музыка"), "wait", 80, "move", win("Музыка")[0] + 9, win("Музыка")[1] + 9, "wait", 120); ok("наведение выбирает", S()["title"], "проба Музыка"); M("key", "enter"); shut(); ok("Enter открывает выбранное", foc(), "проба Музыка")
 M("move", 1200, 1050, "wait", 200); f0 = foc(); show(); M("key", "esc"); ok("Esc закрывает", shut()); ok("фокус остался прежним", foc(), f0)      # мышь сама могла сменить фокус до обзора
 show(); M("click", 1000, 1060); ok("щелчок по пустому месту закрывает", shut())
@@ -45,13 +45,13 @@ show(); typ("брауз"); ok("поиск по названию", S()["hits"][:1
 show(); typ("telegram"); ok("поиск по программе", "проба Чат" in S()["hits"]); M("key", "esc", "wait", 250); ok("первый Esc стирает поиск", (S()["open"], S()["query"]), (True, "")); typ("lrevtyn"); ok("чужая раскладка", S()["hits"][:1], ["проба Документ"]); M("key", "esc", "wait", 250); typ("докумнет"); ok("опечатка", S()["hits"][:1], ["проба Документ"])
 M("key", "esc", "wait", 250); typ("dolphin"); s = S(); ok("окна нет: предложен запуск", (s["hits"], len(s["offers"]) > 0), ([], True)); M("key", "esc", "wait", 200, "key", "esc"); shut()
 
-show(); M("key", "super+g", "wait", 450); ok("вторая Super+G: все столы", S()["view"], "all"); M("click", *mini("5")); shut(); ok("щелчок по столу в сетке", at(), "5")
-show(); M("key", "super+g", "wait", 450, "key", "right", "wait", 100, "key", "enter"); shut(); ok("сетка: стрелка и Enter", at(), "2")
+show(); M("key", "super+tab", "wait", 450); ok("вторая Super+Tab: все столы", S()["view"], "all"); M("click", *mini("5")); shut(); ok("щелчок по столу в сетке", at(), "5")
+show(); M("key", "super+tab", "wait", 450, "key", "right", "wait", 100, "key", "enter"); shut(); ok("сетка: стрелка и Enter", at(), "2")
 # Курсор над панелью или доком: Hyprland вернул бы фокус окну прежнего стола, и стол прыгнул бы назад
 for x, y in ((6, 400), (960, 1074), (6, 400), (1200, 1050)):
-    show(); M("move", x, y, "wait", 60, "key", "super+g", "wait", 450, "key", "right", "wait", 100, "key", "enter"); shut(); time.sleep(.1); ok(f"из сетки на стол 2, курсор {x},{y}", (at(), next((w["workspace"]["name"] for w in wins() if w["title"] == foc()), None)), ("2", "2"))
-show(); M("key", "super+g", "wait", 450, "key", "super+g"); ok("третья Super+G закрывает", shut())
-show(); M("key", "super+g", "wait", 450); s = S()["desks"]; q = s["2"]; W = next(w for w in wins() if w["title"] == "проба Документ"); m = next(m for m in json.loads(H("monitors", "-j")) if m["name"] == "tacto-test"); k = q["w"] / m["width"]
+    show(); M("move", x, y, "wait", 60, "key", "super+tab", "wait", 450, "key", "right", "wait", 100, "key", "enter"); shut(); time.sleep(.1); ok(f"из сетки на стол 2, курсор {x},{y}", (at(), next((w["workspace"]["name"] for w in wins() if w["title"] == foc()), None)), ("2", "2"))
+show(); M("key", "super+tab", "wait", 450, "key", "super+tab"); ok("третья Super+Tab закрывает", shut())
+show(); M("key", "super+tab", "wait", 450); s = S()["desks"]; q = s["2"]; W = next(w for w in wins() if w["title"] == "проба Документ"); m = next(m for m in json.loads(H("monitors", "-j")) if m["name"] == "tacto-test"); k = q["w"] / m["width"]
 p = (q["x"] + (W["at"][0] - m["x"] + W["size"][0] / 2) * k, q["y"] + (W["at"][1] - m["y"] + W["size"][1] / 2) * k); M("drag", *p, *mid(s["7"]), 300); time.sleep(.35); ok("сетка: перенос между столами", desk("Документ"), "7"); M("key", "esc"); shut()
 ok("всё спит после закрытия", wait(lambda: I("busy") in ("всё спит", "all asleep"), 8)); print(I("busy"))
 raise SystemExit(bad > 0)

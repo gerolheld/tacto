@@ -26,7 +26,6 @@ Widget {
         ShaderEffect {
             id: sheet
             anchors.fill: parent
-            layer.enabled: Theme.glitch > 0.01; layer.effect: Fringe { gap: sheet.pitch * 0.2 * Math.min(1.5, Glitch.power); row: sheet.pitch }
             property var cover: pic
             property real pitch: [6, 8.5, 12][Number(root.o.grain ?? 1)] ?? 8.5
             property real square: 1 - Theme.dots.round

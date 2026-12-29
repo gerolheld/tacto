@@ -6,7 +6,7 @@ import "schema.js" as Schema
 // Что сейчас открыто. Одновременно открыта только одна панель.
 Singleton {
     id: root
-    property string panel: ""        // launcher, quick, dash, clip, emoji, power
+    property string panel: ""        // launcher, quick, dash, clip, emoji, power, game, news
     property string mode: ""         // уточнение: с чего открыть лаунчер и т.п.
     property bool settings: false
     property string settingsPage: "home"
@@ -29,7 +29,7 @@ Singleton {
     onPanelChanged: { if (_was && !panel) _shut = Date.now(); _was = panel; }
     function leaving() { const all = Motion.ms(420) + 60; return panel ? all : Math.max(1, Math.min(all, _shut + all - Date.now())); }
 
-    function open(name, m) { overview = false; mode = m || ""; if (panel !== name) Sfx.play("open"); panel = name; }
+    function open(name, m) { overview = false; mode = m || ""; if (name === "game") Perf.guest = true; if (panel !== name) Sfx.play("open"); panel = name; }
     function close(name) { if (!name || panel === name) panel = ""; }
     function toggle(name, m) { if (panel === name) close(); else open(name, m); }
     function openSettings(page, key) { overview = false; const to = Schema.place(page || settingsPage); settingsKey = ""; settingsPage = to.page; settingsKey = key || to.key; if (settings) summon(); else { settingsHere = true; settings = true; } panel = ""; }

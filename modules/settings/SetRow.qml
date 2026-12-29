@@ -66,5 +66,5 @@ Item {
     Component { id: choice; Choice { room: root.width - Theme.l * 2; options: root.key === "bar.side" ? Place.sides : root.it.o; value: root.val; onPicked: v => Settings.set(root.key, v) } }
     Component { id: flow; Flow { width: root.width - Theme.l * 2; spacing: 6; Repeater { model: root.it.o; Btn { required property var modelData; size: 34; text: L.t(modelData[1]); look: root.val === modelData[0] ? "solid" : "plain"; onClicked: Settings.set(root.key, modelData[0]) } } } }
     Component { id: field; Field { width: Math.min(280, root.width * 0.42); text: root.val; hint: root.it.d || L.t("Не задано"); onAccepted: t => Settings.set(root.key, t); input.onActiveFocusChanged: if (!input.activeFocus && text !== root.val) Settings.set(root.key, text) } }
-    Component { id: color_; ColorPick { room: root.width - Theme.l * 2; value: root.val || String(Theme.want.accent); onPicked: c => Settings.set(root.key, c) } }
+    Component { id: color_; ColorPick { Component.onCompleted: if (root.key === "cross.color") presets = Gamebar.colors; room: root.width - Theme.l * 2; value: root.val || String(Theme.want.accent); onPicked: c => Settings.set(root.key, c) } }
 }

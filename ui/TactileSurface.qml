@@ -141,7 +141,7 @@ Item {
             border.width: root.lineColor.a > 0 ? Theme.lineW : 0
             border.color: root.lineColor
             Behavior on color { ColorAnimation { duration: Motion.ms(root.down ? Motion.fastMs / 2 : Motion.fastMs) } }
-            Glass { press: root._x[0] }
+            Finish { press: root._x[0] }
         }
         Loader { id: wave; anchors.fill: parent; active: false; sourceComponent: Ripple { radius: Math.min(root.radius, width / 2, height / 2); tint: root.rippleColor; onDone: wave.active = false } }
         Item { id: inner; anchors.fill: parent }
@@ -197,7 +197,7 @@ Item {
     }
     function touch(x, y) {
         Sfx.play(pressSound, 0, root);
-        pressedAt(x, y); Glitch.tap(root.body);
+        pressedAt(x, y);
         if (ripple && Motion.ripple) { wave.active = true; (wave.item as Ripple).start(x, y); }
     }
     Timer { id: hold; interval: root.holdMs; onTriggered: { root._held = true; Sfx.play("lift"); root.held(); root._aim(); } }

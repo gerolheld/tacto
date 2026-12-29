@@ -66,6 +66,8 @@ Singleton {
     // Занято закреплённым, или соседям некуда отойти: сюда не встанет
     readonly property bool bad: { if (!preview) return false; const m = list.filter(w => preview[w.id]); return list.some(o => !preview[o.id] && m.some(w => hit(w, o))); }
     function get(id) { return list.find(w => w.id === id) ?? null; }
+    // Настройка, которая сейчас ничего не меняет, не показывается: "when": { "face": "digits" }
+    function fits(s, o) { return !s.when || Object.keys(s.when).every(k => String(o[k]) === String(s.when[k])); }
     function opts(w) { const t = types[w?.type], o = {}; if (t) (t.settings || []).forEach(s => o[s.k] = s.d); return Object.assign(o, w?.o || {}); }
     function hit(a, b) { const e = 0.001; return a.x < b.x + b.w - e && b.x < a.x + a.w - e && a.y < b.y + b.h - e && b.y < a.y + a.h - e; }
     function snap(v) { return Math.round(v / unit) * unit; }
@@ -136,9 +138,9 @@ Singleton {
         const w = { id: "w" + n, type: type, x: snap(Math.max(0, Math.min(cols - z[0], x - z[0] / 2))), y: snap(Math.max(0, Math.min(rows - z[1], y - z[1] / 2))), w: z[0], h: z[1], o: {} };
         _ahead = future; keepPast(); _set(saved.concat([w])); picked = [w.id]; return w;
     }
-    function land() {
-        const l = list, ok = !bad; preview = null; if (ok) { _set(l); return true; }
-        const s = past[past.length - 1]; past = past.slice(0, -1); future = _ahead; _back(s); return false;
+    function land(no) {
+        const l = list, ok = !no && !bad; preview = null; if (ok) { _set(l); return true; }
+        const s = past[past.length - 1]; past = past.slice(0, -1); future = _ahead; if (s) _back(s); return false;
     }
     // Размер любой, меньше самого маленького из widget.json нельзя. Шаг как у сетки
     function least(type) { const l = types[type]?.sizes ?? [[1, 1]]; return [Math.min(...l.map(s => s[0])), Math.min(...l.map(s => s[1]))]; }
@@ -156,7 +158,19 @@ Singleton {
     readonly property var sets: Settings.v.widgets_sets
     readonly property string current: sets.find(s => JSON.stringify(s.l) === JSON.stringify(saved))?.n ?? ""
     function keepAs(n) { n = n.trim(); if (!n) return; Settings.set("widgets.sets", sets.filter(s => s.n !== n).concat([Object.assign({ n: n }, shot())])); }
-    function use(n) { const s = sets.find(x => x.n === n); if (s) { keepPast(); _back(Object.assign(shot(), s)); } }
+    function use(n) { const s = sets.find(x => x.n === n); if (!s) return; keepPast(); _heed(); const to = sets.find(x => x.n === n); _back(Object.assign(shot(), to, { l: _notes(to.l) })); }
+    // Написанное в заметках не теряется. Раскладка, с которой уходят, запоминает свежий текст сама; если уходят с несохранённой, заметка переезжает в новую
+    function _said(w) { return w.type === "note" ? String(w.o?.text ?? "").trim() : ""; }
+    function _bare(l) { return JSON.stringify(l.map(w => { if (w.type !== "note") return w; const o = Object.assign({}, w.o); delete o.text; return Object.assign({}, w, { o: o }); })); }
+    function _heed() { const b = _bare(saved), i = sets.findIndex(s => _bare(s.l) === b); if (i >= 0 && JSON.stringify(sets[i].l) !== JSON.stringify(saved)) Settings.set("widgets.sets", sets.map((s, n) => n === i ? Object.assign({}, s, { l: saved }) : s)); }
+    function _notes(l) {
+        const out = l.slice(), has = t => out.some(w => _said(w) === t) || sets.some(s => s.l.some(w => _said(w) === t));
+        saved.filter(w => _said(w) && !has(_said(w))).forEach(w => {
+            const i = out.findIndex(x => x.type === "note" && !_said(x)); if (i >= 0) { out[i] = Object.assign({}, out[i], { o: Object.assign({}, out[i].o, { text: w.o.text }) }); return; }
+            const s = spot(out, w); let n = 1; while (out.some(x => x.id === "w" + n)) n++; if (s) out.push(Object.assign({}, w, { id: "w" + n, x: s.x, y: s.y }));
+        });
+        return out;
+    }
     function forget(n) { Settings.set("widgets.sets", sets.filter(s => s.n !== n)); }
     // Готовые: вид, размер ячейки и расстановка разом. side: к какому краю прижать на любом экране
     readonly property var ready: [
@@ -168,12 +182,12 @@ Singleton {
         { n: "Приборы", look: "gear", cell: 132, gap: 14, l: [["clock",0,0,4,2],["media",0,2,2,2],["glyph",2,2,2,2],["calendar",0,4,2,2],["timer",2,4,1,2],["volume",3,4,1,1],["toggles",3,5,1,1,{ what: "dnd" }],["system",4,0,2,1],["weather",4,1,2,1]] },
         { n: "Плакат", look: "poster", cell: 144, gap: 4, l: [["clock",0,0,3,4],["calendar",3,0,2,2,{ face: "leaf" }],["media",3,2,2,2],["glyph",0,4,2,2],["volume",2,4,1,2,{ face: "fill" }],["timer",3,4,1,2],["toggles",4,4,1,1,{ what: "dnd" }],["toggles",4,5,1,1,{ what: "mode" }]] } ]
     function apply(n) {
-        const r = ready.find(x => x.n === n); if (!r) return; keepPast();
+        const r = ready.find(x => x.n === n); if (!r) return; keepPast(); _heed();
         Settings.set("widgets.look", r.look); Settings.set("widgets.cell", r.cell); Settings.set("widgets.gap", r.gap);
         const w = Math.max(...r.l.map(p => p[1] + p[3])), h = Math.max(...r.l.map(p => p[2] + p[4])), q = v => Math.max(0, Math.round(v * 4) / 4);
         const e = edge, mx = e.l + (cols - e.l - e.r - w) / 2, my = e.t + (rows - e.t - e.b - h) / 2;
         const dx = r.side === "right" ? q(cols - e.r - w) : r.side === "center" || r.side === "bottom" ? q(mx) : e.l, dy = r.side === "center" ? q(my) : r.side === "bottom" ? q(rows - e.b - h) : e.t;
-        _set(r.l.map((p, i) => ({ id: "w" + (i + 1), type: p[0], x: p[1] + dx, y: Math.max(0, Math.min(p[2] + dy, rows - p[4])), w: p[3], h: p[4], o: p[5] ?? {} })));
+        _set(_notes(r.l.map((p, i) => ({ id: "w" + (i + 1), type: p[0], x: p[1] + dx, y: Math.max(0, Math.min(p[2] + dy, rows - p[4])), w: p[3], h: p[4], o: p[5] ?? {} }))));
     }
     readonly property string worn: { const m = saved.map(w => w.type + w.w + w.h).sort().join(); return ready.find(r => r.look === Settings.v.widgets_look && r.l.map(p => p[0] + p[3] + p[4]).sort().join() === m && (!r.side || saved.length > 0 && saved[0].x > edge.l))?.n ?? ""; }
 

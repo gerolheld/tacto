@@ -23,6 +23,8 @@ Column {
         Btn { size: 40; text: Binds.clashes ? L.count(Binds.clashes, L.t("конфликт"), L.t("конфликта"), L.t("конфликтов")) : L.t("Конфликтов нет"); icon: Binds.clashes ? "info" : "check"; look: root.onlyClash ? "solid" : Binds.clashes ? "accent" : "ghost"; onClicked: if (Binds.clashes) root.onlyClash = !root.onlyClash }
     }
     Txt { visible: Binds.entries.length > 0 && !Binds.ready; width: parent.width; text: L.t("Менять сочетания можно будет после перезагрузки настроек Hyprland: hyprctl reload"); color: Theme.warn; wrapMode: Text.Wrap }
+    HabitCard { visible: Binds.ready; opacity: root.query ? 0 : 1; height: root.query ? 0 : implicitHeight; clip: root.query !== ""; Behavior on height { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutCubic } } Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.fastMs) } } }
+    AutoPage { page: "keys"; visible: !root.query }
     Repeater {
         model: Binds.cats
         Group {

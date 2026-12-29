@@ -2,7 +2,6 @@ import QtQuick
 import qs.core
 import qs.ui
 import qs.services
-import "../../core/tint.js" as Tint
 
 // Стиль одной карточкой. Его виды (цвета и настроение) это кружки в углу. Под мышью красками вида рисуется только карточка:
 // если переодевать всю оболочку, меняются шрифты и отступы, и кружок уезжает из-под мыши.
@@ -11,12 +10,11 @@ StyleCard {
     property var family
     readonly property var lit: area.containsMouse ? family.kinds[area.at] ?? null : null     // вид под мышью: карточка рисуется его красками
     readonly property bool night: ((lit?.set ?? {})["look.mode"] ?? Settings.v.look_mode) === "dark"
-    function paint(p, night) {      // краски вида: палитра и акцент
-        const s = family.raw, set = p?.set ?? {}, base = night ? s.dark : s.light;
-        const t = s.glass.on ? Tint.make(set["look.glass"] ?? Settings.v.look_glass, night, base) : s.glitch.on ? Tint.split(set["look.glitchPal"] ?? Settings.v.look_glitchPal, night, base) : null;
-        return { pal: t ? t.pal : base, accent: t ? t.accent : base.accent || s.accent };
+    function paint(night) {      // краски вида: палитра и акцент
+        const s = family.raw, base = night ? s.dark : s.light;
+        return { pal: base, accent: base.accent || s.accent };
     }
-    readonly property var look: paint(lit, night)
+    readonly property var look: paint(night)
     info: ({ name: family.name, about: lit ? lit.name : family.about, raw: (lit?.set ?? {})["bar.clock"] === "text" ? Object.assign({}, family.raw, { bar: Object.assign({}, family.raw.bar, { clock: "text" }) }) : family.raw })
     p: look.pal; mark: look.accent
     on: Presets.style === family.id
@@ -36,7 +34,7 @@ StyleCard {
                 id: dot
                 required property int index
                 readonly property var kind: root.family.kinds[index]
-                readonly property var look: root.paint(kind, (kind?.set["look.mode"] ?? "dark") === "dark")
+                readonly property var look: root.paint((kind?.set["look.mode"] ?? "dark") === "dark")
                 readonly property bool on: !!kind && Presets.kind === kind.id
                 readonly property bool near: area.containsMouse && area.at === index
                 width: dots.side; height: width; radius: Theme.pill(width); color: look.pal.base; border.width: Theme.focusW; border.color: on ? Theme.text : Theme.line

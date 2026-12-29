@@ -35,6 +35,29 @@ Singleton {
     // Оболочка слушает громкость для «Стрелок» и «Микшера», это не запись с микрофона
     readonly property var recorders: Pipewire.nodes.values.filter(n => n.isStream && !n.isSink && n.audio && !_own(n))
     function _own(n) { return /^(quickshell|qs)$/i.test(n.name || ""); }
+
+    // Микшер: одна строка на программу, даже если потоков у неё несколько. live: сейчас и правда звучит, а не стоит на паузе
+    readonly property var apps: {
+        const m = {}, out = [];
+        programs.forEach(n => { const p = n.properties || {}, k = _key(n); if (!m[k]) out.push(m[k] = { key: k, name: appTitle(n), icon: appIcon(n), nodes: [], live: false }); m[k].nodes.push(n); if (p["pulse.corked"] !== "true") m[k].live = true; });
+        return out;
+    }
+    function _key(n) { const p = n.properties || {}; return [p["application.process.binary"], p["application.name"]].filter(x => x).join("|") || String(n.name || n.id); }
+    function app(k) { return apps.find(a => a.key === k) ?? null; }
+    // Имя для человека. Discord зовёт свой поток «WEBRTC VoiceEngine», игры из Wine «wine64-preloader»: тогда смотрим на окно и ярлык
+    function appTitle(n) {
+        const p = n.properties || {}, bin = p["application.process.binary"] || "", name = appName(n), pid = Number(p["application.process.id"] || 0), w = pid ? Hypr.windows.find(t => t.lastIpcObject?.pid === pid) : null, cls = w?.lastIpcObject?.class ?? "";
+        if (cls && Hypr.entryFor(cls)) return Hypr.nameFor(cls);
+        if (/discord/i.test(bin)) return "Discord";
+        if (w && Games.isGame(w.lastIpcObject) && w.title) return w.title;
+        if (!name || /webrtc|chromium|playback|audio.?stream|wine.*loader/i.test(name)) return bin && Hypr.entryFor(bin) ? Hypr.nameFor(bin) : (bin || name).replace(/\.exe$/i, "");
+        return name.replace(/\.exe$/i, "");
+    }
+    // Ключ «@out» это общая громкость, «@mic» микрофон, остальное программы
+    function level(k) { return k === "@out" ? volume : k === "@mic" ? micVolume : app(k)?.nodes[0].audio?.volume ?? 0; }
+    function quiet(k) { return k === "@out" ? muted : k === "@mic" ? micMuted : app(k)?.nodes.every(n => n.audio?.muted) ?? false; }
+    function setLevel(k, v) { if (k === "@out") setVolume(v); else if (k === "@mic") setMic(v); else app(k)?.nodes.forEach(n => { if (n.audio) { n.audio.muted = false; n.audio.volume = Math.max(0, Math.min(1, v)); } }); }
+    function hush(k) { if (k === "@out") toggleMute(); else if (k === "@mic") toggleMic(); else { const q = !quiet(k); app(k)?.nodes.forEach(n => { if (n.audio) n.audio.muted = q; }); } }
     readonly property string icon: muted || volume <= 0.001 ? "volumeMute" : volume < 0.45 ? "volumeLow" : "volume"
 
     function title(n) { return n ? (n.nickname || n.description || n.name || L.t("Без имени")) : L.t("Нет устройства"); }

@@ -1,7 +1,9 @@
 -- Горячие клавиши, которые можно менять из окна настроек. Подключает live.lua, оболочка зовёт tacto_keys.
 -- Сами сочетания лежат в файлах Hyprland, здесь только их список вместе с действиями. Что поменял пользователь,
 -- приходит из ~/.config/tacto/keys.lua: слева исходное сочетание, справа новое или false (без клавиш).
-local K = { all = {} }
+-- Привычная раскладка: K.move и K.fresh говорят, где действию стоять теперь. Имя действия (id) остаётся прежним, поэтому
+-- правки человека держатся за него и после переезда. «Прежняя раскладка» это та же таблица без переездов.
+local K = { all = {}, moved = {}, old = false, tap = true }
 local names = { SUPER = "super", WIN = "super", LOGO = "super", MOD4 = "super", META = "super", CTRL = "ctrl", CONTROL = "ctrl", ALT = "alt", MOD1 = "alt", SHIFT = "shift" }
 
 -- Одно написание на сочетание: "SHIFT + SUPER + Q" и "super+shift+q" это одно и то же
@@ -87,10 +89,45 @@ end
 -- Действие, у которого пока нет клавиш
 function K.spare(id, act, flags) add(id, false, act, flags) end
 
+-- Переезд: действие id теперь на клавишах k, false значит «без клавиш». is: каким должно быть действие, если оно из файла человека
+function K.move(id, k, is)
+    for _, b in ipairs(K.all) do
+        if (b.id == id or b.id == "tacto:" .. id) and (not is or (b.kind or kind(b.was or b.act)):find(is, 1, true) or type(b.was or b.act) == "string" and (b.was or b.act):find(is, 1, true)) then
+            b.habit = k; if is and b.keys then K.moved[same(b.keys)] = true end; return b
+        end
+    end
+end
+-- Новое действие. always: клавиша раньше была свободна, поэтому остаётся за ним и в прежней раскладке
+function K.fresh(id, k, act, flags, always) K.spare(id, act, flags); local b = K.all[#K.all]; b.habit = k; b.always = always end
+
+-- Куда действию встать само, без правок человека. Клавишу, которую занял он сам, переезд не отбирает: действие остаётся на
+-- прежней, а кто ехал на неё, тоже остаётся
+local function settle(map)
+    local taken, go = {}, {}
+    for k, v in pairs(K.keep or {}) do if v then taken[k] = true end end
+    for _, b in ipairs(K.all) do
+        local w = map[b.id]
+        if w then taken[same(w)] = true
+        elseif w == nil and b.habit ~= nil and (not K.old or b.always) then go[#go + 1] = b
+        elseif w == nil and b.keys then taken[same(b.keys)] = true end
+        b.home = b.keys
+    end
+    local again = true
+    while again do
+        again = false
+        for i = #go, 1, -1 do local b = go[i]
+            if b.habit and taken[same(b.habit)] then table.remove(go, i); if b.keys then taken[same(b.keys)] = true end; again = true end
+        end
+    end
+    for _, b in ipairs(go) do b.home = b.habit end
+end
+
 function K.apply(map)
+    K.old = map["@layout"] == "old"; K.tap = map["@tap"] ~= false
+    settle(map)
     local hit = {}
     for _, b in ipairs(K.all) do
-        b.want = map[b.id]; if b.want == nil then b.want = b.keys end
+        b.want = map[b.id]; if b.want == nil then b.want = b.home end
         if b.now and b.want ~= b.now then hit[norm(b.now)] = b.now end
     end
     for _, k in pairs(hit) do hl.unbind(k) end
@@ -98,20 +135,20 @@ function K.apply(map)
     for _, b in ipairs(K.all) do
         if b.want and (b.want ~= b.now or hit[norm(b.now)]) then
             local ok, made = pcall(hl.bind, b.want, b.act, b.flags)
-            if not (ok and made) then b.want = b.keys; if b.want then hl.bind(b.want, b.act, b.flags) end end   -- такой клавиши нет
+            if not (ok and made) then b.want = b.home; if b.want then hl.bind(b.want, b.act, b.flags) end end   -- такой клавиши нет
         end
         b.now = b.want
     end
 end
 function K.load(path)
     local ok, map = pcall(dofile, path)
-    if ok and type(map) == "table" then K.apply(map) end
+    K.apply(ok and type(map) == "table" and map or {})
 end
--- Для оболочки: имя, исходное сочетание, вид действия, служебное ли, команда, подпись
+-- Для оболочки: имя, исходное (с учётом раскладки) сочетание, вид действия, служебное ли, команда, подпись
 function K.dump()
     local out = {}
     for _, b in ipairs(K.all) do
-        out[#out + 1] = table.concat({ b.id, b.keys or "", b.kind or kind(b.act), b.flags.non_consuming and "1" or "", (b.cmd or ""):gsub("%s", " "), b.flags.description or "" }, "\t")
+        out[#out + 1] = table.concat({ b.id, b.home or "", b.kind or kind(b.act), b.flags.non_consuming and "1" or "", (b.cmd or ""):gsub("%s", " "), b.flags.description or "" }, "\t")
     end
     return table.concat(out, "\n")
 end

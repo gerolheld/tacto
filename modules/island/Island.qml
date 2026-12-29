@@ -11,9 +11,9 @@ import "sources"
 // Места у окон не занимает, нажатия мимо него проходят дальше.
 Scope {
     id: root
-    MusicSrc { id: music } TimerSrc { id: timer } RecordSrc { id: record } OsdSrc { id: osd } NotifSrc { id: notif } NotifSrc { id: dcMsg; dc: true } DiscordSrc { id: dcTalk } MicSrc { id: mic } LayoutSrc { id: lay } DeskSrc { id: desk } PerfSrc { id: perf } LoadSrc { id: load; alone: !root.all.some(s => s !== load && s.on && Isle.takes(s.rid)); under: root.covered }
-    readonly property list<Source> all: [music, timer, record, osd, notif, dcMsg, dcTalk, mic, lay, desk, perf, load]
-    readonly property var live: all.filter(s => s.on && Isle.takes(s.rid)).sort((a, b) => Isle.rank(a.rid) - Isle.rank(b.rid))
+    MusicSrc { id: music } MusicSrc { id: spotify; spot: true } TimerSrc { id: timer } RecordSrc { id: record } OsdSrc { id: osd } NotifSrc { id: notif } NotifSrc { id: dcMsg; dc: true } DiscordSrc { id: dcTalk } MicSrc { id: mic } LayoutSrc { id: lay } DeskSrc { id: desk } PerfSrc { id: perf } LoadSrc { id: load; alone: !root.all.some(s => s !== load && s.on && Isle.takes(s.rid)); under: root.covered }
+    readonly property list<Source> all: [music, spotify, timer, record, osd, notif, dcMsg, dcTalk, mic, lay, desk, perf, load]
+    readonly property var live: all.filter(s => s.on && Isle.takes(s.rid)).sort((a, b) => Isle.rank(a.rid) - Isle.rank(b.rid) || (b.playing ?? false) - (a.playing ?? false))
     property string prefer: ""           // что пользователь поставил главным
     readonly property Source main: live.find(s => s.sid === prefer) ?? live[0] ?? null
     property var events: []              // { s, until }: свежее событие сверху, под ним прежние
@@ -130,7 +130,7 @@ Scope {
             }
         }
         // Капли: капсула, кружок и верхний край стекаются. Перемычка густеет, когда они рядом, и рвётся на отдалении
-        readonly property color skin: root.mode === "strip" ? Theme.control : Theme.dark && Theme.glass < 0.5 ? Theme.base : Theme.panel
+        readonly property color skin: root.mode === "strip" ? Theme.control : Theme.dark ? Theme.base : Theme.panel
         Drops {
             id: goo
             visible: Theme.wet && body.visible
@@ -147,10 +147,8 @@ Scope {
             readonly property real edge: free * Math.min(1, Math.max(0, (body.y + body.height) / 24)) * pull(body.y, 7.5, 34)
             x: bx - 24; y: 0; width: Math.max(bx + bw, bud.visible ? bl + bd : 0, body.x + body.width) + 24 - x; height: body.y + bh + 16
             fill: win.skin; Behavior on fill { ColorAnimation { duration: Motion.ms(Motion.normalMs) } }
-            line: Theme.line; lw: slim.k * Theme.lineW; glass: Theme.glass * slim.k
+            line: Theme.line; lw: slim.k * Theme.lineW
             Spring { id: slim; readonly property real k: Math.min(1, value); kind: Motion.snap; to: root.mode === "strip" ? 0 : 1; eps: 0.01 }
-            hot: near_.value; cursor: Qt.vector2d(here.point.position.x - x, here.point.position.y)
-            Spring { id: near_; kind: Motion.gentle; to: win.near && Theme.glass > 0.01 ? 1 : 0; eps: 0.01 }
             shapes: {
                 const o = [[24, body.y, bw, bh, body.radius, 0, 0]];
                 if (bud.visible) o.push([bl - x, by, bd, bd, Theme.pill(bd), 0, Math.min(1, bk.value * 1.8) * pull(bl - bx - bw, 7.5, 26)]);
@@ -171,7 +169,7 @@ Scope {
             property Source cur: root.second
             onCurChanged: if (cur) keep = cur
             visible: bk.value > 0.02 && sy.value > -win.cap; width: d; height: d; radius: Theme.pill(d); color: goo.visible ? Theme.clear : win.skin; border.width: goo.visible ? 0 : Theme.lineW; border.color: Theme.line
-            Glass {}
+            Finish {}
             // Каплей кружок выходит из края капсулы, поэтому считаем от его левого края, а не от середины
             readonly property real slip: d * (1 - scale) / 2
             x: body.x + body.width + (Theme.wet ? (8 + d) * bk.value - d - slip + d * (1 - scale) * (1 - bk.value) + tail.value - shift.value - 4 * lean.value : (d + 8) * bk.value - d); y: body.y + (root.mode === "wide" ? (body.height - d) / 2 : 0); scale: (0.4 + 0.6 * bk.value) * tap
@@ -196,9 +194,8 @@ Scope {
             x: (win.width - width) / 2 + shift.value; y: sy.value
             color: goo.visible ? Theme.clear : win.skin; border.width: goo.visible || root.mode === "strip" ? 0 : Theme.lineW; border.color: Theme.line
             Behavior on color { enabled: !Theme.wet; ColorAnimation { duration: Motion.ms(Motion.normalMs) } }
-            Glass {}
+            Finish {}
             visible: sy.value > -height - 8
-            GlitchHost { host: body; tag: "island" }
             transform: Scale { origin.x: body.width / 2; origin.y: 0; xScale: 1 - 0.03 * press.value + 0.03 * hov.value; yScale: 1 - 0.05 * press.value + 0.05 * hov.value }
             Rectangle { // полоска: доля трека или таймера
                 visible: opacity > 0.01; opacity: root.mode === "strip" ? 1 : 0; height: parent.height; radius: height / 2; width: parent.width * Math.max(0.08, Math.min(1, root.shown?.strip ?? 1)); color: root.shown?.alert ? Theme.warn : Theme.text

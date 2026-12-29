@@ -19,8 +19,12 @@ case "$c" in
         w=$(hyprctl clients -j | jq -r --argjson p "$(cat "$B/state/hyprland.pid")" '.[]|select(.class=="aquamarine" and .pid==$p)|.address'); [ -n "$w" ] && hyprctl dispatch "hl.dsp.window.move({ window = 'address:$w', workspace = 'special:tacto', follow = false })" >/dev/null; }
       echo "песочница готова";;
   keys) # настоящие сочетания в песочницу: файл пользователя и наш live.lua
-      $R hyprctl reload >/dev/null; sleep 0.5      # иначе второй вызов назначит всё ещё раз
-      $R hyprctl eval "dofile('$HOME/.config/hypr/config/variables.lua'); dofile('$HOME/.config/hypr/config/binds.lua'); dofile('$PWD/hypr/live.lua')";;
+      # У hyprctl eval на всё четверть секунды, под нагрузкой live.lua может не успеть: тогда начисто ещё раз. У настоящего конфига такого предела нет
+      for i in 1 2 3 4 5 6; do
+        $R hyprctl reload >/dev/null; sleep 0.5      # иначе второй вызов назначит всё ещё раз
+        $R hyprctl eval "hl.unbind('ALT + Tab'); dofile('$HOME/.config/hypr/config/variables.lua'); dofile('$HOME/.config/hypr/config/binds.lua')" >/dev/null
+        r=$($R hyprctl eval "dofile('$PWD/hypr/live.lua')"); case "$r" in ok*) break;; esac; sleep 0.7
+      done; echo "$r";;
   sh) printf "auth required pam_exec.so quiet expose_authtok [%s]\naccount required pam_permit.so\n" "$PWD/tools/sandbox/pam-check.sh" > "$B/state/tacto"
       stop
       $R setsid tools/start.sh > "$LOG" 2>&1 < /dev/null & 

@@ -16,7 +16,7 @@ Column {
     property bool rare: false       // редкое, для «Дополнительно». Обычная страница его пропускает
     readonly property var groups: {
         const g = [];
-        Schema.items.filter(i => i.p === page && !i.hid && !!i.adv === rare && !skip.includes(i.g) && (!only.length || only.includes(i.g)) && !(i.old && Bars.drawers) && !(i.k === "bar.width" && Place.dial) && !((i.k === "wall.dir" || i.k === "wall.fill") && (Settings.v.wall_kind === "theme" || Settings.v.wall_kind === "dots")) && !(i.glitch && !Theme.style.glitch.on)).forEach(i => { let q = g.find(x => x.n === i.g); if (!q) g.push(q = { n: i.g, keys: [] }); q.keys.push(i.k); });
+        Schema.items.filter(i => i.p === page && !i.hid && !!i.adv === rare && !skip.includes(i.g) && (!only.length || only.includes(i.g)) && !(i.old && Bars.drawers) && !(i.k === "bar.width" && Place.dial) && !((i.k === "wall.dir" || i.k === "wall.fill") && (Settings.v.wall_kind === "theme" || Settings.v.wall_kind === "dots"))).forEach(i => { let q = g.find(x => x.n === i.g); if (!q) g.push(q = { n: i.g, keys: [] }); q.keys.push(i.k); });
         return g;
     }
     width: parent ? parent.width : 600

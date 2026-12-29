@@ -62,7 +62,7 @@ Column {
             width: parent.width; spacing: Theme.s
             Repeater { model: Settings.v.perf_apps; Btn { required property string modelData; text: Hypr.nameFor(modelData); icon: "close"; look: "solid"; onClicked: Settings.set("perf.apps", Settings.v.perf_apps.filter(a => a !== modelData)) } }
             Repeater {
-                model: [...new Set(Hyprland.toplevels.values.map(t => t.lastIpcObject?.class).filter(c => c && !Settings.v.perf_apps.includes(c)))]
+                model: [...new Set(Hyprland.toplevels.values.map(t => t.lastIpcObject?.class).filter(c => c && c !== "tacto" && !Settings.v.perf_apps.includes(c)))]
                 Btn { required property string modelData; text: Hypr.nameFor(modelData); icon: "plus"; onClicked: Settings.set("perf.apps", Settings.v.perf_apps.concat([modelData])) }
             }
         }

@@ -50,7 +50,7 @@ local w = io.open(out, "w")
 if not ok then w:write("!\t", (tostring(why):gsub("%s+", " ")), "\n") end
 if not ok2 then w:write("!!\t", (tostring(why2):gsub("%s+", " ")), "\n") end
 if first then w:write("~\t", first, "\n") end
-local list = {}
-for k, o in pairs(ours) do local h = his[k]; if h and h.act ~= o.act and not (o.what == "Показать Caps Lock и Num Lock") then list[#list + 1] = table.concat({ K.norm(o.keys), h.keys, o.what, (h.what ~= "" and h.what or h.act):gsub("%s+", " "):sub(1, 90) }, "\t") end end
+local list = {}      -- moved: прежнее действие человека никуда не делось, оно переехало по привычной раскладке
+for k, o in pairs(ours) do local h = his[k]; if h and h.act ~= o.act and not (tacto_keys and tacto_keys.moved[k]) and not (o.what == "Показать Caps Lock и Num Lock") then list[#list + 1] = table.concat({ K.norm(o.keys), h.keys, o.what, (h.what ~= "" and h.what or h.act):gsub("%s+", " "):sub(1, 90) }, "\t") end end
 table.sort(list); for _, l in ipairs(list) do w:write(l, "\n") end
 w:write("=\n"); w:close()

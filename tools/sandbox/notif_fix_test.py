@@ -50,7 +50,7 @@ def t_5():
 def t_6():
     "6. Запись области на пустом столе начинается"
     I("set", "rec.area", '"region"'); I("set", "quick.tiles", json.dumps([["record", 2]])); go(9); show("quick"); tap("Запись экрана", rest=900); tap("Начать запись", rest=100); up = wait(lambda: "selection" in layers(), 3); ok("рамка появилась", bool(up))
-    if up: ox, oy, *_ = corner(); M("drag", ox + 300, oy + 300, ox + 700, oy + 600, 300, "wait", 500); ok("рамка принята", bool(wait(lambda: "selection" not in layers()))); I("get", "rec.area")
+    if up: ox, oy, *_ = corner(); M("drag", ox + 300, oy + 300, ox + 700, oy + 600, 300, "wait", 500); ok("рамка принята", bool(wait(lambda: "selection" not in layers()))); I("set", "quick.tiles", json.dumps([["record", 2], ["wall", 1]])); show("quick"); wait(lambda: spot("Идёт запись", "quick"), 1) and tap("Идёт запись"); I("close")      # запись не остаётся следующим проверкам
     I("reset", "rec.area")
 def t_12():
     "12. Без мини-плеера ползунки обычные"
@@ -81,11 +81,4 @@ def t_21():
     I("set", "quick.tiles", json.dumps([["mic", 2], ["wall", 2]])); show("quick"); ok("сначала слышно", "MUTED" not in vol() and "Слышно" in texts("quick")); tap("Микрофон"); ok(f"заглушен ({vol()})", "MUTED" in vol()); ok("и подписано", "Выключен" in texts("quick")); tap("Микрофон"); ok("снова слышно", "MUTED" not in vol()); I("close"); I("set", "island.on", "true")
     p = subprocess.Popen(["pw-record", "-P", '{ application.name = "Проба", application.process.binary = "proba" }', "/dev/null"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); procs.append(p); time.sleep(1.5); subprocess.run(["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "1"]); time.sleep(.3); ox, oy, w, h = corner()
     M("move", ox + w / 2, oy + 24, "wait", 200, "click", ox + w / 2, oy + 24, "wait", 1200); l = texts("island"); ok(f"заголовок говорит правду {l[:4]}", "Микрофон включён" not in l and "Микрофон выключен" in l); s = seen("island", "Slider"); ok("ползунок не на нуле", bool(s) and s[0]["value"] > 50); subprocess.run(["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "0"]); M("key", "esc")
-def t_22():
-    "22. Светлое «Стекло»: за окнами размыто"
-    I("set", "look.style", '"glass"'); I("set", "look.mode", '"light"'); I("set", "island.on", "true"); time.sleep(2); go(8)
-    def sharp(f): r = subprocess.run(["magick", f, "-crop", "760x700+1120+300", "+repage", "-colorspace", "gray", "(", "+clone", "-blur", "0x3", ")", "-metric", "RMSE", "-compare", "-format", "%[distortion]", "info:"], capture_output=True, text=True); return float(r.stdout or 1)
-    I("close"); time.sleep(.6); base = sharp(grab("base"))
-    for n in ("quick", "launcher"): show(n); s = sharp(grab(n)); ok(f"{n}: резкость {s:.4f} против {base:.4f}", s < base * .35)
-    I("close"); I("set", "look.mode", '"dark"'); I("set", "look.style", '"nothing"'); time.sleep(.5)
-if __name__ == "__main__": one(); run(t_3, t_28, t_29, t_38, t_42, t_5, t_6, t_12, t_13, t_37, t_41, t_21, t_22, t_43)
+if __name__ == "__main__": one(); run(t_3, t_28, t_29, t_38, t_42, t_5, t_6, t_12, t_13, t_37, t_41, t_21, t_43)

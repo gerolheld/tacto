@@ -1,7 +1,7 @@
 import QtQuick
 import qs.core
 
-// Капли: формы рядом стекаются, при отдалении перемычка тянется и рвётся. Рисует заливку, рамку и стекло сразу за всех,
+// Капли: формы рядом стекаются, при отдалении перемычка тянется и рвётся. Рисует заливку и рамку сразу за всех,
 // сами формы в это время прозрачные. Форма: [x, y, ширина, высота, скругление, доля второго цвета, вязкость с прежними].
 // Вязкость 0 значит «не липнет», 20 даёт толстую перемычку. Работает там, где Theme.wet, форм не больше 16.
 ShaderEffect {
@@ -10,12 +10,7 @@ ShaderEffect {
     property color fill: Theme.panel
     property color fill2: Theme.solid
     property color line: Theme.line
-    property color rim: Theme.rim
-    property color glint: Theme.glint
     property real lw: Theme.lineW
-    property real glass: Theme.glass
-    property real hot: 0
-    property vector2d cursor: Qt.vector2d(0, 0)
     readonly property real count: Math.min(16, shapes.length)
     readonly property vector2d px: Qt.vector2d(width, height)
     function _pack(from, edge) {

@@ -64,7 +64,7 @@ Item {
             x: Theme.m; anchors.verticalCenter: parent.verticalCenter; spacing: Theme.s
             Repeater { model: Widgets.ready; Btn { required property var modelData; text: L.t(modelData.n); look: Widgets.worn === modelData.n && Widgets.current === "" ? "solid" : "plain"; onClicked: { Widgets.apply(modelData.n); Sfx.play("drop"); } } }
             Rectangle { visible: Widgets.sets.length > 0; width: Theme.lineW; height: 26; color: Theme.line; anchors.verticalCenter: parent.verticalCenter }
-            Repeater { model: Widgets.sets; Btn { required property var modelData; text: L.t(modelData.n); look: Widgets.current === modelData.n ? "solid" : "plain"; onClicked: Widgets.use(modelData.n); onSecondary: Widgets.forget(modelData.n) } }
+            Repeater { model: Widgets.sets; SetBtn { required property var modelData; name: modelData.n; now: Widgets.current === modelData.n; onUse: Widgets.use(modelData.n); onForget: Widgets.forget(modelData.n) } }
             Item {
                 height: 38; width: nw.value; clip: true
                 Spring { id: nw; kind: Motion.snap; to: root.win.naming ? 210 : 38; eps: 0.2; Component.onCompleted: jump(38) }

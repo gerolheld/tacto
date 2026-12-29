@@ -13,6 +13,7 @@ Scope {
     property var data_: null
     property int now: 0
     property int wall: 0             // 0: точки, дальше картинки из списка walls
+    readonly property bool away: Survey.open || Gamebar.open      // под обзором и оверлеем переключатель уходит
     function use(i) { const it = data_?.items?.[i]; if (!it) return; now = i; if (it.bar) Bars.use(it.bar); if (it.weather) Weather.pretend(it.weather); if (it.layout) Settings.set("widgets.layout", it.layout.map((w, n) => ({ id: "w" + (n + 1), type: w[0], x: w[1], y: w[2], w: w[3], h: w[4], o: w[5] ?? {} }))); for (const k in it.set ?? {}) if (!wall || !k.startsWith("wall.")) Settings.set(k, it.set[k]); }
     FileView { path: Env.configDir + "/pick.json"; blockLoading: true; watchChanges: true; printErrors: false; onFileChanged: reload(); onLoaded: { try { root.data_ = JSON.parse(text()); } catch (e) { root.data_ = null; } if (root.data_) root.use(0); } }
     IpcHandler { target: "pick"; function use(n: int): void { root.use(n); } }
@@ -21,12 +22,12 @@ Scope {
         PanelWindow {
             WlrLayershell.namespace: "tacto-pick"; WlrLayershell.layer: WlrLayer.Overlay; exclusionMode: ExclusionMode.Ignore
             anchors { bottom: true; right: root.data_?.side === "right" } margins { bottom: 26; right: 20 }
-            implicitWidth: 620; implicitHeight: 200; color: Theme.clear; mask: Region { item: Survey.open ? null : hit }      // под обзором окон переключатель уходит и мышь не берёт
+            implicitWidth: 620; implicitHeight: 200; color: Theme.clear; mask: Region { item: root.away ? null : hit }      // под обзором окон переключатель уходит и мышь не берёт
             Item { id: hit; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; width: box.width; height: box.height }     // без сдвига: маска не следит за transform
             Card {
                 id: box
                 anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; width: 600; height: col.implicitHeight + Theme.m * 2; color: Theme.panel; border.width: Theme.lineW; border.color: Theme.line
-                Spring { id: up; to: Survey.open ? 0 : 1; eps: 0.004; Component.onCompleted: start(0) }
+                Spring { id: up; to: root.away ? 0 : 1; eps: 0.004; Component.onCompleted: start(0) }
                 opacity: Math.min(1, up.value); transform: Translate { y: (1 - up.value) * 60 }
                 Column {
                     id: col

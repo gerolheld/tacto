@@ -1,7 +1,7 @@
 -- Базовый конфиг Hyprland, который положил установщик tacto. Он твой: меняй что угодно, обновления его не трогают.
 -- The base Hyprland config installed by tacto. It is yours to edit, updates never touch it.
 -- https://wiki.hypr.land/Configuring/
--- Отступы, рамки, скругления и размытие задаёт tacto: Super+Z, раздел «Окна».
+-- Отступы, рамки, скругления и размытие задаёт tacto: Super+I, раздел «Окна».
 
 require("config.binds")          -- горячие клавиши, их проще менять в настройках tacto
 

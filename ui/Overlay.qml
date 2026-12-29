@@ -11,6 +11,7 @@ Scope {
     required property string name
     property Component content
     property real shade: 0.6          // затемнение позади
+    property bool firm: false         // щелчок мимо не закрывает
     property bool open: Ctl.panel === name
     readonly property real k: warming ? Math.max(0.01, grow.value) : grow.value
     // Первый показ собирает окно, шейдеры и значки и дёргается. warm() проделывает это заранее: окно почти прозрачно, мышь и клавиши не берёт
@@ -34,8 +35,7 @@ Scope {
             color: Theme.clear
             mask: Region { width: root.open ? win.width : 0; height: root.open ? win.height : 0 }
             Rectangle { anchors.fill: parent; color: Theme.veil; opacity: Math.max(0, Math.min(1, root.k)) * root.shade }
-            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: Ctl.close(root.name) }
-            Connections { target: root; function onHalfChanged() { if (root.half) Glitch.hit(page, 1, 160); } }
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: if (!root.firm) Ctl.close(root.name) }
             FocusScope {
                 anchors.fill: parent; focus: true
                 Keys.onEscapePressed: Ctl.close(root.name)

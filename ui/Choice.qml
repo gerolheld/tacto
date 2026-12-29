@@ -34,7 +34,6 @@ Item {
         height: root.thick - 6 - slim * 2
         radius: Theme.pill(height)
         color: Theme.solid
-        Trail { by: slide.velocity * 0.012 }
         Coat { press: root.cur?.down ? 1 : 0 }
         scale: root.cur && root.cur.down ? 1 - Motion.pressDepth * 0.7 : 1
         Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.fastMs); easing.type: Easing.OutBack } }

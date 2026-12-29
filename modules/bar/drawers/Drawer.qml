@@ -60,9 +60,9 @@ Item {
     visible: (live || !!spec) && ext > 0.3 || lifted
     z: lifted ? 5 : hot ? 3 : was ? 2 : 0
 
-    readonly property color fill: alert ? Theme.warn : on ? Theme.solid : hot || was || !desk ? Theme.bar : wins ? Theme.glass > 0.5 ? Theme.mix(Theme.control, Theme.rim, 0.45) : Theme.text2 : Theme.mix(Theme.control, Theme.text3, 0.6)
+    readonly property color fill: alert ? Theme.warn : on ? Theme.solid : hot || was || !desk ? Theme.bar : wins ? Theme.text2 : Theme.mix(Theme.control, Theme.text3, 0.6)
     readonly property bool pale: desk && !on && !hot && !was && wins > 0
-    readonly property color ink: pale && Theme.glass < 0.5 ? Theme.base : alert ? Theme.inkWarn : on ? Theme.inkSolid : Theme.text
+    readonly property color ink: pale ? Theme.base : alert ? Theme.inkWarn : on ? Theme.inkSolid : Theme.text
     readonly property color edge: on || alert ? Theme.clear : Theme.line
     property color tint: fill
     Behavior on tint { ColorAnimation { duration: Motion.ms(Motion.normalMs) } }
@@ -73,13 +73,12 @@ Item {
         y: it.vert ? it.along - it.h / 2 : it.far ? it.bar.height - height - it.dive : it.dive
         width: it.vert ? Math.max(4, it.deep) : Math.max(it.nx + it.h, it.wide ? it.bx + it.bw : 0) - it.sx
         height: it.vert ? it.h : Math.max(4, it.deep)
-        GlitchHost { host: slab; tag: "bar" }
         HoverHandler { id: over; enabled: it.hot; onHoveredChanged: it.bar.over = hovered ? 1 : 0 }
         Rectangle {
             readonly property real r: Math.min(Theme.radiusM, (it.vert ? width : height) / 2, it.h / 2)
             anchors.fill: parent; visible: !it.wide; color: it.tint; border.width: Theme.lineW; border.color: it.edge
             topLeftRadius: it.lifted || it.far ? r : 0; topRightRadius: it.lifted || (it.vert ? !it.far : it.far) ? r : 0; bottomLeftRadius: it.lifted || (it.vert ? it.far : !it.far) ? r : 0; bottomRightRadius: it.lifted || !it.far ? r : 0
-            Glass { follow: it.hot }
+            Finish {}
         }
         Loader { // язычок с коробкой одним контуром, на стыке мягкий внутренний угол
             active: it.wide; anchors.fill: parent
@@ -99,7 +98,7 @@ Item {
                 function c(s) { return Math.max(0.01, Math.min(Theme.radiusM, s, (d - n) / 2)); }
                 transform: Scale { yScale: it.far ? -1 : 1; origin.y: sh.height / 2 }
                 ShapePath {
-                    fillColor: it.tint; strokeColor: Theme.mix(it.edge, Theme.rim, Theme.glass * 0.55); strokeWidth: Theme.lineW; startX: sh.a; startY: -2
+                    fillColor: it.tint; strokeColor: it.edge; strokeWidth: Theme.lineW; startX: sh.a; startY: -2
                     PathLine { x: sh.a; y: sh.n - sh.f(sh.sl) }
                     PathArc { x: sh.a - sh.f(sh.sl); y: sh.n; radiusX: sh.f(sh.sl); radiusY: radiusX }
                     PathLine { x: sh.l + sh.c(sh.sl); y: sh.n }

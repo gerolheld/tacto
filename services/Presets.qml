@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Io
 import qs.core
 import "../core/schema.js" as Schema
-import "../core/tint.js" as Tint
 
 // Пресет это весь облик сразу. Файл с данными, без кода: { name, about, set: { ключ настройки: значение } }.
 // Расстановку виджетов, закрепления, громкость и прочее личное пресет не трогает. Обои тоже: они выбираются отдельно.
@@ -12,7 +11,7 @@ import "../core/tint.js" as Tint
 Singleton {
     id: root
     // Облик: чего нет в пресете, то возвращается к умолчанию стиля, иначе от прежнего облика остаются хвосты
-    readonly property var look: ["look.style", "sfx.set", "look.mode", "look.accent", "look.glass", "look.glassDensity", "look.glitch", "look.glitchPal", "look.glitchPower", "look.glitchRate", "look.glitchLife", "look.radius", "look.dotHeads", "look.hardware",
+    readonly property var look: ["look.style", "sfx.set", "look.mode", "look.accent", "look.radius", "look.dotHeads", "look.hardware",
         "bar.clock", "bar.round", "bar.opacity", "bar.lines", "bar.wsLook", "widgets.look", "widgets.life", "widgets.shade", "widgets.opacity",
         "motion.speed", "motion.bounce", "motion.feel", "motion.tilt", "motion.magnet", "motion.ripple",
         "win.gapsIn", "win.gapsOut", "win.rounding", "win.border", "win.activeOpacity", "win.inactiveOpacity", "win.blur", "win.shadow"]
@@ -57,7 +56,7 @@ Singleton {
     function _put(m) { for (const k in m) if (m[k] === null) Settings.reset(k); else Settings.set(k, m[k]); }
 
     // Стиль и цвет вид меняет насовсем, а остальное, что он поменял, вернётся вместе со сменой вида
-    readonly property var kept: ["look.style", "look.mode", "look.glass"]
+    readonly property var kept: ["look.style", "look.mode"]
     // То, что поменял прошлый пресет, возвращаем, если с тех пор её не трогали руками
     function _undo(m) {
         const held = Settings.v.look_presetLayout;
@@ -89,7 +88,8 @@ Singleton {
             const it = Schema.get(k), known = look.includes(k) || layout.includes(k) || !foreign && walls.includes(k);
             if (!it || !known) { bad.push(k); continue; }
             const c = Schema.coerce(it, o.set[k]);
-            if (!c.ok || k === "look.style" && !Style.styles.some(s => s.id === c.v) || k === "look.glass" && !Tint.bases.some(b => b.id === c.v) && !/^#[0-9a-fA-F]{6}$/.test(c.v) || k === "look.glitchPal" && !Tint.hasPair(c.v)) { bad.push(k); continue; }
+            if (k === "look.style" && !Style.styles.some(s => s.id === c.v)) c.v = Schema.heir(c.v);      // свой пресет с убранным стилем не пропадает
+            if (!c.ok || k === "look.style" && !Style.styles.some(s => s.id === c.v)) { bad.push(k); continue; }
             set[k] = c.v;
         }
         if (!set["look.style"]) return null;

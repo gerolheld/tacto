@@ -114,10 +114,9 @@ Overlay {
                     readonly property int from: { let i = 0; while (i < page.all.length && page.tops[i + 1] < pos - 60) i++; return i; }
                     readonly property int till: { let i = from; while (i < page.all.length && page.tops[i] < pos + height + 60) i++; return i; }
                     Rectangle {
-                        width: list.width; radius: Theme.radiusL * 0.8; color: Theme.solid; visible: page.all.length > 0
+                        width: list.width; radius: Theme.radiusL * 0.8; color: Theme.solid; opacity: page.all.length ? 1 : 0; visible: opacity > 0.01; Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.InCubic } }      // проявляется вместе с буквами первой строки
                         readonly property real st: Math.min(24, Math.abs(mark.velocity) * 0.012)
                         y: mark.value + 1 - st / 2; height: tallness.value - 2 + st
-                        Trail { upright: true; by: mark.velocity * 0.008; most: 9 }
                         Spring { id: mark; kind: Motion.snap; to: page.tops[page.sel] ?? 0; eps: 0.05 }
                         Spring { id: tallness; kind: Motion.snap; to: page.all[page.sel] ? page.tall(page.all[page.sel]) : page.rowH; eps: 0.05 }
                     }
@@ -185,8 +184,13 @@ Overlay {
                     }
                 }
                 Column {
+                    // Надпись не меняется, пока тает: иначе на миг мелькает чужая
+                    readonly property string now: page.q.trim() ? L.t("Ничего не нашлось") : L.t("Окон нет")
+                    property string said: now
+                    onNowChanged: Qt.callLater(hear)
+                    function hear() { if (!page.all.length) said = now; }
                     y: card.top_; width: parent.width; spacing: 4; opacity: page.all.length ? 0 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.normalMs) } }
-                    Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; topPadding: 14; text: page.q.trim() ? L.t("Ничего не нашлось") : L.t("Окон нет"); strong: true }
+                    Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; topPadding: 14; text: parent.said; strong: true }
                     Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: page.group === "all" ? L.t("Команды начинаются со знака ") + Launch.prefix : L.t("Tab ищет в других группах"); dim: true; font.pixelSize: Theme.tS }
                 }
                 SwapTxt {

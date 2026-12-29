@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import qs.core
 import "../core/tint.js" as Tint
+import "../core/defaults.js" as Defaults
 
 // Обои: что показывать, список картинок, плейлист.
 Singleton {
@@ -15,14 +16,14 @@ Singleton {
     readonly property var playlist: Settings.v.wall_playlist
     readonly property string now: kind === "engine" ? "engine:" + Settings.v.wall_engineId : kind === "image" ? "image:" + path : kind === "theme" ? "theme:" + Settings.v.scene_kind : kind + ":"
     // Фоны tacto. Можно взять фон другого стиля: он не меняется, когда меняют стиль
-    readonly property var scenes: ["eclipse", "balls", "slice", "clay"]
+    readonly property var scenes: ["eclipse", "balls", "pins", "slice", "clay"]
     readonly property string styleScene: ["slice", "eclipse", "balls", "clay"].includes(Theme.style.scene) ? Theme.style.scene : Theme.dark ? "eclipse" : "balls"
     readonly property string scene: Settings.v.scene_kind === "auto" ? styleScene : Settings.v.scene_kind
     readonly property string paint: Settings.v.scene_kind === "auto" ? "style" : Settings.v.scene_paint
     // Родные краски: из стиля, для которого фон нарисован. Пусто: брать нынешний стиль
-    readonly property var homes: ({ eclipse: "nothing", balls: "nothing", slice: "glitch", clay: "clay" })
+    readonly property var homes: ({ eclipse: "nothing", balls: "nothing", pins: "nothing", clay: "clay" })
     function colors(name, how) {
-        const h = homes[name], s = how === "own" && h ? Style.styles.find(x => x.id === h)?.raw : null; if (!s) return null;
+        const h = homes[name], s = how !== "own" ? null : name === "slice" ? Defaults.slice : h ? Style.styles.find(x => x.id === h)?.raw : null; if (!s) return null;
         const m = Theme.dark ? "dark" : "light", p = s[m];      // светлый или тёмный фон решает тема, иначе часы и подписи на нём не читаются
         return { base: p.base, text: p.text, accent: p.accent || s.accent, solid: p.solid, card: p.card, splitA: p.splitA, splitB: p.splitB, square: 1 - s.dots.round, dark: m === "dark" };
     }
@@ -42,7 +43,7 @@ Singleton {
     }
     // Дата стоит у края, где мягкая тень уже вполовину слабее: если там не прочесть, край делаем круче
     readonly property bool firm: !!glow && !_reads(Settings.v.widgets_shade * 0.6)
-    readonly property real shade: { let k = Settings.v.widgets_shade; if (firm) while (k < 0.94 && !_reads(k)) k = Math.min(0.94, k + 0.03); return k; }
+    readonly property real shade: { let k = Settings.v.widgets_shade; if (kind === "theme" && scene === "pins") return Math.max(k, 0.84);      /* фон пёстрый, под цифрами его гасим */ if (firm) while (k < 0.94 && !_reads(k)) k = Math.min(0.94, k + 0.03); return k; }
     // Сцена встаёт там, где меньше виджетов: считаем их площадь слева и справа, середина не в счёт
     readonly property bool left: {
         const way = Settings.v.scene_side; if (way !== "auto") return way === "left"; if (!Widgets.shown) return false;

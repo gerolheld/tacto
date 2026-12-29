@@ -116,10 +116,6 @@ Item {
             width: root.vertical ? parent.width : size
             height: root.vertical ? size : parent.height
             y: root.vertical ? parent.height - height : 0
-            Trail { // след впереди конца, но не дальше края
-                readonly property real run: Math.min(8, Math.abs(fillPos.velocity) * 5, Math.max(0, root._len - bar.size) / 1.8)
-                upright: root.vertical; by: root.vertical ? run : -run
-            }
             Rectangle { // риска на конце
                 visible: root.icon === "" || bar.size > root.thick * 1.6
                 readonly property real l: root.thick * (0.34 + 0.12 * press.value)

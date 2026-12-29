@@ -27,7 +27,7 @@ Singleton {
     }
     function gtk() {
         const p = pal, d = { window_bg_color: p.panel, window_fg_color: p.text, view_bg_color: p.card, view_fg_color: p.text, headerbar_bg_color: p.bar, headerbar_fg_color: p.text, headerbar_backdrop_color: p.panel, card_bg_color: p.raised, card_fg_color: p.text, popover_bg_color: p.panel, popover_fg_color: p.text, dialog_bg_color: p.panel, dialog_fg_color: p.text, sidebar_bg_color: p.bar, sidebar_fg_color: p.text,
-            accent_bg_color: accent, accent_fg_color: Theme.want.inkAccent, accent_color: accent, destructive_bg_color: Theme.want.warn, destructive_fg_color: Theme.want.inkWarn, theme_bg_color: p.panel, theme_fg_color: p.text, theme_base_color: p.card, theme_text_color: p.text, theme_selected_bg_color: p.solid, theme_selected_fg_color: p.inkSolid, borders: p.line };
+            accent_bg_color: accent, accent_fg_color: Theme.want.inkAccent, accent_color: accent, destructive_bg_color: Theme.want.accent, destructive_fg_color: Theme.want.inkAccent, theme_bg_color: p.panel, theme_fg_color: p.text, theme_base_color: p.card, theme_text_color: p.text, theme_selected_bg_color: p.solid, theme_selected_fg_color: p.inkSolid, borders: p.line };
         return "/* Пишет tacto, руками не менять */\n" + Object.keys(d).map(k => "@define-color " + k + " " + hex(d[k]) + ";").join("\n") + "\n";
     }
     FileView { id: fk; path: Env.configDir + "/generated/kitty.conf"; printErrors: false; preload: false }

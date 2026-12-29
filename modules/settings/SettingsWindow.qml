@@ -12,13 +12,13 @@ FloatingWindow {
     id: win
     title: L.t("Настройки tacto")
     color: Theme.panel
-    surfaceFormat.opaque: false      // решается при создании: окно, открытое в плотном стиле, после перехода на «Стекло» оставалось без размытия
+    surfaceFormat.opaque: false      // решается при создании, а свой стиль может быть полупрозрачным
     implicitWidth: 1120; implicitHeight: 780
     minimumSize: Qt.size(760, 520)
     onClosed: Ctl.settings = false
     readonly property string page: Ctl.settingsPage
     readonly property var info: Schema.page(page)
-    readonly property var own: ["home", "look", "wall", "bar", "island", "dock", "integr", "widgets", "quick", "motion", "perf", "display", "keys", "audio", "net", "apps", "about"]
+    readonly property var own: ["home", "look", "wall", "bar", "island", "dock", "integr", "widgets", "quick", "motion", "perf", "display", "keys", "audio", "net", "apps", "about", "game"]
     property string query: ""
     readonly property var hits: Launch.settingsFor(query)
     property int sel: 0
@@ -32,7 +32,7 @@ FloatingWindow {
     Binding { target: Ctl; property: "settingsHere"; value: !win.top_ || win.top_.workspace === Hyprland.focusedWorkspace }
     Connections { target: Ctl; function onSummon() { Hypr.bring(win.top_); goKey.restart(); } }
 
-    onPageChanged: { scroll.scrollTo(0, true); goKey.restart(); Glitch.hit(page_, 0.8, 140); }
+    onPageChanged: { scroll.scrollTo(0, true); goKey.restart(); }
     Component.onCompleted: goKey.restart()
     Timer { id: goKey; interval: 260; onTriggered: win._reveal() }
     // С клавиатуры: страница, меню и найденное едут за выбранным
@@ -58,7 +58,7 @@ FloatingWindow {
         Keys.onPressed: e => {
             if (e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab) Ui.keyboard = true;
             if (e.key === Qt.Key_F && e.modifiers & Qt.ControlModifier) { search.focusInput(); e.accepted = true; }
-            if (e.key === Qt.Key_Escape) { if (win.query) { search.text = ""; win.query = ""; } else Ctl.settings = false; }
+            if (e.key === Qt.Key_Escape) { const f = desk_.Window.activeFocusItem; if (win.query) { search.text = ""; win.query = ""; } else if (f instanceof TextInput && f !== search.input) desk_.forceActiveFocus(); else Ctl.settings = false; }      // из поля Esc сначала выходит, окно закрывает второй
         }
         // Разделы
         Rectangle {
@@ -93,7 +93,6 @@ FloatingWindow {
                         x: Theme.s; width: parent.width - Theme.s * 2; radius: Theme.pill(36); color: Theme.solid
                         y: mark.value - stretch * 0.3; height: 36 + stretch * 0.6
                         readonly property real stretch: Math.min(30, Math.abs(mark.velocity) * 0.02)
-                        Trail { upright: true; by: mark.velocity * 0.008; most: 9 }
                         Spring { id: mark; to: nav.ys[nav.cur] ?? 0; eps: 0.05 }
                     }
                     Repeater {

@@ -20,8 +20,6 @@ Widget {
         NumberAnimation { id: ride; target: fl; property: "contentY"; duration: Motion.ms(Motion.fastMs); easing.type: Easing.OutCubic }
         TextEdit {
             id: ed
-            Component.onCompleted: Glitch.guard(ed)
-            Component.onDestruction: Glitch.unguard(ed)
             width: fl.width; height: Math.max(implicitHeight, fl.height); text: root.o.text || ""; color: root.ink; selectionColor: root.mark; selectedTextColor: root.mat === "red" ? Theme.accent : Theme.inkAccent
             font.family: Theme.fontUi; font.weight: Theme.heft(Theme.fontUi, Theme.thin); font.variableAxes: Theme.axes(Theme.fontUi, Theme.thin); font.pixelSize: Theme.tL; wrapMode: TextEdit.Wrap; selectByMouse: true
             onTextChanged: if (activeFocus) keep.restart()

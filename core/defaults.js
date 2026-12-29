@@ -4,8 +4,8 @@ var style = {
     name: "Без имени", about: "", version: 1,
     hidden: false,         // убран из списков, но у тех, кто его уже поставил, работает
     // accent и inkAccent внутри dark и light: свой акцент для этого вида, пусто значит общий. veil: вуаль под открытым окном, пусто значит scrim
-    dark: { accent: "", inkAccent: "", veil: "", base: "#000000", bar: "#0B0B0B", panel: "#101010", card: "#1B1B1B", raised: "#262626", control: "#303030", line: "#2C2C2C", text: "#FFFFFF", text2: "#A8A8A8", text3: "#707070", solid: "#FFFFFF", inkSolid: "#0B0B0B", scrim: "#A6000000", dotOff: "#262626", good: "#FFFFFF", rim: "#00FFFFFF", glint: "#00FFFFFF", splitA: "#00FFFFFF", splitB: "#00FFFFFF" },
-    light: { accent: "", inkAccent: "", veil: "", base: "#DADADA", bar: "#F0F0F0", panel: "#E8E8E8", card: "#FFFFFF", raised: "#F2F2F2", control: "#DEDEDE", line: "#D0D0D0", text: "#0B0B0B", text2: "#5A5A5A", text3: "#8C8C8C", solid: "#111111", inkSolid: "#FFFFFF", scrim: "#66000000", dotOff: "#D9D9D9", good: "#111111", rim: "#00FFFFFF", glint: "#00FFFFFF", splitA: "#00FFFFFF", splitB: "#00FFFFFF" },
+    dark: { accent: "", inkAccent: "", veil: "", base: "#000000", bar: "#0B0B0B", panel: "#101010", card: "#1B1B1B", raised: "#262626", control: "#303030", line: "#2C2C2C", text: "#FFFFFF", text2: "#A8A8A8", text3: "#707070", solid: "#FFFFFF", inkSolid: "#0B0B0B", scrim: "#A6000000", dotOff: "#262626", good: "#FFFFFF", splitA: "#00FFFFFF", splitB: "#00FFFFFF" },
+    light: { accent: "", inkAccent: "", veil: "", base: "#DADADA", bar: "#F0F0F0", panel: "#E8E8E8", card: "#FFFFFF", raised: "#F2F2F2", control: "#DEDEDE", line: "#D0D0D0", text: "#0B0B0B", text2: "#5A5A5A", text3: "#8C8C8C", solid: "#111111", inkSolid: "#FFFFFF", scrim: "#66000000", dotOff: "#D9D9D9", good: "#111111", splitA: "#00FFFFFF", splitB: "#00FFFFFF" },
     accent: "#D71921", inkAccent: "#FFFFFF",
     fonts: { ui: "Geist", mono: "Geist Mono", dot: "Doto", head: "Matrix Sans Print", num: "Geist" },     // num: цифры, которые стиль рисует сам (components.Digits)
     weight: [400, 600],    // толщина обычного и выделенного текста
@@ -18,8 +18,6 @@ var style = {
     press: { depth: 1, tilt: 1, lift: 1, squash: 0, slow: 1, ripple: 1, shove: 0 },     // ripple: точечная волна от пальца, 0 нет. squash: сплющивается под пальцем, shove: на сколько точек расступаются соседи, slow: жёсткость возврата
     motion: { space: [260, 0.74], snap: [520, 0.78], gentle: [120, 0.95], fast: 120, normal: 220, slow: 420, stagger: 26 },
     hardware: true,
-    glass: { on: false },   // стекло: полупрозрачные поверхности, кромка, блик и размытие от Hyprland
-    glitch: { on: false, power: 1, lines: 0.6, grain: 0.6 },   // битый экран: разрезанные формы, развёртка, зерно, расслоение цвета (splitA и splitB) и короткие сбои
     surface: "",            // отделка поверхностей: clay. Рисует ui/Coat.qml
     icons: { stroke: 1.7, accent: true },
     sounds: "dot",          // набор звуков: dot, glass, water, ceramic, mech, clay
@@ -29,6 +27,11 @@ var style = {
     scene: "",             // живой фон темы: slice, eclipse, balls, clay. Пусто: у тёмной затмение, у светлой шары
     components: {}         // свои файлы вместо общих: Toggle, Slider, Digits, Bar
 };
+
+// Родные краски фона «Срез»: стиля, для которого он нарисован, больше нет
+var slice = { dots: { round: 0.6 }, accent: "#FF2E55",
+    dark: { base: "#05040B", text: "#ECE9FF", solid: "#ECE9FF", card: "#141126", splitA: "#3F78FF", splitB: "#FF2E55" },
+    light: { base: "#CBC9DA", text: "#100C22", solid: "#17122E", card: "#F0EFF8", splitA: "#2A57D8", splitB: "#D81C45" } };
 
 // Цвета терминала по порядку: красный, зелёный, жёлтый, синий, пурпурный, голубой
 var term = { dark: ["#E5534B", "#8CC28A", "#E0B25A", "#7FA8DC", "#B493D6", "#79BFC4"], light: ["#B3261E", "#2F7D32", "#8A6100", "#1F5FA8", "#7A3E9D", "#0F7278"] };

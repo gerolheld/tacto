@@ -3,10 +3,10 @@
 // Единая схема настроек. Из неё строятся страницы, поиск, проверка значений и сброс.
 // k ключ, t тип, d значение по умолчанию, min/max/step границы, o варианты,
 // p раздел, g группа, n подпись, h пояснение, c цена (1 низкая, 2 средняя, 3 высокая),
-// old только для прежних обликов панели, у ящиков строки нет; glitch только для стиля «Глитч»; adv лежит внизу страницы под «Дополнительно»; s ключ стиля, из которого берётся значение по умолчанию, u единица, kw слова для поиска, hid не показывать строкой.
+// old только для прежних обликов панели, у ящиков строки нет; adv лежит внизу страницы под «Дополнительно»; s ключ стиля, из которого берётся значение по умолчанию, u единица, kw слова для поиска, hid не показывать строкой.
 
 // Версия файла настроек. Поднимается вместе с записью в was (внизу файла).
-var VERSION = 3;
+var VERSION = 4;
 
 // Разделы окна настроек. gr группа в списке слева, kw слова для поиска.
 var groups = [["", ""], ["view", "Вид"], ["desk", "Рабочий стол"], ["dev", "Устройства"], ["work", "Работа"], ["sys", "Система"]];
@@ -22,6 +22,7 @@ var pages = [
     { id: "widgets", gr: "desk", n: "Виджеты", i: "widgets", h: "Рабочий стол и точечный экран" },
     { id: "launcher", gr: "desk", n: "Лаунчер", i: "search", h: "Поиск, калькулятор, команды" },
     { id: "quick", gr: "desk", n: "Быстрые настройки", i: "tiles", h: "Плитки и ползунки" },
+    { id: "game", gr: "desk", n: "Игровой оверлей", i: "game", h: "Прицел, микшер и окно поверх игры", kw: "игра прицел crosshair картинка в картинке pip" },
     { id: "notif", gr: "desk", n: "Уведомления", i: "bell", h: "Место, время, не беспокоить" },
     { id: "display", gr: "dev", n: "Экран", i: "display", h: "Режим и яркость" },
     { id: "audio", gr: "dev", n: "Звук", i: "volume", h: "Выходы, входы, громкость программ" },
@@ -49,10 +50,6 @@ function place(id) { for (var i = 0; i < parts.length; i++) if (parts[i].id === 
 var items = [
     // Внешний вид
     { k: "look.style", t: "string", d: "nothing", p: "look", g: "Стиль", n: "Стиль", hid: true, kw: "тема оформление" },
-    { k: "look.glass", t: "string", d: "red", p: "look", g: "Стекло", n: "Цвет стекла", hid: true, kw: "цвет красный голубой" },
-    { k: "look.glassBase", t: "string", d: "red", p: "look", g: "Стекло", n: "Последний готовый цвет", hid: true },
-    { k: "look.glassSaved", t: "json", d: [], p: "look", g: "Стекло", n: "Свои цвета", hid: true },
-    { k: "look.glassDensity", t: "real", d: 1, min: 0.9, max: 1.25, step: 0.05, p: "look", g: "Стекло", n: "Плотность стекла", h: "Меньше: сквозь стекло видно больше", u: "×", kw: "прозрачность" },
     { k: "look.presetPrev", t: "json", d: {}, p: "look", g: "Пресеты", n: "Облик до последнего пресета", hid: true },
     { k: "look.presetLayout", t: "json", d: {}, p: "look", g: "Пресеты", n: "Что переставил пресет", hid: true },
     { k: "look.presetMine", t: "json", d: {}, p: "look", g: "Пресеты", n: "Облик до первого пресета", hid: true },
@@ -63,18 +60,11 @@ var items = [
     { k: "look.dotHeads", t: "bool", d: true, adv: 1, p: "look", g: "Текст", n: "Точечные заголовки", h: "Крупные заголовки набраны точечным шрифтом" },
     { k: "look.radius", t: "real", d: 1, min: 0, max: 1.5, step: 0.1, adv: 1, p: "look", g: "Форма", n: "Скругление элементов", u: "×", kw: "углы" },
     { k: "look.hardware", t: "bool", d: true, adv: 1, p: "look", g: "Форма", n: "Детали корпуса", h: "Тонкие линии, винты и вырезы", kw: "винты линии" },
-    { k: "look.glitchBase", t: "string", d: "neon", p: "look", g: "Глитч", n: "Последняя готовая палитра", hid: true },
-    { k: "look.glitchPal", t: "string", d: "neon", p: "look", g: "Глитч", n: "Цвета глитча", hid: true, kw: "палитра цвет глитч glitch" },
-    { k: "look.glitchSaved", t: "json", d: [], p: "look", g: "Глитч", n: "Свои палитры", hid: true },
-    { k: "look.glitch", t: "bool", d: true, p: "look", g: "Глитч", n: "Эффект битого экрана", h: "Строки развёртки, зерно и короткие сбои. Нажатия от них не задерживаются", glitch: 1, kw: "помехи сбои экран glitch" },
-    { k: "look.glitchPower", t: "real", d: 1, min: 0.3, max: 1.5, step: 0.1, p: "look", g: "Глитч", n: "Сила", u: "×", glitch: 1, kw: "помехи сбои glitch" },
-    { k: "look.glitchLife", t: "bool", d: true, p: "look", g: "Глитч", n: "Мелкие движения", h: "Разрезы плавно переезжают и сходятся под курсором, за бегунками тянется цветной след", glitch: 1, kw: "анимация след разрез glitch" },
-    { k: "look.glitchRate", t: "enum", d: "rare", o: [["off", "Никогда"], ["rare", "Редко"], ["normal", "Иногда"], ["often", "Часто"]], p: "look", g: "Глитч", n: "Сбои сами по себе", h: "Кроме них есть короткий сбой при открытии, нажатии и смене трека", glitch: 1, kw: "помехи частота glitch" },
     { k: "look.syncApps", t: "bool", d: true, p: "look", g: "Программы", n: "Красить терминал и GTK", h: "Стиль пишет цвета для kitty и GTK в ~/.config/tacto/generated", kw: "kitty gtk" },
 
     // Обои
     { k: "wall.kind", t: "enum", d: "theme", o: [["theme", "Фоны tacto"], ["image", "Картинка"], ["engine", "Живые"], ["dots", "Точки"]], p: "wall", g: "Фон", n: "Что показывать" },
-    { k: "scene.kind", t: "enum", d: "auto", o: [["auto", "Как в стиле"], ["eclipse", "Затмение"], ["balls", "Шары"], ["slice", "Срез"], ["clay", "Комки"]], p: "wall", g: "Фоны tacto", n: "Какой фон", hid: true, kw: "обои сцена живой фон" },
+    { k: "scene.kind", t: "enum", d: "auto", o: [["auto", "Как в стиле"], ["eclipse", "Затмение"], ["balls", "Шары"], ["pins", "Иглы"], ["slice", "Срез"], ["clay", "Комки"]], p: "wall", g: "Фоны tacto", n: "Какой фон", hid: true, kw: "обои сцена живой фон" },
     { k: "scene.paint", t: "enum", d: "own", o: [["own", "Родные"], ["style", "Как у стиля"]], p: "wall", g: "Фоны tacto", n: "Краски фона", h: "Родные не меняются вместе со стилем, только светлеют и темнеют с темой", kw: "обои цвет фон" },
     { k: "scene.move", t: "enum", d: "always", o: [["always", "Всегда"], ["near", "Рядом с мышью"], ["still", "Стоит"]], p: "wall", g: "Фоны tacto", n: "Движение", h: "Под окнами и в игре фон спит всегда" },
     { k: "scene.side", t: "enum", d: "auto", o: [["auto", "Где свободнее"], ["left", "Слева"], ["right", "Справа"]], p: "wall", g: "Фоны tacto", n: "Место", h: "Сцена сама уходит от виджетов" },
@@ -134,6 +124,8 @@ var items = [
     { k: "island.over", t: "enum", d: "strip", o: [["strip", "Сжимать в полоску"], ["hide", "Прятать"], ["keep", "Оставлять"]], p: "island", g: "Островок", n: "Над окнами", h: "Полоска раскрывается от наведения или события" },
     { k: "island.size", t: "int", d: 38, min: 30, max: 52, step: 2, p: "island", g: "Островок", n: "Высота капсулы", u: "px" },
     { k: "island.bars", t: "bool", d: true, p: "island", g: "Музыка", n: "Живые полоски под звук", h: "В профиле «Экономный» выключены", c: 2 },
+    { k: "island.spotify", t: "bool", d: true, p: "island", g: "Музыка", n: "Spotify на месте, пока открыт", h: "Играет или нет. Уведомления и громкость по-прежнему важнее", kw: "спотифай пауза" },
+    { k: "island.mixer", t: "bool", d: true, p: "island", g: "Музыка", n: "Громкость программ в карточке", h: "Ползунок у каждой программы, которая сейчас звучит", kw: "микшер звук" },
     { k: "island.paused", t: "int", d: 20, min: 0, max: 600, step: 10, p: "island", g: "Музыка", n: "Сколько висит на паузе", u: "с" },
     { k: "load.show", t: "enum", d: "auto", o: [["auto", "Когда свободно"], ["busy", "Под нагрузкой"], ["always", "Всегда"]], p: "island", g: "Нагрузка ПК", n: "Показывать числа", h: "«Когда свободно»: если в островке больше ничего нет или ПК сильно занят", kw: "процессор видеокарта датчики cpu gpu" },
     { k: "load.items", t: "json", d: ["cpu", "gpu"], p: "island", g: "Нагрузка ПК", n: "Что в капсуле", hid: true, kw: "процессор видеокарта память температура сеть" },
@@ -240,7 +232,7 @@ var items = [
     { k: "motion.reduced", t: "bool", d: false, p: "motion", g: "Анимации", n: "Меньше движения", h: "Остаются короткие переходы без пружин и наклонов" },
     { k: "motion.speed", t: "real", d: 1, min: 0.4, max: 2, step: 0.1, p: "motion", g: "Анимации", n: "Скорость", u: "×" },
     { k: "motion.bounce", t: "real", d: 1, min: 0, max: 2, step: 0.1, adv: 1, p: "motion", g: "Анимации", n: "Сила пружины", u: "×", h: "0: без отскока" },
-    { k: "look.drops", t: "bool", d: true, p: "motion", g: "Анимации", n: "Капли", h: "Островок и док стекаются и разделяются, как вода. Есть в «Точке» и «Стекле»", kw: "слияние вода стекло" },
+    { k: "look.drops", t: "bool", d: true, p: "motion", g: "Анимации", n: "Капли", h: "Островок и док стекаются и разделяются, как вода. Есть в «Точке»", kw: "слияние вода" },
     { k: "motion.feel", t: "enum", d: "click", o: [["soft", "Мягко"], ["click", "Чётко"], ["rubber", "Резина"]], p: "motion", g: "Нажатие", n: "Характер нажатия", kw: "тактильность кнопка" },
     { k: "motion.tilt", t: "bool", d: true, p: "motion", g: "Нажатие", n: "Проминаться к пальцу", h: "Элемент наклоняется к точке касания" },
     { k: "motion.magnet", t: "bool", d: true, adv: 1, p: "motion", g: "Нажатие", n: "Тянуться за курсором" },
@@ -263,6 +255,19 @@ var items = [
     { k: "perf.exitMs", t: "int", d: 800, min: 0, max: 20000, step: 500, adv: 1, p: "perf", g: "Игры", n: "Через сколько продолжать", u: "мс" },
     { k: "perf.wallMs", t: "int", d: 5000, min: 0, max: 60000, step: 500, adv: 1, p: "perf", g: "Игры", n: "Через сколько оживлять обои", h: "Когда игра запущена, но ты на другом столе. До этого на экране последний кадр", u: "мс" },
     { k: "keys.map", t: "json", d: {}, p: "keys", g: "Сочетания", n: "Поменять сочетание клавиш", hid: true, kw: "бинды клавиша хоткей назначить" },
+    // Игровой оверлей. Прицел это обычное окно оболочки, в игру ничего не встраивается
+    { k: "game.shade", t: "real", d: 0.4, min: 0, max: 0.8, step: 0.05, p: "game", g: "Оверлей", n: "Затемнять игру", h: "Пока оверлей открыт" },
+    { k: "cross.on", t: "bool", d: false, p: "game", g: "Прицел", n: "Прицел по центру экрана", h: "Остаётся после закрытия оверлея, щелчки проходят насквозь", kw: "crosshair мушка точка" },
+    { k: "cross.shape", t: "enum", d: "cross", o: [["cross", "Крест"], ["gap", "С просветом"], ["dot", "Точка"], ["ring", "Круг"], ["tee", "Без верха"]], p: "game", g: "Прицел", n: "Форма" },
+    { k: "cross.color", t: "color", d: "#3BE37A", p: "game", g: "Прицел", n: "Цвет прицела" },
+    { k: "cross.size", t: "int", d: 22, min: 4, max: 80, step: 2, p: "game", g: "Прицел", n: "Размер", u: "px" },
+    { k: "cross.thick", t: "int", d: 2, min: 1, max: 10, step: 1, p: "game", g: "Прицел", n: "Толщина", u: "px" },
+    { k: "cross.rim", t: "bool", d: true, p: "game", g: "Прицел", n: "Тёмный край", h: "Чтобы прицел не терялся на светлом" },
+    { k: "cross.where", t: "enum", d: "always", o: [["always", "Всегда"], ["full", "Поверх полного экрана"]], p: "game", g: "Прицел", n: "Когда виден" },
+    { k: "mini.size", t: "int", d: 26, min: 12, max: 50, step: 2, p: "game", g: "Окно поверх", n: "Размер маленького окна", u: "%", h: "Доля ширины экрана. Потом можно растянуть мышью", kw: "поверх закрепить картинка в картинке pip" },
+    { k: "mini.corner", t: "enum", d: "br", o: [["tl", "Слева сверху"], ["tr", "Справа сверху"], ["bl", "Слева снизу"], ["br", "Справа снизу"]], p: "game", g: "Окно поверх", n: "Угол", h: "Если угол занят другим таким окном, берётся соседний" },
+    { k: "keys.layout", t: "enum", d: "new", o: [["new", "Привычная"], ["old", "Прежняя"]], p: "keys", g: "Раскладка", n: "Раскладка сочетаний", hid: true, kw: "прежняя раскладка клавиш вернуть" },
+    { k: "keys.tap", t: "bool", d: true, p: "keys", g: "Раскладка", n: "Лаунчер одним нажатием Super", h: "После сочетаний, перетаскивания и поверх полного экрана не срабатывает", kw: "пуск меню" },
     { k: "perf.apps", t: "json", d: [], p: "perf", g: "Игры", n: "Свои игры", hid: true },
     { k: "perf.matrix", t: "json", d: {}, p: "perf", g: "Профиль", n: "Правки профилей", hid: true },
 
@@ -381,9 +386,25 @@ var was = {
     3: { set: { "over.corner": "off" } }
 };
 // Если настройку переименовали или она стала другого вида: migrations[2](obj) переводит файл с версии 1 на 2.
+// Убранные стили: чем их заменить у тех, кто ими пользовался
+var gone = { glass: "nothing", glitch: "nothing" };
+function heir(id) { return gone.hasOwnProperty(id) ? gone[id] : id; }
 var migrations = {
     // 0.10: «Частые выше» стало выбором порядка
-    2: function (o) { if (o["launcher.recent"] === false && !("launcher.sort" in o)) o["launcher.sort"] = "abc"; delete o["launcher.recent"]; return o; }
+    2: function (o) { if (o["launcher.recent"] === false && !("launcher.sort" in o)) o["launcher.sort"] = "abc"; delete o["launcher.recent"]; return o; },
+    // 0.13: «Стекла» и «Глитча» больше нет, вместо них «Точка». Что стиль поменял от себя, возвращается, как при смене стиля руками. Их обои остаются
+    4: function (o) {
+        var own = /^look\.(glass|glitch)/, held = o["look.presetLayout"], prev = o["look.presetPrev"], k;
+        function clean(m) { if (!isMap(m)) return; for (var n in m) if (own.test(n)) delete m[n]; if (typeof m["look.style"] === "string") m["look.style"] = heir(m["look.style"]); }
+        if (heir(o["look.style"]) !== o["look.style"]) {
+            if (isMap(held)) for (k in held) if (isMap(held[k]) && k.indexOf("wall.") && k.indexOf("scene.") && JSON.stringify(o[k]) === JSON.stringify(held[k].put)) { if (held[k].was === null || held[k].was === undefined) delete o[k]; else o[k] = held[k].was; }
+            if (o["look.style"] === "glitch" && o["wall.kind"] === "theme" && (o["scene.kind"] || "auto") === "auto") { o["scene.kind"] = "slice"; o["scene.paint"] = "own"; }
+            o["look.presetLayout"] = {};
+        }
+        clean(o); clean(o["look.presetMine"]); clean(o["look.presetLayout"]);
+        if (isMap(prev)) { clean(prev.set); clean(prev.held); }
+        return o;
+    }
 };
 
 function isMap(o) { return o !== null && typeof o === "object" && !Array.isArray(o); }

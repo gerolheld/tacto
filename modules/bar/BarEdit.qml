@@ -147,7 +147,7 @@ Item {
             Flow {
                 width: parent.width; spacing: Theme.s
                 Repeater { model: Bars.builtin; Btn { required property var modelData; text: L.t(modelData.n); size: 34; onClicked: Bars.use(modelData.n) } }
-                Repeater { model: Bars.sets; Btn { required property var modelData; text: L.t(modelData.n); size: 34; look: "solid"; onClicked: Bars.use(modelData.n); onSecondary: Bars.forget(modelData.n) } }
+                Repeater { model: Bars.sets; SetBtn { required property var modelData; name: modelData.n; now: Bars.current === modelData.n; size: 34; onUse: Bars.use(modelData.n); onForget: Bars.forget(modelData.n) } }
                 Btn { visible: !root.naming; size: 34; icon: "plus"; text: L.t("Сохранить набор"); look: "ghost"; onClicked: { root.naming = true; nf.focusInput(); } }
                 Field { id: nf; visible: root.naming; width: 200; thick: 34; hint: L.t("Название набора"); ownEscape: true; onCanceled: root.naming = false; onAccepted: t => { Bars.keepAs(t); text = ""; root.naming = false; keys.forceActiveFocus(); } }
             }

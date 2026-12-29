@@ -3,7 +3,7 @@
 from kit import *
 S = lambda: IJ("surveyed")
 def show():
-    M("key", "super+g"); return wait(lambda: S()["open"] and S()["calm"])
+    M("key", "super+tab"); return wait(lambda: S()["open"] and S()["calm"])
 def shut(): wait(lambda: not S()["open"]); wait(lambda: not any(l["namespace"] == "tacto-overview" for m in J("layers").values() for v in m["levels"].values() for l in v)); time.sleep(.25)
 def move(t, n): ev(f"hl.dispatch(hl.dsp.window.move({{ workspace = {n}, follow = false, window = 'address:{win(t)['address']}' }}))"); time.sleep(.3)
 def t_48():
@@ -26,7 +26,7 @@ def t_54():
     "54. Два экрана разного размера: копии окон лежат внутри своих столов"
     H("output", "create", "headless", "second"); time.sleep(.8)
     try:
-        go(1); spawn("X", 1); ev("hl.dispatch(hl.dsp.focus({ monitor = 'second' }))"); time.sleep(.4); show(); M("key", "super+g", "wait", 900); s = S(); q = s["desks"]["1"]; r = s.get("minis", {}).get(win("X")["address"][2:])
+        go(1); spawn("X", 1); ev("hl.dispatch(hl.dsp.focus({ monitor = 'second' }))"); time.sleep(.4); show(); M("key", "super+tab", "wait", 900); s = S(); q = s["desks"]["1"]; r = s.get("minis", {}).get(win("X")["address"][2:])
         ok("копия внутри карточки", bool(r) and r["x"] >= q["x"] - 1 and r["y"] >= q["y"] - 1 and r["x"] + r["w"] <= q["x"] + q["w"] + 1 and r["y"] + r["h"] <= q["y"] + q["h"] + 1); M("key", "esc"); shut()
     finally: H("output", "remove", "second"); time.sleep(.5)
 def tape(on): I("set", "win.layout", '"scrolling"' if on else '"dwindle"'); time.sleep(.6)

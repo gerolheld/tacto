@@ -3,7 +3,7 @@ import qs.core
 import qs.ui
 import qs.services
 
-// Живой фон темы: slice (Срез), eclipse (Затмение), balls (Шары), clay (Комки). Цвета берёт из темы или свои родные (paint: own).
+// Живой фон темы: slice (Срез), eclipse (Затмение), balls (Шары), clay (Комки), pins (Иглы). Цвета берёт из темы или свои родные (paint: own).
 // Тридцать кадров в секунду, пока ничего не происходит. Пока играет музыка или фон отвечает на мышь, идёт в ногу с экраном,
 // 50-60 кадров: от таймера кадры ложатся неровно, и движение дрожит. Остановка плавная.
 Item {
@@ -25,7 +25,7 @@ Item {
 
     property real aside: Wall.aside && !small ? 1 : 0
     Behavior on aside { NumberAnimation { duration: Motion.ms(900); easing.type: Easing.InOutCubic } }
-    readonly property vector2d shift: (scene === "balls" ? Qt.vector2d(0.17, 0.05) : scene === "slice" ? Qt.vector2d(0.33, 0.19) : scene === "clay" ? Qt.vector2d(0.22, 0.02) : Qt.vector2d(0.27, 0.17)).times(aside)
+    readonly property vector2d shift: (scene === "balls" ? Qt.vector2d(0.17, 0.05) : scene === "slice" ? Qt.vector2d(0.33, 0.19) : scene === "clay" ? Qt.vector2d(0.22, 0.02) : scene === "pins" ? Qt.vector2d(0.10, 0.05) : Qt.vector2d(0.27, 0.17)).times(aside)
 
     property real t: 0
     property real pace: 0
@@ -45,21 +45,44 @@ Item {
     property real snap: 0
     property real seed: 1
     property real _snapIn: 9
-    readonly property bool lively: near_ > 0.004 || Math.abs(kick) + Math.abs(_kv) > 0.004 || beat > 0.01 || snap > 0 || music || heat > 0.01 || Math.abs(sway) + Math.abs(_sv) > 0.01
+    readonly property bool lively: near_ > 0.004 && !(scene === "pins" && still) || Math.abs(kick) + Math.abs(_kv) > 0.004 || _lean !== 0 || Math.abs(lean) > 0.002 || beat > 0.01 || snap > 0 || music || heat > 0.01 || Math.abs(sway) + Math.abs(_sv) > 0.01
 
     property int _last: 0
-    onWsChanged: { if (!ws) return; const d = Math.sign(ws.id - _last) * hand, first = _last === 0; _last = ws.id; if (first || !react || !d) return; _kv += d * 7.5; for (const b of balls) { b.vx -= d * (2.1 / (0.55 + b.r * 2.4)); b.vz += (b.r - 0.3) * 0.5; } if (scene === "slice") { snap = 0.35; seed = 1 + Math.random() * 90; } }
+    onWsChanged: { if (!ws) return; const d = Math.sign(ws.id - _last) * hand, first = _last === 0; _last = ws.id; if (first || !react || !d) return; if (scene === "pins") { _lean = d; return; } _kv += d * 7.5; for (const b of balls) { b.vx -= d * (2.1 / (0.55 + b.r * 2.4)); b.vz += (b.r - 0.3) * 0.5; } if (scene === "slice") { snap = 0.35; seed = 1 + Math.random() * 90; } }
 
     // Шары: у каждого своё место, он к нему тянется, катится от курсора и толкает соседей. Тяжёлый почти не двигается
     property var balls: [[1.75, 0.3, 0.62], [0.72, -0.55, 0.27], [1.02, -1.05, 0.14], [2.75, -0.65, 0.33], [-0.75, 1.1, 0.18]].map(b => ({ hx: b[0], hz: b[1], x: b[0], z: b[1], r: b[2], vx: 0, vz: 0 }))
     property var spot: [-0.50, 0.42, -0.757]
     property bool rolling: false
     function _b(i) { const b = balls[i]; return Qt.vector4d(b.x, b.r, b.z, b.r); }
-    property vector4d p0: _b(0)
-    property vector4d p1: _b(1)
-    property vector4d p2: _b(2)
-    property vector4d p3: _b(3)
-    property vector4d p4: _b(4)
+    property vector4d p0
+    property vector4d p1
+    property vector4d p2
+    property vector4d p3
+    property vector4d p4
+    // Пять мест общие: у «Шаров» это шары, у «Игл» след мыши
+    function _lay() { if (scene === "pins") _trail(0); else { p0 = _b(0); p1 = _b(1); p2 = _b(2); p3 = _b(3); p4 = _b(4); } }
+    Component.onCompleted: _lay()
+    onSceneChanged: _lay()
+    // След: каждое звено тянется за прошлым, поэтому за мышью остаётся тающая полоса
+    property var tail: [0, 1, 2, 3, 4].map(() => ({ x: 0, y: 0 }))
+    property real _rush: 0           // как быстро едет мышь, сглажено
+    property vector2d _was: cur
+    function _trail(dt) {
+        if (dt > 0) { _rush += (Math.hypot(cur.x - _was.x, cur.y - _was.y) / dt - _rush) * Math.min(1, dt * 6); _was = cur; }
+        const out = tail.map((q, i) => {
+            const a = i ? tail[i - 1] : cur, k = near_ < 0.08 ? 1 : Math.min(1, dt * [9, 4.5, 4, 3.5, 3][i]); q.x += (a.x - q.x) * k; q.y += (a.y - q.y) * k; const s = near_ * [1, 0.85, 0.6, 0.3, 0][i] / (1 + 1.2 * _rush);      // на скорости ложбинка мельче, остановились: углубляется
+            const p = _pin(q.x, q.y); return Qt.vector4d(p[0], p[1], s, 0);
+        });
+        still = near_ > 0.97 && _rush < 0.01 && Math.hypot(tail[4].x - cur.x, tail[4].y - cur.y) < 0.002;
+        p0 = out[0]; p1 = out[1]; p2 = out[2]; p3 = out[3]; p4 = out[4];
+    }
+    property bool still: false       // мышь лежит на месте, след догнал: чаще рисовать незачем
+    // Место на поле игл под курсором, та же камера, что в шейдере
+    function _pin(u, v) {
+        const o = [-1.15, 3.55, -3.0], n = Math.hypot(1.70, 3.35, 3.62), f = [1.70 / n, -3.35 / n, 3.62 / n], m = Math.hypot(f[0], f[2]), r = [f[2] / m, 0, -f[0] / m], up = [f[1] * r[2], f[2] * r[0] - f[0] * r[2], -f[1] * r[0]];
+        const d = [0, 1, 2].map(i => u * r[i] - v * up[i] + 1.72 * f[i]), k = (0.4 - o[1]) / d[1]; return [o[0] + d[0] * k, o[2] + d[2] * k];
+    }
     property vector4d mark: Qt.vector4d(spot[0], spot[1], spot[2], 0)
     // Точка бумаги под курсором, та же камера, что в шейдере
     function _floor(u, v) {
@@ -86,19 +109,36 @@ Item {
 
     function step(dt) {
         pace += ((want ? 1 : 0) - pace) * Math.min(1, dt * 2.4); if (!want && pace < 0.01) pace = 0;
-        t += dt * pace * (1 + heat * 1.6);
+        t += dt * pace * (1 + heat * (scene === "pins" ? 0.5 : 1.6));
         _kv += (-46 * kick - 6.2 * _kv) * dt; kick += _kv * dt; if (Math.abs(kick) + Math.abs(_kv) < 0.004) { kick = 0; _kv = 0; }
         const near = over ? 1 : 0; near_ += (near - near_) * Math.min(1, dt * (near ? 5 : 2.2)); if (!near && near_ < 0.004) near_ = 0;
-        if (over) { const k = near_ < 0.08 ? 1 : Math.min(1, dt * 8); cur = Qt.vector2d(cur.x + ((Widgets.cursor.x - width / 2) / height * hand - shift.x - cur.x) * k, cur.y + ((Widgets.cursor.y - height / 2) / height - shift.y - cur.y) * k); }
+        if (over) { const k = near_ < 0.08 ? 1 : Math.min(1, dt * (scene === "pins" ? 4.5 : 8)); cur = Qt.vector2d(cur.x + ((Widgets.cursor.x - width / 2) / height * hand - shift.x - cur.x) * k, cur.y + ((Widgets.cursor.y - height / 2) / height - shift.y - cur.y) * k); }
         beat = beat < 0.01 ? 0 : beat * Math.exp(-dt * 3.4); pump += (beat * _force - pump) * Math.min(1, dt * 24); if (!beat && pump < 0.002) pump = 0;
         const w = Cava.wave; let loud = 0; if (music) for (let i = 0; i < w.length; i++) loud += w[i] / w.length;
         heat += (Math.min(1, loud * 1.8) - heat) * Math.min(1, dt * 1.2); if (!music && heat < 0.01) heat = 0;
         if (scene === "clay") _dance(dt, w);
         if (scene === "slice") {      // сбой сам по себе: коротко и нечасто
             if (snap > 0) { _tick += dt; if (_tick > 0.055) { _tick = 0; seed = 1 + Math.random() * 90; } snap = snap - dt * 2.6 < 0.02 ? 0 : snap - dt * 2.6; }
-            else if (want && Settings.v.look_glitchRate !== "off") { _snapIn -= dt; if (_snapIn <= 0) { _snapIn = (Settings.v.look_glitchRate === "often" ? 5 : Settings.v.look_glitchRate === "normal" ? 10 : 18) * (0.7 + Math.random() * 0.8); snap = 0.55 + Math.random() * 0.35; _tick = 1; } }
+            else if (want) { _snapIn -= dt; if (_snapIn <= 0) { _snapIn = 18 * (0.7 + Math.random() * 0.8); snap = 0.55 + Math.random() * 0.35; _tick = 1; } }
         }
-        if (scene === "balls") _roll(dt);
+        if (scene === "balls") _roll(dt); else if (scene === "pins") { _trail(dt); _swell(dt, w); }
+    }
+    // Иглы под музыку: низ, середина и верх поднимают свои волны. Пружины без отскока, полсекунды на разгон, волна едет с одной скоростью
+    property var swells: [0, 1, 2].map(() => ({ x: 0, v: 0 }))
+    property real _run: 0
+    // Смена стола: иглы не бьёт, а мягко кренит. Цель тает сама, наклон идёт за ней без рывка
+    property real _lean: 0
+    property real lean: 0
+    property real _lv: 0
+    // Стол только что открылся из-под окон: cava ещё подбирает громкость, поэтому музыка входит постепенно
+    property real _wake: 0
+    onRunChanged: if (run) _wake = 0
+    function _swell(dt, w) {
+        const to = [[0, 5, 1.5], [5, 15, 1.9], [15, 32, 2.6]].map((b, i) => { let s = 0; if (music) for (let k = b[0]; k < b[1]; k++) s += (w[k] ?? 0) / (b[1] - b[0]); s = Math.min(1, s * b[2] + (i ? 0 : beat * 0.32)); return swells[i].x + (s - swells[i].x) * _wake; });
+        _wake = Math.min(1, _wake + dt * 0.4); _lean = Math.abs(_lean) < 0.004 ? 0 : _lean * Math.exp(-dt * 1.5);
+        for (let n = 0; n < 2; n++) { _lv += (9 * (_lean - lean) - 6 * _lv) * dt / 2; lean += _lv * dt / 2; } if (!_lean && Math.abs(lean) + Math.abs(_lv) < 0.002) { lean = 0; _lv = 0; }
+        swells.forEach((s, i) => { const o = 4.2; for (let n = 0; n < 2; n++) { s.v += (o * o * (to[i] - s.x) - 2 * o * s.v) * dt / 2; s.x += s.v * dt / 2; } if (!music && s.x < 0.002) { s.x = 0; s.v = 0; } });
+        _run = (_run + dt * 1.6) % 6.28318; m0 = Qt.vector4d(Math.max(0, swells[0].x), Math.max(0, swells[1].x), Math.max(0, swells[2].x), _run);
     }
     // Комки под музыку: каждый дышит своей полосой, на удар толкаются через одного, и вся связка качается в такт. Всё через пружины: скачков нет
     function _dance(dt, w) {
@@ -161,11 +201,12 @@ Item {
         readonly property bool pair: Qt.color((root.pal ?? Theme.pal).splitA || "transparent").a > 0.5
         property color splitA: pair ? root.pal?.splitA ?? Theme.splitA : accent
         property color splitB: pair ? root.pal?.splitB ?? Theme.splitB : Theme.mix(ink, base, lamp ? 0.5 : 0.2)
-        property real kick: root.from.kick
+        property real kick: root.scene === "pins" ? root.from.lean : root.from.kick
         property vector2d cur: root.from.cur
         property real near_: root.from.near_
         property real beat: root.from.beat
         property real pump: root.from.pump
+        property real heat: root.from.heat
         property vector4d m0: root.from.m0
         property vector4d m1: root.from.m1
         property real snap: root.from.snap

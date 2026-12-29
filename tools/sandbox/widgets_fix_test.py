@@ -45,7 +45,7 @@ def t_10():
     for n, c in (("тёмная", "#26262b"), ("светлая", "#dcdce2")): pics[n] = f"{RUN}/{n}.png"; subprocess.run(["magick", "-size", "960x540", f"xc:{c}", pics[n]], check=True, stdin=subprocess.DEVNULL)
     try:
         for mode, pic in (("light", "тёмная"), ("dark", "светлая"), ("light", "светлая")):
-            for st in ("nothing", "clay", "glass", "glitch") if pic != "светлая" or mode == "dark" else ("nothing",):
+            for st in ("nothing", "clay") if pic != "светлая" or mode == "dark" else ("nothing",):
                 I("set", "look.style", st); I("set", "look.mode", mode); I("set", "wall.path", pics[pic]); I("set", "wall.kind", "image"); put(("clock", 3, 2, 4, 2, {"mat": "air"})); M("move", 60, 900); time.sleep(1.4)
                 d = next((t for t in seen("desk") if re.search(r"(день|ник|рг|ца|та|ье),? ", t["t"])), None)
                 if not d: ok(f"{st} {mode}: дата есть", False); continue
@@ -102,4 +102,4 @@ def t_44():
     was = I("get", "todo.list"); put(("todo", 1, 1, 2, 2)); M("click", *spot("Новое дело", "desk"), "wait", 700); subprocess.run(["wtype", "-d", "3", "Очень длинное дело про всё на свете " * 9]); subprocess.run(["wtype", "-k", "Return"]); time.sleep(1.2); M("key", "esc")
     t = next((t for t in seen("desk") if t["t"].startswith("Очень длинное")), None); ok("дело обрезано с многоточием", bool(t) and t["dots"]); grab("дела"); ok("не больше четырёх строк", bool(t) and t["lines"] <= 4)
     p = t and (t["x"] - 18, t["y"] + 10); p and M("click", *p, "wait", 1800); reset()
-run(*[v for k, v in list(globals().items()) if k.startswith("t_")])
+if __name__ == "__main__": run(*[v for k, v in list(globals().items()) if k.startswith("t_")])

@@ -61,7 +61,7 @@ Card {
         }
         Sizer { name: L.t("Ширина"); val: root.now[0]; onStep: d => root.grow(d, 0) }
         Sizer { name: L.t("Высота"); val: root.now[1]; onStep: d => root.grow(0, d) }
-        Repeater { model: (root.t?.settings ?? []).concat(root.t ? Widgets.common : []); OptRow { required property var modelData; it: modelData; val: root.opts[modelData.k]; onPut: v => root.put(modelData.k, v) } }
+        Repeater { model: (root.t?.settings ?? []).concat(root.t ? Widgets.common : []); OptRow { required property var modelData; it: modelData; visible: Widgets.fits(modelData, root.opts); val: root.opts[modelData.k]; onPut: v => root.put(modelData.k, v) } }
         Txt { visible: root.said !== ""; width: parent.width; text: root.said; color: Theme.warn; font.pixelSize: Theme.tS; wrapMode: Text.Wrap }
         Item {
             width: parent.width; height: 48

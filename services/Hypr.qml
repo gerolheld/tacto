@@ -112,5 +112,6 @@ Singleton {
     // После перезагрузки окна уже известны. Прежняя копия ещё мгновение подписана на них и сыплет в журнал, даём ей уйти
     Timer { id: first; interval: 400; onTriggered: root._ask() }
     function _ask() { Hyprland.refreshToplevels(); }
+    function refresh() { late.restart(); }
     Component.onCompleted: Hyprland.toplevels.values.length ? first.start() : _ask()
 }

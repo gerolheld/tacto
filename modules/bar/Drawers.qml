@@ -91,11 +91,13 @@ Scope {
         readonly property bool told: open && (!pop.open || pop.name === "tray")      // подробности уступают большой карточке, но не меню трея
         function find(a) { let best = null, d = 1e9; marks.forEach(m => { const q = Math.abs(a - m.pos) - m.len / 2 - (m.corner ? 20 : 0); if (q < d) { d = q; best = m; } }); return d < 12 ? best : null; }
         function aim(a) {
-            my = a; const m = dial ? findDial(touch.mouseX + strip.x, touch.mouseY + strip.y) : find(a); if (!m) return; away.stop(); if (m.id === hot) return;
+            my = a; const m = dial ? findDial(touch.mouseX + strip.x, touch.mouseY + strip.y) : find(a); if (!m || Survey.open && m.corner) return; away.stop();      // угол занят обзором
+            if (m.id === hot) return;
             if (hot !== "") Sfx.play("tick"); hot = m.id; spot = m;
             if (pop.open) { if (pop.name === "tray") pop.close(); else Qt.callLater(wide, false); }      // открытая карточка едет следом
         }
         onUnderChanged: if (!under) away.restart()
+        Connections { target: Survey; function onOpenChanged() { if (Survey.open && win.spot?.corner && !pop.open) win.hot = ""; } }
         onHeldChanged: if (held) away.stop(); else if (!under) away.restart()
         Timer { id: away; interval: 260; onTriggered: if (!win.held && !win.under && !pop.open) win.hot = "" }
         Connections { target: pop; function onOpenChanged() { if (!pop.open) away.restart(); } }

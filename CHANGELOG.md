@@ -1,5 +1,47 @@
 # Что изменилось / Changelog
 
+## 0.13.0
+
+Сочетания клавиш переехали, прежние возвращает одна кнопка. Настройки, виджеты и обои остаются как были. / Shortcuts have moved, one button brings the old ones back. Your settings, widgets and wallpaper stay as they were.
+
+### ru
+
+- Клавиши стоят так, как принято в других конфигах Hyprland. Переехали: настройки на `Super+I` (были `Super+Z`), обзор окон на `Super+Tab` (был `Super+G`), островок на `Super+N` (был `Super+I`), меню питания на `Ctrl+Alt+Delete` (было `Super+Alt+C`), перенос окна на особый стол на `Super+Alt+S` (был `Super+Shift+S`), следующее окно на `Alt+Tab` (было и `Super+Tab`). Новые: `Super` сам по себе открывает лаунчер, `Super+G` игровой оверлей, `Super+O` окно поверх всего, `Super+Shift+S` снимок области, `Super+Alt+R` запись. Сочетания, которые ты назначил сам, остались на месте.
+- Кнопка «Прежняя раскладка» в настройках, «Горячие клавиши», возвращает всё как было.
+- Игровой оверлей, `Super+G`: открывается поверх игры на весь экран, `Esc` или `Super+G` возвращают мышь и клавиатуру игре. Внутри прицел, громкость программ и микрофона, буфер обмена и закреплённые окна.
+- Прицел: форма, цвет, размер и толщина. Остаётся на экране после закрытия оверлея, щелчки проходят насквозь. По умолчанию выключен.
+- Маленькое окно поверх всего, `Super+O`: видно на каждом столе и поверх игры. Ещё раз, и окно на прежнем месте прежнего размера.
+- Островок: в карточке громкости и музыки есть ползунки всех программ. Spotify виден, пока открыт, даже на паузе. Обе вещи выключаются.
+- `Super+Esc` и щелчок закрывают зависшее окно, но больше не могут убить саму tacto: раньше щелчок по её настройкам или панели уносил всю оболочку.
+- «Что нового»: это окно показывается один раз после обновления. Открыть снова: настройки, «О системе».
+- Стилей «Стекло» и «Глитч» больше нет. Если стоял один из них, станет «Точка»; обои, виджеты, сочетания и остальные настройки прежние. Обои «Срез» остались. Перед переносом сохраняется копия: `~/.config/tacto/backups/before-v4.json`.
+- Новые живые обои «Иглы» для «Точки»: поле стержней, по нему идёт волна, под мышью остаётся вмятина, под музыку от красной иглы расходятся мягкие волны. Светлые и тёмные, подходят к любому стилю.
+- Музыка: визуализатор больше не меняет размер звукового буфера, когда просыпается на пустом столе.
+- Виджеты: смена раскладки не теряет текст заметки. Esc посреди переноса возвращает виджет на место. Delete не удаляет запертый виджет. Погода в одну ячейку спрашивает город, у скорости сети есть единицы. У часов со стрелками нет лишнего переключателя «Дата».
+- Свой набор панели и своя раскладка виджетов удаляются только после вопроса.
+- Панель: меню программы из трея, открытое нажатием, не подменяется соседним, пока ведёшь к нему мышь. Угол обзора больше не раскрывает ещё и ящик панели.
+- Настройки: Esc в поле сначала выходит из поля. «Свои игры» не предлагают само окно настроек.
+- Лаунчер: подсветка первого результата появляется вместе с буквами.
+
+### en
+
+- Shortcuts now follow what other Hyprland setups use. Moved: settings to `Super+I` (was `Super+Z`), window overview to `Super+Tab` (was `Super+G`), island to `Super+N` (was `Super+I`), power menu to `Ctrl+Alt+Delete` (was `Super+Alt+C`), sending a window to the special workspace to `Super+Alt+S` (was `Super+Shift+S`), next window to `Alt+Tab` (was `Super+Tab` too). New: `Super` on its own opens the launcher, `Super+G` the game overlay, `Super+O` keeps a window on top, `Super+Shift+S` takes a screenshot of an area, `Super+Alt+R` records. Shortcuts you assigned yourself stay where they are.
+- The Previous shortcuts button in settings, Shortcuts, puts everything back.
+- Game overlay, `Super+G`: opens over a fullscreen game, `Esc` or `Super+G` gives the mouse and keyboard back to the game. Inside: crosshair, volume of every app and the microphone, clipboard and pinned windows.
+- Crosshair: shape, colour, size and thickness. It stays on the screen after the overlay closes and clicks go through it. Off by default.
+- A small window on top of everything, `Super+O`: visible on every workspace and over a game. Press again and the window is back in its place at its size.
+- Island: the volume and music cards have sliders for every app. Spotify is shown while it is open, even paused. Both can be turned off.
+- `Super+Esc` and a click still close a stuck window, but can no longer kill tacto itself: a click on its settings or panel used to take down the whole shell.
+- What's new: this window appears once after an update. To open it again: settings, About.
+- The Glass and Glitch styles are gone. If you used one, you get Dot; wallpaper, widgets, shortcuts and all other settings stay. The Slice background is still there. A copy is saved first: `~/.config/tacto/backups/before-v4.json`.
+- New live background for Dot, Pins: a field of pins with a slow wave, a dent under the mouse, and soft waves spreading from the red pin to the music. Light and dark, works with any style.
+- Music: the visualizer no longer changes the audio buffer size when it wakes up on an empty workspace.
+- Widgets: switching layouts keeps the text of your notes. Esc in the middle of a drag puts the widget back. Delete leaves a locked widget alone. One-cell weather asks for a city, network speed has units. The clock with hands has no useless Date switch.
+- Your own panel set or widget layout is deleted only after a question.
+- Panel: a tray menu opened with a click is not replaced by its neighbour while you move to it. The overview corner no longer opens a panel drawer as well.
+- Settings: Esc in a field leaves the field first. "Your games" no longer offers the settings window itself.
+- Launcher: the highlight of the first result appears together with its text.
+
 ## 0.12.3
 
 Настройки, виджеты, сочетания и обои остаются как были. / Your settings, widgets, shortcuts and wallpaper stay as they were.

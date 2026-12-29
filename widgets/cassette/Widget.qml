@@ -38,7 +38,6 @@ Widget {
         ShaderEffect {
             id: tape
             anchors.fill: parent
-            layer.enabled: Theme.glitch > 0.01; layer.effect: Fringe { gap: tape.pitch * 0.22 * Math.min(1.5, Glitch.power); row: tape.pitch }
             property real pitch: root.low ? 5 : 7
             property real square: 1 - Theme.dots.round
             property real big: Theme.dots.size

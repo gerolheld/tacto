@@ -8,17 +8,9 @@ Singleton {
     id: root
     readonly property var style: Style.data
     readonly property bool dark: Settings.v.look_mode === "dark"
-    // У стекла цвет выбирается отдельно от стиля
-    readonly property var glassTint: style.glass.on ? Tint.make(Settings.v.look_glass, dark, dark ? style.dark : style.light) : null
-    readonly property var glitchTint: style.glitch.on ? Tint.split(Settings.v.look_glitchPal, dark, dark ? style.dark : style.light) : null
-    readonly property var tint: glassTint ?? glitchTint
-    readonly property var pal: tint ? tint.pal : dark ? style.dark : style.light
-    property bool dragging: false // цвет ведут пальцем: меняется сразу, без перехода
+    readonly property var pal: dark ? style.dark : style.light
     property bool settled: false // первые мгновения цвета меняются без перехода
     Timer { running: true; interval: 200; onTriggered: root.settled = true }
-
-    // Стекло прозрачно, только пока за ним есть размытие. Без него (выключено или экономный профиль) оно матовое и плотное
-    readonly property bool frosted: style.glass.on && Settings.v.win_blur && Perf.winFx !== "none"
 
     // Всё, что перетекает при смене стиля: цвета и скругления. Один общий переход, его можно прервать.
     // Свой акцент цвета фона сливался бы с ним: сдвигаем светлоту, пока его не станет видно. Обычные цвета не меняются
@@ -26,14 +18,9 @@ Singleton {
     readonly property var want: {
         const o = {};
         for (const n in pal) if (pal[n]) o[n] = Qt.color(pal[n]);
-        // Плотность стекла одним ползунком. Ниже порога не пускаем: под текстом должно оставаться достаточно стекла
-        if (style.glass.on) for (const n of ["bar", "panel", "card", "raised", "control"]) o[n] = Qt.rgba(o[n].r, o[n].g, o[n].b, frosted ? Math.max(0.72, Math.min(0.96, o[n].a * Settings.v.look_glassDensity)) : Math.max(o[n].a, 0.95));
-        o.glass = style.glass.on ? 1 : 0; o.coat = style.surface ? 1 : 0; o.glitch = style.glitch.on && Settings.v.look_glitch ? Math.min(1.5, Settings.v.look_glitchPower) : 0;
+        o.coat = style.surface ? 1 : 0;
         o.veil = Qt.color(pal.veil || pal.scrim);
-        o.accent = Qt.color(look_accent_ || (tint ? tint.accent : pal.accent || style.accent)); o.inkAccent = Qt.color(tint || Settings.v.look_accent ? Tint.ink(String(o.accent)) : pal.inkAccent || style.inkAccent);      // чернила стиля подобраны к его цвету, своему нужны свои
-        // Свой акцент горит и на включённом, и на ползунках
-        if (glassTint && Settings.v.look_accent) { o.solid = o.accent; o.inkSolid = o.inkAccent; }
-        o.warn = tint ? Qt.color(tint.warn) : o.accent; o.inkWarn = tint ? Qt.color(Tint.ink(tint.warn)) : o.inkAccent;
+        o.accent = Qt.color(look_accent_ || pal.accent || style.accent); o.inkAccent = Qt.color(Settings.v.look_accent ? Tint.ink(String(o.accent)) : pal.inkAccent || style.inkAccent);      // чернила стиля подобраны к его цвету, своему нужны свои
         const q = Settings.v.look_radius, r = style.radius;
         o.radiusS = r.s * q; o.radiusM = r.m * q; o.radiusL = r.l * q; o.radiusXl = r.xl * q; o.round = style.round * Math.min(1, q + 0.2);
         return o;
@@ -46,7 +33,7 @@ Singleton {
         for (const n in want) cur[n] = _at(n);
         flow.stop();
         _from = cur; _to = want;
-        if (settled && Motion.on && !dragging) { _k = 0; flow.start(); } else _k = 1;
+        if (settled && Motion.on) { _k = 0; flow.start(); } else _k = 1;
     }
     NumberAnimation { id: flow; target: root; property: "_k"; from: 0; to: 1; duration: Motion.ms(Motion.slowMs); easing.type: Easing.InOutQuad }
     function _at(n) {
@@ -74,16 +61,12 @@ Singleton {
     // Светлые буквы поверх обложки
     readonly property color pale: inkAccent.hslLightness > 0.6 ? inkAccent : dark ? text : card
     readonly property color inkAccent: _at("inkAccent")
-    readonly property color rim: _at("rim")
-    readonly property color glint: _at("glint")
-    readonly property real glass: _at("glass")
-    readonly property real glitch: _at("glitch")
     readonly property string skin: style.surface       // отделка поверхностей: clay
     readonly property real coat: _at("coat")
-    readonly property color splitA: _at("splitA")      // два цвета, на которые расходится картинка
+    readonly property color splitA: _at("splitA")      // вторая пара цветов, ею рисуют живые фоны
     readonly property color splitB: _at("splitB")
-    readonly property color warn: _at("warn")          // ошибка и «занято»
-    readonly property color inkWarn: _at("inkWarn")
+    readonly property color warn: accent               // ошибка и «занято»
+    readonly property color inkWarn: inkAccent
     readonly property color clear: "transparent"
 
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, c.a * a); }
@@ -96,7 +79,7 @@ Singleton {
     readonly property real radiusXl: _at("radiusXl")
     readonly property real round: _at("round")
     // Скругление капсулы или круга с высотой h
-    readonly property bool wet: Settings.v.look_drops && style.round > 0.5 && !style.glitch.on && style.surface === ""      // капли: у «Чертежа» всё прямое, у «Глитча» разрезы, у «Пластилина» свой материал
+    readonly property bool wet: Settings.v.look_drops && style.round > 0.5 && style.surface === ""      // капли: у «Чертежа» всё прямое, у «Пластилина» свой материал
     function pill(h) { return h / 2 * round + Math.min(radiusS * 0.5, h / 2) * (1 - round); }
 
     readonly property int xs: style.space.xs

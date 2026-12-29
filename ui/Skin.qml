@@ -44,5 +44,4 @@ Item {
         fragmentShader: Qt.resolvedUrl("shaders/skin.frag.qsb")
     }
     Coat { visible: root.mat !== "air"; paint: fx.base; radii: root.radii }
-    Glass { coated: false; told: root.hovered && root.alive; spot: root.last; radii: root.radii; strength: root.mat === "card" || root.mat === "dark" || root.mat === "metal" ? 1 : 0 }
 }

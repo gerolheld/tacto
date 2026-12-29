@@ -23,8 +23,9 @@ import "modules/power"
 import "modules/lock"
 import "modules/island"
 import "modules/dock"
-import "modules/glitch"
 import "modules/overview"
+import "modules/game"
+import "modules/news"
 import "core/phys.js" as Phys
 
 ShellRoot {
@@ -41,7 +42,6 @@ ShellRoot {
     Item { id: order; property bool on: true; readonly property bool kind: Bars.drawers; onKindChanged: { on = false; again.restart(); } Timer { id: again; interval: 350; onTriggered: order.on = true } }
     LazyLoader { active: Isle.on && order.on; Island {} }
     LazyLoader { active: Settings.v.dock_on && order.on; Dock {} }
-    LazyLoader { active: Glitch.on; Noise {} }
     Variants { model: Quickshell.screens; Overview {} }
     LazyLoader { active: Settings.v.over_corner !== "off" && order.on; Variants { model: Quickshell.screens; Corner {} } }
     Toasts {}
@@ -51,6 +51,10 @@ ShellRoot {
     Launcher { id: launcher }
     Dash {}
     ClipPanel {}
+    GameBar {}
+    Cross {}
+    KillHint {}
+    NewsPanel {}
     EmojiPanel {}
     PowerPanel {}
     Shot {}
@@ -59,11 +63,16 @@ ShellRoot {
     LazyLoader { active: Display.pending !== ""; ModeConfirm {} }
     // После закрытия панели возвращаем память
     Timer { interval: 4000; running: Ctl.panel === "" && !Ctl.settings; onTriggered: gc() }
-    Component.onCompleted: { Power.applied; Bright.available; Care.done; HyprConf.path; Games.want; Notifs.count; AppTheme.key; Battery.has; Helpers.seen; Binds.lua; Focus.quiet; Tints.base; Splits.base; }
+    Component.onCompleted: { Power.applied; Bright.available; Care.done; HyprConf.path; Games.want; Notifs.count; AppTheme.key; Battery.has; Helpers.seen; Binds.lua; Focus.quiet; News.version; }
 
     // Горячие клавиши живут здесь, а не в синглтонах: иначе Quickshell падает при выходе
     component Key: GlobalShortcut { appid: "tacto" }
     Key { name: "dock"; description: "Показать док"; onPressed: Ctl.dock() }
+    Key { name: "game"; description: "Игровой оверлей"; onPressed: Gamebar.toggle() }
+    Key { name: "record"; description: "Запись экрана"; onPressed: Recorder.toggle() }
+    // Одно нажатие Super. На весь экран молчит: игру не узнать наверняка, а лаунчер посреди боя дороже
+    // Приходит событием, а не сочетанием: на отпускании клавиши Hyprland передаёт сочетанию только «отпущено»
+    Connections { target: Hyprland; function onRawEvent(e) { if (e.name === "custom" && e.data === "tacto-tap" && !Isle.full && !Ctl.locked) Ctl.toggle("launcher"); } }
     Key { name: "overview"; description: "Обзор окон"; onPressed: Survey.toggle() }
     Key { name: "tape"; description: "Лента окон"; onPressed: Tape.toggle() }
     Key { name: "perf"; description: "Режим производительности"; onPressed: Perf.toggle() }
@@ -121,9 +130,11 @@ ShellRoot {
         function language(): string { return Hypr.layout + " " + Hypr.keymapName; }
         function emoji(q: string): string { return Emoji.find(q).slice(0, 3).map(e => e[0]).join(""); }
         function island(): void { Isle.toggle(); }
-        function glitch(): string { Glitch.hitAny(1, 200); return (Glitch.live ? L.t("сбой") : L.t("сбоев нет")) + " " + Glitch.phase.toFixed(2) + (Widgets.awake ? " на столе" : ""); }
         function load(): void { Isle.show("load"); }
         function trouble(kind: string): void { if (Env.sandbox) Load.tell(kind); }      // показать предупреждение, только для проверки
+        function news(): string { return JSON.stringify({ version: News.version, from: News.from, seen: News.seen, due: News.due, open: Ctl.panel === "news", lang: News.lang, parts: News.parts.map(p => p.v) }); }
+        function minis(): string { return JSON.stringify(Gamebar.minis.map(t => t.title)); }
+        function mixer(): string { return JSON.stringify(Audio.apps.map(a => ({ key: a.key, name: a.name, live: a.live, v: Audio.level(a.key), off: Audio.quiet(a.key) }))); }
         function isle(): string { return Isle.state; }
         function busy(): string { return [...Phys.busy].filter(s => { try { return s.toString(); } catch (e) { Phys.busy.delete(s); return false; } }).map(s => s.toString() + " " + s.value.toFixed(3) + " → " + Number(s.to).toFixed(3) + " v " + s.velocity.toFixed(3)).join("\n") || L.t("всё спит"); }
         function open(name: string): void { Ctl.open(name); }

@@ -113,7 +113,7 @@ Item {
         x: root.sx > 0 ? px.value : px.value - width; y: Math.max(8, Math.min(root.height - 48, py.value - 20)); visible: g.value > 0.01; opacity: Math.min(1, g.value * 1.4); scale: 0.6 + 0.4 * g.value; transformOrigin: root.sx > 0 ? Item.Left : Item.Right
         Component.onCompleted: Qt.callLater(() => root.bar.slab = cap)
         HoverHandler { enabled: cap.open; onHoveredChanged: root.bar.over = hovered ? 1 : 0 }
-        Glass {}
+        Finish {}
         Catch { bar: root.bar; enabled: cap.open && !root.bar.edit; anchors.fill: parent }
         Readout { id: read; bar: root.bar; kind: g.value > 0.01 || cap.open ? cap.s?.part ?? "" : ""; key: cap.s?.id ?? ""; h: 40; x: (parent.width - width) / 2 }
     }

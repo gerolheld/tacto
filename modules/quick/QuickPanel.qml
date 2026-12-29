@@ -66,14 +66,6 @@ Overlay {
                             }
                         }
                     }
-                    Loader { // цвет стекла, только когда включено стекло
-                        active: !!Theme.glassTint; visible: active; width: parent.width
-                        sourceComponent: TintSwatches { width: top_.width; side: 32; onMore: Ctl.openSettings("look") }
-                    }
-                    Loader { // палитра глитча
-                        active: !!Theme.glitchTint; visible: active; width: parent.width
-                        sourceComponent: SplitSwatches { width: top_.width; side: 27; onMore: Ctl.openSettings("look") }
-                    }
                     // Что ещё можно добавить
                     Item {
                         width: parent.width; height: addH.value; clip: true; visible: height > 1

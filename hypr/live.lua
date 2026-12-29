@@ -15,7 +15,9 @@ if ok then K.read(home .. "/.config/hypr/config/binds.lua") else K = nil end
 local okS, S = pcall(dofile, here .. "spaces.lua"); if not okS then S = nil else tacto_spaces = S; if K and not tacto_clash then S.adopt(K) end end
 -- { ["super+v"] = true }: это сочетание остаётся за пользователем, наше действие ждёт в настройках без клавиш
 local kept, keep = pcall(dofile, conf .. "/binds-keep.lua"); if not kept or type(keep) ~= "table" then keep = {} end
-if K then local s = {}; for k, v in pairs(keep) do if v and type(k) == "string" then s[K.same(k)] = true end end; keep = s end
+if K then local s = {}; for k, v in pairs(keep) do if v and type(k) == "string" then s[K.same(k)] = true end end; keep = s; K.keep = keep end
+local okW, W = pcall(dofile, here .. "mini.lua"); if okW then tacto_mini = W else W = nil end
+local okX, X = pcall(dofile, here .. "kill.lua"); if okX then tacto_kill = X; if K and not tacto_clash then X.adopt(K) end end
 local function put(k, what, act, flags)
     flags = flags or {}; flags.description = what
     if K and keep[K.same(k)] then K.spare("tacto:" .. K.norm(k), act, flags); return end
@@ -95,6 +97,33 @@ if K and not K.has(M .. " + minus") then put(M .. " + code:20", "Лупа дал
 
 -- Пока без клавиш: назначить можно в настройках
 if K then K.spare("tacto:perf", key("perf"), { description = "Режим производительности" }) end
+
+-- Привычная раскладка (0.13): как принято в конфигах Hyprland (end-4, Omarchy, JaKooLit), а не как в Windows. Прежние действия
+-- переезжают, новые встают рядом. Строки put выше не менять: по ним живёт «Прежняя раскладка» и за них держатся правки людей
+if K then
+    K.move("super+g", M .. " + Tab")
+    K.move("super+z", M .. " + I")
+    K.move("super+i", M .. " + N")
+    K.move("super+alt+c", "CONTROL + ALT + Delete")
+    K.move("super+tab", not K.has("ALT + Tab") and "ALT + Tab", "cycle_next")
+    K.move("super+shift+s", M .. " + ALT + S", "move")
+    K.fresh("tacto:game", M .. " + G", key("game"), { description = "Игровой оверлей" })
+    K.fresh("tacto:area", M .. " + SHIFT + S", key("shotArea"), { description = "Снимок области" })
+    K.fresh("tacto:record", M .. " + ALT + R", key("record"), { description = "Запись экрана" }, true)
+    if W then
+        K.fresh("tacto:mini", M .. " + O", function() W.toggle() end, { description = "Окно поверх всего" }, true)
+        K.spare("tacto:desktop", function() W.desktop() end, { description = "Показать рабочий стол" })      -- клавиш нет: в других конфигах Super+D это «развернуть»
+    end
+
+    -- Одно нажатие Super открывает лаунчер. После сочетания, колеса и перетаскивания Hyprland это сочетание сам не зовёт,
+    -- долгое удержание отсекаем, а про игру на весь экран решает оболочка
+    local since, at_
+    if hl.on then pcall(hl.on, "input.keyboard.key", function(code, at, down) if code == 133 or code == 134 then if down == 1 then since = at else at_ = at end end end) end
+    for _, k in ipairs({ "Super_L", "Super_R" }) do if not keep[K.same(M .. " + " .. k)] and not K.has(M .. " + " .. k) then
+        hl.unbind(M .. " + " .. k)
+        hl.bind(M .. " + " .. k, function() if K.old or not K.tap or since and at_ and at_ - since > 500 then return end hl.dispatch(hl.dsp.event("tacto-tap")) end, { release = true, non_consuming = true, description = "Лаунчер одним нажатием Super" })
+    end end
+end
 
 -- Сочетания, которые пользователь поменял в настройках
 tacto_keys = K

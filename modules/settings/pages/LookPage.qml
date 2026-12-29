@@ -21,10 +21,6 @@ Column {
         model: Style.problems
         ListRow { required property var modelData; width: root.width; icon: "info"; title: L.t("Ошибка в стиле: ") + modelData.k; sub: L.why(modelData.why) + L.t(". Взято значение по умолчанию"); interactive: false }
     }
-    Txt { visible: !!Theme.glassTint; text: L.t("Стекло"); dim: true; leftPadding: Theme.s; font.pixelSize: Theme.tS }
-    Loader { active: !!Theme.glassTint; visible: active; width: parent.width; sourceComponent: TintEditor { width: root.width } }
-    Txt { visible: !!Theme.glitchTint; text: L.t("Цвета глитча"); dim: true; leftPadding: Theme.s; font.pixelSize: Theme.tS }
-    Loader { active: !!Theme.glitchTint; visible: active; width: parent.width; sourceComponent: SplitEditor { width: root.width } }
     Fold { objectName: "row:@presets"; keys: ["@presets"]; title: L.t("Свои пресеты"); note: L.t("Сохранить облик, поделиться, добавить из файла"); PresetShelf { width: parent.width } }
-    AutoPage { page: "look"; skip: ["Стекло", "Пресеты", "Язык"]; base: 3 }
+    AutoPage { page: "look"; skip: ["Пресеты", "Язык"]; base: 3 }
 }

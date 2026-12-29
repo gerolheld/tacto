@@ -198,7 +198,7 @@ Scope {
                         visible: ck.value > 0.01; opacity: Math.max(0, Math.min(1, ck.value))
                         x: win.vert ? cs.value : ca.value; y: win.vert ? ca.value : cs.value; width: win.vert ? win.t : Math.max(0, cb.value - ca.value); height: win.vert ? Math.max(0, cb.value - ca.value) : win.t
                         radius: Theme.pill(win.t) * Settings.v.bar_round / 100; color: Theme.alpha(Theme.bar, Settings.v.bar_opacity); border.width: Settings.v.bar_lines ? Theme.lineW : 0; border.color: Theme.line
-                        Glass { follow: false }
+                        Finish {}
                     }
                 }
                 Rectangle { // плата, кромка или нить под модулями
@@ -214,7 +214,7 @@ Scope {
                     x: px_.value + (win.vert ? (win.t - width) / 2 : 0); y: py_.value + (win.vert ? 0 : (win.t - height) / 2); width: Math.max(0, pw.value); height: Math.max(0, ph.value)
                     radius: flat && Place.edge < 1 && !Place.free ? 0 : Math.min(Theme.radiusL, Math.min(width, height) / 2) * Settings.v.bar_round / 100
                     color: win.look === "thread" ? Theme.line : flat ? Theme.alpha(Theme.base, Settings.v.bar_opacity) : Theme.alpha(Theme.bar, Settings.v.bar_opacity); border.width: win.look === "board" || flat && Settings.v.bar_lines ? Theme.lineW : 0; border.color: Theme.line
-                    Glass { follow: false }
+                    Finish {}
                 }
                 Repeater { // сцепки и швы
                     model: win.slim ? [] : Bars.list.filter(p => p.on && win.want(p.id) > 0)

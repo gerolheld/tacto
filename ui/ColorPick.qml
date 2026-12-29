@@ -1,6 +1,7 @@
 import QtQuick
 import qs.core
 import "../core/phys.js" as Phys
+import "../core/tint.js" as Tint
 
 // Выбор цвета: готовые кружки, полоса оттенков и поле с кодом.
 Flow {
@@ -20,7 +21,7 @@ Flow {
             readonly property bool on: root.value.toUpperCase() === modelData
             width: 28; height: 28; radius: Theme.pill(28); color: modelData; hoverColor: modelData; downColor: modelData
             onClicked: root.picked(modelData)
-            Rectangle { anchors.centerIn: parent; width: 10; height: 10; radius: Theme.pill(10); color: Theme.inkAccent; scale: sw.on ? 1 : 0; Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutBack } } }
+            Rectangle { anchors.centerIn: parent; width: 10; height: 10; radius: Theme.pill(10); color: Tint.ink(sw.modelData); scale: sw.on ? 1 : 0; Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutBack } } }
         }
     }
     Field { width: 104; thick: 34; text: root.value; hint: "#RRGGBB"; onAccepted: t => /^#?[0-9a-fA-F]{6}$/.test(t) ? root.picked("#" + t.replace("#", "").toUpperCase()) : shake() }

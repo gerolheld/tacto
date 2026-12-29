@@ -4,7 +4,7 @@ hl.config({
     input = { kb_layout = "us,ru" },
     general = { gaps_in = 3, gaps_out = 8, border_size = 1 },
     decoration = { rounding = 14 },
-    misc = { disable_hyprland_logo = true, disable_splash_rendering = true },
+    misc = { enable_anr_dialog = false, disable_hyprland_logo = true, disable_splash_rendering = true },
     ecosystem = { no_update_news = true, no_donation_nag = true },
 })
 
@@ -13,7 +13,7 @@ hl.config({
 hl.monitor({ output = "tacto-test", mode = "1920x1080@100", position = "auto", scale = "1" })
 
 -- Сочетания для просмотра. Super забирает живой сеанс, поэтому здесь те же буквы, но с Alt.
-for k, n in pairs({ R = "launcher", A = "quick", X = "dash", Z = "settings", V = "clipboard", period = "emoji", C = "power", B = "dock", I = "island", S = "shotArea", G = "overview" }) do
+for k, n in pairs({ R = "launcher", A = "quick", X = "dash", I = "settings", V = "clipboard", period = "emoji", C = "power", B = "dock", N = "island", S = "shotArea", Tab = "overview", G = "game" }) do
     hl.bind("ALT + " .. k, hl.dsp.global("tacto:" .. n))
 end
 for d = 1, 9 do
@@ -21,6 +21,9 @@ for d = 1, 9 do
     hl.bind("ALT + SHIFT + code:" .. (9 + d), hl.dsp.window.move({ workspace = d }))
 end
 tacto_spaces = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "hypr/") .. "spaces.lua")
+tacto_mini = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "hypr/") .. "mini.lua")
+hl.bind("ALT + O", function() tacto_mini.toggle() end)
+hl.bind("ALT + D", hl.dsp.window.fullscreen({ mode = 1 }))
 hl.bind("ALT + mouse_down", function() tacto_spaces.roll(true) end)
 hl.bind("ALT + mouse_up", function() tacto_spaces.roll(false) end)
 hl.bind("ALT + CONTROL + Right", function() tacto_spaces.step(1) end)

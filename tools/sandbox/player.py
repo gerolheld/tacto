@@ -11,7 +11,8 @@ SP = os.environ.get("FAKE") == "spotify"
 WALL = os.environ.get("FAKE") == "wall"   # веб-обои: встроенный Chromium тоже объявляет себя плеером
 T = [("Ночной поезд", "Город точек", 214), ("Очень длинное название композиции, которое не помещается", "Оркестр механических клавиш", 187), ("Signal", "Matrix Unit", 251)]
 if os.environ.get("DEMO") == "en": T[0] = ("Night train", "City of dots", 214)   # для английских снимков README
-st = {"i": 0, "play": True, "pos": 61.0, "t": time.monotonic(), "shuffle": False, "loop": "None", "vol": 0.8}
+if os.environ.get("EMPTY"): T = [("", "", 0)]      # Spotify открыт, а трека ещё нет
+st = {"i": 0, "play": not os.environ.get("EMPTY"), "pos": 61.0, "t": time.monotonic(), "shuffle": False, "loop": "None", "vol": 0.8}
 art = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("ART", "")
 def pos(): return st["pos"] + (time.monotonic() - st["t"] if st["play"] else 0)
 def meta():

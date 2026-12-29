@@ -75,7 +75,10 @@ Singleton {
     }
 
     // Своё в файл для следующего запуска и сразу в Hyprland
-    readonly property string lua: "{ " + Object.keys(map).sort().map(k => "[" + JSON.stringify(k) + "] = " + (map[k] ? JSON.stringify(map[k]) : "false")).join(", ") + " }"
+    readonly property string lua: "{ " + Object.keys(map).sort().map(k => "[" + JSON.stringify(k) + "] = " + (map[k] ? JSON.stringify(map[k]) : "false")).concat(old ? ["[\"@layout\"] = \"old\""] : [], Settings.v.keys_tap ? [] : ["[\"@tap\"] = false"]).join(", ") + " }"
+    // Раскладка: как в других конфигах Hyprland или та, что была до 0.13. Правки человека (keys.map) держатся в обеих
+    readonly property bool old: Settings.v.keys_layout === "old"
+    function layout(v) { Settings.set("keys.layout", v); }
     onLuaChanged: soon.restart()
     Connections { target: Env; function onLinkedChanged() { soon.restart(); } }
     Timer {
@@ -85,8 +88,10 @@ Singleton {
             const t = "-- Создаёт tacto из окна настроек, страница «Горячие клавиши». Руками не править: перезапишется.\nreturn " + root.lua + "\n";
             if (file.text() !== t) file.setText(t);
             if (Env.main) Hypr.evalLua("if tacto_keys then tacto_keys.apply(" + root.lua + ") end");
+            if (root.entries.length) again.restart();        // со сменой раскладки у действий другие исходные клавиши
         }
     }
+    Timer { id: again; interval: 200; onTriggered: root.refresh() }
     FileView { id: file; path: Env.configDir + "/keys.lua"; blockLoading: true; atomicWrites: true; printErrors: false }
 
     function refresh() { q.running = true; }

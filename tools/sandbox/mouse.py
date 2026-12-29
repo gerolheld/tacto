@@ -3,7 +3,7 @@
 
 Работает только внутри вложенного сеанса: tools/nested-run.sh python3 tools/sandbox/mouse.py ...
 Команды читаются из аргументов по порядку, координаты в пикселях экрана tacto-test:
-  move X Y | glide X Y [мс] | down | up | click [X Y] | rclick [X Y] | mclick [X Y] | hold МС | drag X1 Y1 X2 Y2 [мс] | wheel N [мс между щелчками] | wait МС | kdown super | kup super
+  move X Y | glide X Y [мс] | rel DX DY | down | up | click [X Y] | rclick [X Y] | mclick [X Y] | hold МС | drag X1 Y1 X2 Y2 [мс] | wheel N [мс между щелчками] | wait МС | kdown super | kup super
   key СОЧЕТАНИЕ [мс удержания]: key super+r, key print, key super+shift+w, key XF86AudioPlay. Коды клавиш настоящие, раскладка us,ru.
 """
 import array, os, socket, struct, sys, time, json, subprocess
@@ -97,6 +97,9 @@ def main():
     while i < len(a):
         c = a[i]; i += 1
         if c == "move": move(num(), num()); w.sync()
+        elif c == "rel":        # сдвиг без места, как у настоящей мыши: его видят игры, захватившие курсор
+            for _ in range(10): w.send(ptr, 0, struct.pack("<Iii", t(), int(a[i]) * 256, int(a[i + 1]) * 256)); w.send(ptr, 4); w.sync(); time.sleep(.01)
+            i += 2
         elif c == "glide": glide(num(), num(), num(250))
         elif c in ("click", "rclick", "mclick"):
             x, y = num(), num()

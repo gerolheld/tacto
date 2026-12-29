@@ -66,23 +66,11 @@ Overlay {
                         Repeater {
                             id: rep
                             model: ScriptModel { values: page.hits.slice(0, page.ready); objectProp: "id" }
-                            Swipe {
+                            ClipRow {
                                 id: row
-                                required property var modelData
-                                required property int index
-                                readonly property bool on: index === page.sel
-                                readonly property color ink: on ? Theme.inkSolid : Theme.text
-                                width: list.width; height: modelData.img ? 112 : Math.min(76, 24 + tx.implicitHeight)
-                                Component.onCompleted: Clip.need(modelData)
+                                on: index === page.sel; width: list.width
                                 onTapped: page.use(index)
-                                onSwiped: Clip.remove(modelData)
                                 onHoveredChanged: if (hovered && !Ui.keyboard) page.sel = index
-                                Icon { visible: row.modelData.kind !== "color"; x: 14; anchors.verticalCenter: parent.verticalCenter; name: row.modelData.kind; size: 20; color: row.ink }
-                                Rectangle { visible: row.modelData.kind === "color"; x: 12; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; radius: Theme.pill(24); color: visible ? row.modelData.text : Theme.clear; border.width: Theme.lineW; border.color: Theme.line }
-                                Txt { id: tx; visible: !row.modelData.img; x: 48; width: row.width - x - 40; anchors.verticalCenter: parent.verticalCenter; text: row.modelData.text; color: row.ink; wrapMode: Text.WrapAnywhere; maximumLineCount: 2; elide: Text.ElideRight; textFormat: Text.PlainText }
-                                Photo { visible: row.modelData.img; x: 48; y: 8; height: 96; width: Math.min(300, height * row.modelData.w / Math.max(1, row.modelData.h)); radius: Theme.radiusM * 0.7; source: Clip.pics[row.modelData.id] ? "file://" + Clip.pics[row.modelData.id] : ""; fill: Image.PreserveAspectFit }
-                                Txt { visible: row.modelData.img; anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter; text: row.modelData.text; color: row.ink; opacity: 0.7; font.pixelSize: Theme.tS }
-                                Btn { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; size: 28; icon: "close"; look: "ghost"; ink: row.ink; visible: row.on; onClicked: row.leave(1) }
                             }
                         }
                     }

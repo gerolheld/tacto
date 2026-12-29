@@ -16,6 +16,6 @@ MouseArea {
         const s = Widgets.size(f.w.type, ax ? (q.x + d.gap) / d.step : p.w, ay ? (q.y + d.gap) / d.step : p.h), w = Math.min(s[0], d.cols - p.x), h = Math.min(s[1], d.rows - p.y);
         if (w !== p.w || h !== p.h) { Widgets.preview = { [f.wid]: { x: p.x, y: p.y, w: w, h: h } }; Sfx.play("tick"); }
     }
-    onReleased: { frame.sizing = false; Sfx.play(Widgets.commit() ? "drop" : "error"); }
+    onReleased: { frame.sizing = false; if (Widgets.preview) Sfx.play(Widgets.commit() ? "drop" : "error"); }
     onCanceled: { frame.sizing = false; Widgets.preview = null; }
 }

@@ -32,7 +32,6 @@ Item {
     y: vert ? drop.x - height / 2 : (bar.far ? bar.height - drop.y : drop.y) - height / 2
     visible: g.value > 0.01; clip: true; z: 4
     Component.onCompleted: Qt.callLater(() => bar.slab = root)       // после того как панель забыла прежний облик
-    GlitchHost { host: root; tag: "bar" }
     HoverHandler { enabled: root.open; onHoveredChanged: root.bar.over = hovered ? 1 : 0 }
     Connections { target: root.bar; function onHotChanged() { if (root.bar.hot === "") root.bar.over = 0; else if (dip.opacity > 0.9) blink.restart(); } }
     Item {

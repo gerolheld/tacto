@@ -8,10 +8,10 @@ A desktop shell for Hyprland built with Quickshell: panel, island, dock, widgets
 
 | | |
 |---|---|
-| ![Glitch theme](docs/img/en-glitch.webp) | ![Light theme with a live background](docs/img/en-light.webp) |
-| ![Glass style and quick settings](docs/img/en-glass.webp) | ![Settings window](docs/img/en-settings.webp) |
+| ![Light theme with a live background](docs/img/en-light.webp) | ![Settings window](docs/img/en-settings.webp) |
 | ![Window overview](docs/img/en-overview.webp) | ![Clay theme](docs/img/en-clay.webp) |
 | ![Dashboard](docs/img/en-dash.webp) | ![Editing widgets](docs/img/en-widgets.webp) |
+| ![Game overlay](docs/img/en-game.webp) | ![Pins, a live background](docs/img/en-pins.webp) |
 
 ## Install
 
@@ -52,7 +52,7 @@ tacto switches apps (GTK) between light and dark along with its own theme. It co
 ~/.config/quickshell/tacto/update.sh
 ```
 
-Or use the button: `Super+Z` → About → Check for updates. tacto never looks for updates on its own.
+Or use the button: `Super+I` → About → Check for updates. tacto never looks for updates on its own.
 
 - Settings, widgets, presets and wallpapers stay as they were. If a new version changes a default, you keep the old value.
 - If the new version needs more packages, it lists them and installs them with sudo.
@@ -72,17 +72,22 @@ Removes the line from `hyprland.lua`, the link and the program. Settings stay by
 
 | Keys | Action |
 |---|---|
-| `Super+Z` | settings |
-| `Super+R` | launcher: apps, windows, settings, maths, commands |
-| `Super+G`, `Super+G` again | overview of this workspace, of all workspaces |
+| `Super+I` | settings |
+| `Super` on its own, `Super+R` | launcher: apps, windows, settings, maths, commands |
+| `Super+G` | game overlay: crosshair, volume of every app, clipboard, pinned windows |
+| `Super+Tab`, `Super+Tab` again | overview of this workspace, of all workspaces |
 | `Super+Y`, `Super+Alt+wheel` | window ribbon, scroll it sideways |
 | `Super+A` | quick settings and notifications |
 | `Super+X` | dashboard |
 | `Super+V`, `Super+.` | clipboard, emoji |
-| `Super+B`, `Super+I` | dock, island |
-| `Super+L`, `Super+Alt+C` | lock, power menu |
-| `Print`, `Super+Print` | screenshot of an area, of the whole screen |
+| `Super+B`, `Super+N` | dock, island |
+| `Super+O` | keep the window on top as a small one, press again to put it back |
+| `Super+L`, `Ctrl+Alt+Delete` | lock, power menu |
+| `Super+Shift+S`, `Super+Print` | screenshot of an area (`Print` works too), of the whole screen |
+| `Super+Alt+R` | screen recording |
 | `Super+1…0`, with `Shift` | go to a workspace, move a window there |
+
+The layout follows what other Hyprland setups use. Before 0.13.0 it was different: settings → Shortcuts → Previous shortcuts brings it back with one click.
 
 tacto shortcuts can be changed in settings, Shortcuts section. So can yours, if they are in `~/.config/hypr/config/binds.lua`. The rest are listed there, but are edited in their own files.
 
@@ -92,25 +97,25 @@ Right-click an empty spot on the desktop, or press and hold, to start editing.
 
 - Put them anywhere: the grid runs from edge to edge. The panel and the dock always stay on top of widgets.
 - Resize by the right edge, the bottom edge or the corner. The arrow keys with `Shift` resize too.
-- `Super+Z` → Widgets: a menu that shows every widget the way it will look on the desktop, with its size, material and options.
+- `Super+I` → Widgets: a menu that shows every widget the way it will look on the desktop, with its size, material and options.
 - Spectrum, Pulse, Relief, Poster, Cassette, VU meters and Mixer go with your music. When the sound stops, the waves settle to a flat line and stay still.
 - Lyrics come from [LRCLIB](https://lrclib.net) and are off by default: nothing is requested until you turn them on.
 
 ## Window overview and workspaces
 
-- `Super+G` shows every window of the workspace, with a strip of workspaces below. Drag a window to another workspace, close it, or just start typing to find it.
-- It also opens from a dock button, a four-finger swipe up on the touchpad and, like in KDE, a screen corner: move the mouse there to open it, once more to close it. Pick the corner here: `Super+Z` → Windows → Window overview.
+- `Super+Tab` shows every window of the workspace, with a strip of workspaces below. Drag a window to another workspace, close it, or just start typing to find it.
+- It also opens from a dock button, a four-finger swipe up on the touchpad and, like in KDE, a screen corner: move the mouse there to open it, once more to close it. Pick the corner here: `Super+I` → Windows → Window overview.
 - `Super+Y` puts windows on a ribbon: they stand in a row and scroll sideways with `Super+Alt+wheel` or `Super+arrows`. `Super+Alt+arrows` move a window and change its width.
 - How workspaces switch (direction, look, speed, spring, wrap around) is set in the same place: Switching desktops.
 
 ## Themes and PC load
 
-- `Super+Z` → Appearance: Dot, Glass, Glitch and Clay, light and dark. Wallpaper is chosen separately, any wallpaper with any style. There are live backgrounds too: Eclipse, Balls, Slice or Blobs.
+- `Super+I` → Appearance: Dot and Clay, light and dark. Wallpaper is chosen separately, any wallpaper with any style. There are live backgrounds too: Eclipse, Balls, Pins, Slice or Blobs.
 - The island shows processor and graphics load. Click it for graphs, temperatures and the heaviest programs. When it appears and what it warns about: Island → PC load.
 
 ## Screen recording
 
-`Super+A` → the recording tile. Before you start, choose sound, microphone, cursor, the whole screen or an area, and the frame rate. To record one window, choose Area and click the window. The microphone is off by default. If you record with it, a button in the island mutes it. Quality, codec, separate tracks and the folder: `Super+Z` → Screen recording.
+`Super+A` → the recording tile. Before you start, choose sound, microphone, cursor, the whole screen or an area, and the frame rate. To record one window, choose Area and click the window. The microphone is off by default. If you record with it, a button in the island mutes it. Quality, codec, separate tracks and the folder: `Super+I` → Screen recording.
 
 ## If something breaks
 
@@ -144,7 +149,7 @@ To be honest: tacto was made on one computer, and this is version 0.12.
 ## Optional
 
 - **Live Wallpaper Engine wallpapers**: the third-party [waywallen](https://github.com/waywallen/waywallen) engine, 217 MB. `~/.config/quickshell/tacto/tools/install-engine.sh`. You need Wallpaper Engine itself in Steam.
-- **Spotify and Discord**: `Super+Z` → Integrations. Signing in to Spotify takes Premium, your own app on developer.spotify.com and a password store such as `gnome-keyring`: without one the sign-in is not saved.
+- **Spotify and Discord**: `Super+I` → Integrations. Signing in to Spotify takes Premium, your own app on developer.spotify.com and a password store such as `gnome-keyring`: without one the sign-in is not saved.
 - **Weather**: name your city in the widget. Forecasts come from [Open-Meteo](https://open-meteo.com), nothing is requested until you name a city.
 
 ## Dependencies

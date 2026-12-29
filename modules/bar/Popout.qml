@@ -31,6 +31,7 @@ Item {
 
     function request(n, item, click) {
         closing.stop();
+        if (!click && open && pinned && name === "tray") return;      // меню открыли нажатием: по дороге к нему соседние блоки его не подменяют
         if (click && open && name === n && source === item && pinned) { close(); return; }
         pinned = click; if (click || !open) foot = click && n !== "menu" && n !== "tray";
         if (open || click) _show(n, item); else { wait.n = n; wait.item = item; wait.restart(); }
@@ -66,7 +67,6 @@ Item {
     readonly property real wantW: stack.contentW + Theme.m * 2
     Spring { id: grow; to: root.open ? 1 : 0; eps: 0.004; onSettled: if (!root.open) stack.clear() }
     readonly property bool grown: open && grow.value > 0.55
-    onGrownChanged: if (grown) Glitch.hit(card, 1, 150)
     readonly property real lim: vert ? height : width
     readonly property real half: (vert ? wantH : wantW) / 2
     Spring { id: at; to: Math.max(root.half + Theme.s, Math.min(root.lim - root.half - Theme.s, !root.perch || !root.vert ? root.anchor : root.anchor + (root.above ? -1 : 1) * (root.half + root.lift))); eps: 0.05 }
@@ -81,7 +81,7 @@ Item {
         width: Math.max(40, ww.value); height: Math.max(40, hh.value)
         radius: Theme.radiusL
         color: Theme.panel
-        Glass {}
+        Finish {}
         border.width: Theme.lineW; border.color: Theme.line
         opacity: Math.max(0, Math.min(1, grow.value * 1.5))
         clip: true

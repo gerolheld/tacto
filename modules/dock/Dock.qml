@@ -111,8 +111,6 @@ Scope {
             fill: win.keys ? Theme.bar : Theme.panel
             shapes: win.keys ? tabs : [[40, 90, plate.width, plate.height, plate.radius, 0, 0], [40 + plate.width * 0.2, height, plate.width * 0.6, 40, 2, 0, Math.min(1, Math.max(0, rise.value * 2)) * pull(win.height - plate.y - plate.height, 7.5, 34)]]
             property var tabs: []
-            hot: warm.value; cursor: Qt.vector2d(over.point.position.x + 40, over.point.position.y + 90)
-            Spring { id: warm; kind: Motion.gentle; to: over.hovered && Theme.glass > 0.01 ? 1 : 0; eps: 0.01 }
             property bool _due: false
             readonly property real stir: amt.value > 0.004 ? cur.value + amt.value * 9 : 0      // курсор ведут над доком
             onStirChanged: dirty()
@@ -143,8 +141,7 @@ Scope {
             width: wide.value + (win.laid.w - win.rest.w) + win.pad * 2; height: win.s + win.pad * 2 + win.foot; x: (win.width - width) / 2; y: win.floorY - height * rise.value + (1 - rise.value) * (win.height - win.floorY + 20)
             visible: rise.value > 0.005; radius: Math.min(Theme.radiusXl, height / 2); color: win.keys || goo.visible ? Theme.clear : Theme.panel; border.width: win.keys || goo.visible ? 0 : Theme.lineW; border.color: Theme.line
             HoverHandler { id: over; onPointChanged: win.mx = point.position.x - plate.width / 2 }
-            Glass {}
-            GlitchHost { host: plate; tag: "dock" }
+            Finish {}
             Repeater {
                 id: rep
                 onItemAdded: goo.dirty(); onItemRemoved: goo.dirty()
@@ -174,7 +171,7 @@ Scope {
                     Rectangle { // язычок
                         visible: win.keys && !it.line && !goo.visible; z: -1; x: -win.gap / 2 + 2; y: -win.pad; width: parent.width + win.gap - 4; height: plate.height - parent.y + win.pad + (it.mine ? 0 : 20); topLeftRadius: Theme.radiusM * 0.7; topRightRadius: topLeftRadius
                         color: it.active ? Theme.solid : Theme.bar; border.width: it.active ? 0 : Theme.lineW; border.color: Theme.line
-                        Glass {}
+                        Finish {}
                         Behavior on color { ColorAnimation { duration: Motion.ms(Motion.normalMs) } }
                     }
                     width: line ? 9 : d; height: line ? win.s : d; z: mine ? 5 : 0
@@ -259,7 +256,7 @@ Scope {
             visible: tk.value > 0.01; width: tw.value; height: th.value; x: tx.value - width / 2; y: plate.y - height - Theme.m - Math.max(0, win.zoom * win.s * 0.95) + (1 - tk.value) * 16
             opacity: Math.min(1, Math.max(0, tk.value * 1.4)); scale: 0.88 + 0.12 * tk.value; transformOrigin: Item.Bottom; radius: Math.min(Theme.radiusL, height / 2); color: Theme.panel; border.width: Theme.lineW; border.color: Theme.line; clip: true
             HoverHandler { id: tipOver; onHoveredChanged: if (hovered) stay.stop(); else stay.restart() }
-            Glass {}
+            Finish {}
             Column {
                 id: body
                 x: Theme.m; y: Theme.s; spacing: Theme.s

@@ -66,14 +66,15 @@ PanelWindow {
         // Буква по месту на клавиатуре, чтобы работало и в русской раскладке
         function is(e, key, code) { return e.key === key || e.nativeScanCode === code; }
         Keys.enabled: win.edit
-        Keys.onEscapePressed: if (win.opened) win.opened = ""; else if (tools.more) tools.shut(); else if (Widgets.picked.length) Widgets.picked = []; else Ctl.editWidgets = false
+        Keys.onEscapePressed: if (grid.dragging || Widgets.preview) grid.giveUp(); else if (win.opened) win.opened = ""; else if (tools.more) tools.shut(); else if (Widgets.picked.length) Widgets.picked = []; else Ctl.editWidgets = false
         Keys.onPressed: e => {
+            if (grid.dragging || Widgets.preview) { if (e.modifiers & Qt.ControlModifier && is(e, Qt.Key_Z, 52)) grid.giveUp(); e.accepted = true; return; }      // виджет в руке: историю и выбор не трогаем
             const d = { [Qt.Key_Left]: [-1, 0], [Qt.Key_Right]: [1, 0], [Qt.Key_Up]: [0, -1], [Qt.Key_Down]: [0, 1] }[e.key], p = Widgets.picked, ctrl = e.modifiers & Qt.ControlModifier, shift = e.modifiers & Qt.ShiftModifier;
             if (d) { if (!p.length) Widgets.picked = Widgets.ids.slice(0, 1); else act(shift ? Widgets.grow(p, d[0], d[1]) : Widgets.nudge(p, d[0], d[1])); }
             else if (ctrl && is(e, Qt.Key_Z, 52)) shift ? Widgets.redo() : Widgets.undo();      // Z в любой раскладке
             else if (ctrl && is(e, Qt.Key_A, 38)) Widgets.picked = Widgets.ids;                  // A
             else if (is(e, Qt.Key_L, 46) && p.length) Widgets.lock(p);                           // L
-            else if ((e.key === Qt.Key_Delete || e.key === Qt.Key_Backspace) && p.length) Widgets.remove(p);
+            else if ((e.key === Qt.Key_Delete || e.key === Qt.Key_Backspace) && p.length) { const l = p.filter(id => !Widgets.get(id)?.lock); if (l.length) Widgets.remove(l); else act(false); }      // запертое не удаляется, как и мышью
             else if (e.key === Qt.Key_Tab && Widgets.ids.length) Widgets.picked = [Widgets.ids[(Widgets.ids.indexOf(p[0]) + 1) % Widgets.ids.length]];
             else return;
             e.accepted = true;
@@ -121,6 +122,7 @@ PanelWindow {
         function focusKeys() { keys.forceActiveFocus(); }
         function grab() { dx = 0; dy = 0; vel = 0; dragging = true; win.opened = ""; Widgets.preview = Widgets.shifted(Widgets.picked, 0, 0); Sfx.play("lift"); }
         function drag(x, y) {
+            if (!dragging) return;
             vel = vel * 0.6 + (x - dx) * 24; dx = x; dy = y; calm.restart(); if (box) cursor = Qt.vector2d((box.x + box.w / 2) * step, (box.y + box.h / 2) * step);
             const p = Widgets.shifted(Widgets.picked, x / step, y / step); if (JSON.stringify(p) !== JSON.stringify(Widgets.preview)) { Widgets.preview = p; Sfx.play("tick"); }
         }
@@ -128,7 +130,9 @@ PanelWindow {
         property var fresh: null
         function fetch(type, p) { fresh = Widgets.fetch(type, p.x / step, p.y / step); if (!fresh) return false; grid.grab(); grid.carry(p); return true; }
         function carry(p) { if (fresh) drag(p.x - (fresh.x + fresh.w / 2) * step, p.y - (fresh.y + fresh.h / 2) * step); }
-        function drop() { const ok = fresh ? Widgets.land() : Widgets.commit(); fresh = null; dragging = false; vel = 0; Sfx.play(ok ? "drop" : "error"); }
+        // Esc посреди переноса: виджет возвращается, откуда взяли, а с полки не ставится
+        function giveUp() { if (fresh) Widgets.land(true); Widgets.preview = null; fresh = null; dragging = false; vel = 0; Sfx.play("close"); }
+        function drop() { if (!dragging) return; const ok = fresh ? Widgets.land() : Widgets.commit(); fresh = null; dragging = false; vel = 0; Sfx.play(ok ? "drop" : "error"); }
         Timer { id: calm; interval: 60; onTriggered: grid.vel = 0 }
 
         readonly property var box: { // общая рамка переносимых
@@ -204,7 +208,7 @@ PanelWindow {
             id: col
             x: Theme.l; y: Theme.l; width: parent.width - Theme.l * 2; spacing: Theme.xs
             Head { title: opt.keepT?.name ?? ""; font.pixelSize: Theme.tL }
-            Repeater { model: (opt.keepT?.settings ?? []).concat(opt.keepT ? Widgets.common : []); OptRow { required property var modelData; it: modelData; val: Widgets.opts(Widgets.get(opt.keepId))[modelData.k]; onPut: v => Widgets.opt(opt.keepId, modelData.k, v) } }
+            Repeater { model: (opt.keepT?.settings ?? []).concat(opt.keepT ? Widgets.common : []); OptRow { required property var modelData; it: modelData; visible: Widgets.fits(modelData, Widgets.opts(Widgets.get(opt.keepId))); val: Widgets.opts(Widgets.get(opt.keepId))[modelData.k]; onPut: v => Widgets.opt(opt.keepId, modelData.k, v) } }
         }
     }
     Shelf { id: tools; win: win; desk: grid; k: e_.value }

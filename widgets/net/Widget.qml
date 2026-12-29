@@ -32,7 +32,6 @@ Widget {
         id: flow
         x: root.small || root.tall ? root.pad * (root.small ? 0.7 : 1) : root.pad + side.width + Theme.l; y: root.pad * (root.small ? 0.7 : 1)
         width: root.width - x - root.pad * (root.small ? 0.7 : 1); height: root.height - y * 2 - (root.tall ? nums.height + Theme.m : 0)
-        layer.enabled: Theme.glitch > 0.01; layer.effect: Fringe { gap: flow.pitch * 0.22 * Math.min(1.5, Glitch.power); row: flow.pitch }
         property real pitch: root.small ? 7 : 8.5
         property real square: 1 - Theme.dots.round
         property real big: Theme.dots.size
@@ -55,6 +54,6 @@ Widget {
     }
     Column { id: side; visible: !root.small && !root.tall; x: root.pad; anchors.verticalCenter: parent.verticalCenter; width: Math.max(72, a.implicitWidth, b.implicitWidth); spacing: 6; Speed { id: a; v: root.down; cell: 4.2 } Speed { id: b; v: root.up; main: false; icon: "up"; cell: 2.6 } }
     Row { id: nums; visible: root.tall && !root.small; x: root.pad; y: root.height - root.pad - height; spacing: Theme.xl; height: big_.implicitHeight; Speed { id: big_; v: root.down; cell: 5 } Speed { v: root.up; main: false; icon: "up"; cell: 5 } }
-    DotText { visible: root.small; anchors.centerIn: parent; text: root.num(root.down); cell: 5; onColor: root.ink; Rectangle { z: -1; anchors.centerIn: parent; width: parent.width + 12; height: parent.height + 10; radius: Theme.radiusS; color: root.mat === "white" ? Theme.solid : root.mat === "red" ? Theme.accent : Theme.card; opacity: root.mat === "air" ? 0 : 0.92 } }
+    DotText { id: one; visible: root.small; anchors.centerIn: parent; anchors.verticalCenterOffset: -9; text: root.num(root.down); cell: 5; onColor: root.ink; Rectangle { z: -1; anchors.horizontalCenter: parent.horizontalCenter; y: -5; width: Math.max(parent.width, one_.width) + 12; height: one_.y + one_.height + 8; radius: Theme.radiusS; color: root.mat === "white" ? Theme.solid : root.mat === "red" ? Theme.accent : Theme.card; opacity: root.mat === "air" ? 0 : 0.92 } Txt { id: one_; anchors.horizontalCenter: parent.horizontalCenter; y: parent.height + 3; text: root.unit(root.down); color: root.ink2; font.pixelSize: Theme.tS } }
     Txt { visible: !Net.online && !root.demo; anchors.centerIn: flow; text: L.t("Нет сети"); color: root.ink2 }
 }

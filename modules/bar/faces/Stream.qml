@@ -23,9 +23,7 @@ ShaderEffect {
     property real pluckAt: 0
     property color fill: Theme.bar
     property color edge: Theme.line
-    readonly property real torn: Math.min(1, Theme.glitch) * 0.8
-    readonly property color line: Theme.mix(Theme.mix(edge, Theme.rim, Theme.glass * 0.55), Theme.splitA, torn)
-    readonly property color lineB: Theme.mix(Theme.mix(edge, Theme.rim, Theme.glass * 0.55), Theme.splitB, torn)
+    readonly property color line: edge
     property color lit: Theme.solid
     property vector4d litBox
     property var wave

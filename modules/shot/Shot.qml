@@ -73,7 +73,7 @@ Scope {
                 Rectangle {
                     width: size.implicitWidth + 24; height: 34; radius: Theme.pill(34); color: Theme.panel; border.width: Theme.lineW; border.color: Theme.line
                     x: Math.max(8, Math.min(win.width - width - 8, (frame.l + frame.r - width) / 2)); y: frame.b + 12 + height < win.height ? frame.b + 12 : frame.b - height - 12
-                    Glass {}
+                    Finish {}
                     Txt { id: size; anchors.centerIn: parent; kind: "mono"; text: Math.round(frame.r - frame.l) + " × " + Math.round(frame.b - frame.t) }
                 }
             }

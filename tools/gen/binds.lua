@@ -12,4 +12,6 @@ hl = setmetatable({ dsp = dsp("") }, { __index = function() return none end })
 dofile("hypr/live.lua")
 local out = {}
 for _, b in ipairs(tacto_keys.all) do out[#out + 1] = table.concat({ b.id, b.keys and tacto_keys.same(b.keys) or "-", b.flags.description or "", type(b.was or b.act) == "string" and (b.was or b.act) or "function" }, "\t") end
+-- Привычная раскладка поверх прежней: строки со стрелкой. Прежние строки остаются, по ним живёт «Прежняя раскладка»
+for _, b in ipairs(tacto_keys.all) do if b.home ~= b.keys then out[#out + 1] = table.concat({ "→" .. b.id, b.home and tacto_keys.same(b.home) or "-", b.flags.description or "", type(b.was or b.act) == "string" and (b.was or b.act) or "function" }, "\t") end end
 table.sort(out); print(table.concat(out, "\n"))

@@ -38,7 +38,7 @@ Column {
                 readonly property var hist: g ? Sys.gpuHist : Sys.cpuHist
                 readonly property real heat: g ? Sys.gpuTemp : Sys.temp
                 width: Sys.hasGpu ? (root.width - Theme.s) / 2 : root.width; height: 132; radius: Theme.radiusM; color: Theme.card
-                Glass { follow: false }
+                Finish {}
                 DotText { x: Theme.m; y: Theme.m; text: String(Math.round((graph.pointer.hovered ? graph.back : box.v) * 100)); cell: 4.4; duration: Motion.normalMs; onColor: box.v > 0.9 ? Theme.warn : Theme.text }
                 Txt { anchors.right: parent.right; anchors.rightMargin: Theme.m; y: Theme.s; text: box.g ? L.t("Видеокарта") : L.t("Процессор"); dim: true; font.pixelSize: Theme.tS }
                 Txt { visible: box.heat > 0; anchors.right: parent.right; anchors.rightMargin: Theme.m; y: Theme.s + 17; text: (box.g && Sensors.hasFan ? Math.round(Sensors.fan) + " " + L.t("об/мин") + "  " : "") + Math.round(box.heat) + "°"; kind: "mono"; color: box.heat >= (box.g ? Settings.v.load_hotGpu : Settings.v.load_hotCpu) ? Theme.warn : Theme.text2 }

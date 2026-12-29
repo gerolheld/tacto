@@ -8,6 +8,6 @@ bad = 0
 for s in sys.argv[1:] or sorted(os.listdir(D)):
     st = json.load(open(f"{D}/{s}/style.json"))
     for m in ("light", "dark"):
-        p = st[m]; l = [(t, b, k(p[t], p[b])) for t in ("text", "text2", "text3") for b in ("bar", "panel", "card", "raised", "control")] + [("inkSolid", "solid", k(p["inkSolid"], p["solid"])), ("accent", "card", 9 if s in ("blueprint", "glass", "glitch", "nothing") else k(p.get("accent", st["accent"]), p["card"]) * 1.5), ("inkAccent", "accent", k(p.get("inkAccent", st["inkAccent"]), p.get("accent", st["accent"])))]
+        p = st[m]; l = [(t, b, k(p[t], p[b])) for t in ("text", "text2", "text3") for b in ("bar", "panel", "card", "raised", "control")] + [("inkSolid", "solid", k(p["inkSolid"], p["solid"])), ("accent", "card", 9 if s in ("blueprint", "nothing") else k(p.get("accent", st["accent"]), p["card"]) * 1.5), ("inkAccent", "accent", k(p.get("inkAccent", st["inkAccent"]), p.get("accent", st["accent"])))]
         low = [f"{a} на {b} {v:.1f}" for a, b, v in l if v < 4.5]; bad += bool(low); print(("✗" if low else "✓"), s, m, ", ".join(low))
 raise SystemExit(bad > 0)

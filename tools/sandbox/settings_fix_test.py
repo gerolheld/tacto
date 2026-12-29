@@ -26,7 +26,7 @@ def t_2():
             thin = [t["t"][:30] for t in l if t["lines"] > 7 or t["cut"] and t["w"] < 60]; ok(f"{sw}×{sh} {id}: подписи читаются {thin[:3]}", len(thin), 0)
 def t_7():
     "7. Свой пресет сохраняется каждый раз"
-    d = CONF + "/presets"; src = RUN + "/п.tacto.json"; json.dump({"name": "Проба", "about": "", "set": {"look.style": "glass"}}, open(src, "w")); have = lambda: glob.glob(d + "/*.json")
+    d = CONF + "/presets"; src = RUN + "/п.tacto.json"; json.dump({"name": "Проба", "about": "", "set": {"look.style": "clay"}}, open(src, "w")); have = lambda: glob.glob(d + "/*.json")
     for f in have(): os.remove(f)
     for n in (1, 2, 3):
         I("presetfile", src); ok(f"раз {n}: файл есть", bool(wait(have))); time.sleep(.4); ok("и так сказано", "Проба" in I("presetnote")); [os.remove(f) for f in have()]; time.sleep(.4)
@@ -37,9 +37,6 @@ def t_14():
         for id in ("windows", "desks", "perf", "motion"):
             page(id); l = seen(); tall = [t["t"][:24] for t in l if t["lines"] > 6]; ok(f"{id}: нет столбиков {tall[:2]}", len(tall), 0); cut = [t["t"] for t in l if t["cut"] and re.match(r"^[\d.,]+", t["t"])]; ok(f"{id}: числа целиком {cut[:3]}", len(cut), 0)
     finally: I("reset", "look.fontScale")
-def t_25():
-    "25. «Вернуть базовый» возвращает цвет пресета"
-    I("preset", "glass-blue"); time.sleep(.4); I("set", "look.glass", '"#1AFF39"'); page("look"); press("Вернуть базовый"); ok("снова голубой", IJ("get", "look.glass"), "blue"); I("preset", "nothing"); time.sleep(.3)
 def t_26():
     "26. Выключенный системный автозапуск остаётся системным"
     f = sorted(glob.glob("/etc/xdg/autostart/*.desktop"))[0]; d = os.path.dirname(CONF) + "/state/autostart"; d = d if os.path.isdir(d) else next((x for x in glob.glob(os.path.dirname(CONF) + "/**/autostart", recursive=True)), d); os.makedirs(d, exist_ok=True)
@@ -58,13 +55,10 @@ def t_33():
 def t_34():
     "34. Кнопки мыши названы словами"
     t = open("services/keys.js").read(); ok("колесо вбок подписано", "mouse_left:" in t and "mouse_right:" in t)
-def t_35():
-    "35. «С обоев» у «Фонов tacto» не говорит про точки"
-    I("preset", "glass-red"); I("set", "scene.kind", '"balls"'); I("set", "look.glass", '"#1AFF39"'); page("look"); press("С обоев"); l = texts(); ok("не про точки", not any("точечных" in t for t in l)); ok("объяснение есть", any("берут цвет из темы" in t for t in l)); I("reset", "scene.kind"); I("preset", "nothing"); time.sleep(.3)
 def t_36():
     "36. «Поделиться» не затирает чужой файл"
     d = CONF + "/presets"; os.makedirs(d, exist_ok=True); [os.remove(f) for f in glob.glob(d + "/*.json")]; src = RUN + "/п.tacto.json"
-    for n, s in (("日本", "glass"), ("漢字", "clay")): json.dump({"name": n, "about": "", "set": {"look.style": s}}, open(src, "w")); I("presetfile", src); time.sleep(.8)
+    for n, s in (("日本", "nothing"), ("漢字", "clay")): json.dump({"name": n, "about": "", "set": {"look.style": s}}, open(src, "w")); I("presetfile", src); time.sleep(.8)
     page("look")
     if "日本" not in texts(): press("Свои пресеты")
     out = lambda: set(glob.glob(os.path.dirname(CONF) + "/**/*.tacto.json", recursive=True)); was = out() - {src}; [os.remove(f) for f in was]
@@ -83,4 +77,4 @@ def one_page(f):
         try: f()
         finally: close()
     g.__name__, g.__doc__ = f.__name__, f.__doc__; return g
-if __name__ == "__main__": one(); run(*map(one_page, (t_1, t_2, t_7, t_14, t_25, t_26, t_27, t_32, t_33, t_34, t_35, t_36, t_40)))
+if __name__ == "__main__": one(); run(*map(one_page, (t_1, t_2, t_7, t_14, t_26, t_27, t_32, t_33, t_34, t_36, t_40)))

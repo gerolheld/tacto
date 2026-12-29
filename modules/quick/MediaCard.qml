@@ -7,7 +7,7 @@ import qs.services
 Rectangle {
     id: root
     radius: Theme.radiusL; color: Theme.raised; clip: true
-    Glass {}
+    Finish {}
     Component.onCompleted: Players.watchers++
     Component.onDestruction: Players.watchers--
     readonly property bool wide: width > 230

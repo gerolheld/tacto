@@ -48,9 +48,10 @@ Singleton {
         _show(w, dt);
     }
     Timer { running: root._tail > 0; repeat: true; interval: 33; onTriggered: { root._tail -= 0.033; root._show(root.wave.map(v => v < 0.01 ? 0 : v * 0.78), 0.033); } }
+    // Сама cava просит у PipeWire буфер 512, и весь звук на ходу перестраивается с обычных 1024: на смене стола, когда фон просыпается, это слышно треском
     Process {
         running: root.want
-        command: ["sh", "-c", "exec cava -p /dev/stdin <<'C'\n[general]\nbars=" + root.fine + "\nframerate=" + root.rate + "\nautosens=1\nsleep_timer=2\n[input]\nmethod=pipewire\nsource=auto\n[output]\nmethod=raw\nraw_target=/dev/stdout\ndata_format=ascii\nascii_max_range=1000\nchannels=mono\n[smoothing]\nnoise_reduction=30\nC"]
+        command: ["sh", "-c", "exec env PIPEWIRE_LATENCY=1024/48000 cava -p /dev/stdin <<'C'\n[general]\nbars=" + root.fine + "\nframerate=" + root.rate + "\nautosens=1\nsleep_timer=2\n[input]\nmethod=pipewire\nsource=auto\n[output]\nmethod=raw\nraw_target=/dev/stdout\ndata_format=ascii\nascii_max_range=1000\nchannels=mono\n[smoothing]\nnoise_reduction=30\nC"]
         stdout: SplitParser { onRead: l => root._hear(l) }
     }
 }

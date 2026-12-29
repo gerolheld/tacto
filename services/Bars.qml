@@ -76,6 +76,7 @@ Singleton {
     property var spies: ({})
     function spy(screen) { const f = spies[screen]; return JSON.stringify({ side: Settings.v.bar_side, look: Settings.v.bar_look, edit: Ctl.editBar, at: f ? f() : {}, list: list.filter(p => p.on).map(p => [p.id, p.zone]) }); }
     readonly property var sets: Settings.v.bar_sets
+    readonly property string current: { const v = JSON.stringify(snapshot()); return sets.find(s => JSON.stringify(s.v) === v)?.n ?? ""; }
     function snapshot() { const v = {}; keys.forEach(k => v[k] = Settings.v["bar_" + k]); return v; }
     function keepAs(n) { n = n.trim(); if (n) Settings.set("bar.sets", sets.filter(s => s.n !== n).concat([{ n: n, v: snapshot() }])); }
     function use(n) { const s = sets.find(x => x.n === n) ?? builtin.find(x => x.n === n); if (s) for (const k in s.v) Settings.set("bar." + k, s.v[k]); }
