@@ -52,7 +52,10 @@ Item {
     function burst(x, y, power) { if (!alive) return; _p.forEach(p => { const dx = p.x - x, dy = p.y - y, d = Math.max(12, Math.hypot(dx, dy)), f = power / (1 + d / 70); p.vx += dx / d * f; p.vy += dy / d * f; }); _wake(); }
     onAliveChanged: if (!alive) { clock.stop(); _rest(); }
 
-    HoverHandler { id: hov; enabled: root.alive; onPointChanged: root._wake(); onHoveredChanged: root._wake(); margin: root.reach * 0.4 }
+    // Qt повторяет наведение после каждого кадра, даже если мышь лежит. Будить от этого нельзя: точки не засыпали, пока курсор на часах,
+    // и вместе с ними по кругу перерисовывались все окна оболочки
+    property point _at: Qt.point(-999, -999)
+    HoverHandler { id: hov; enabled: root.alive; onPointChanged: { const p = point.position; if (Math.abs(p.x - root._at.x) + Math.abs(p.y - root._at.y) < 0.5) return; root._at = p; root._wake(); } onHoveredChanged: root._wake(); margin: root.reach * 0.4 }
     TapHandler { enabled: root.alive; onTapped: e => { root.burst(e.position.x, e.position.y, 900); root.poked(); } }
     FrameAnimation {
         id: clock

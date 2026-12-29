@@ -12,6 +12,8 @@ Item {
     property color ink: Theme.text
     property color accent: Theme.accent
     property real pitch: 7
+    property vector4d frame: Qt.vector4d(0, 0, 0, 0)     // карточка, за край которой пластинка уходит: место угла и размер
+    property real corner: -1                  // скругление карточки, меньше нуля: пластинка целая
     property real label: side * 0.15          // радиус середины
     readonly property real side: Math.min(width, height)
     property real angle: 0
@@ -22,11 +24,13 @@ Item {
     property real rate: 26                    // обычная скорость, градусов в секунду
     property bool blank: false                // только рука и вращение, рисует другой (катушки кассеты)
     readonly property real goal: root.src.playing ? rate : 0
-    readonly property bool near: hov.hovered
+    readonly property bool near: hov.hovered && fresh.running      // мышь рядом и недавно двигалась
     // Рядом с курсором крутится плавно, в стороне шагает 12 раз в секунду: глазу хватает, а нагрузки почти нет
     readonly property bool fluid: alive && (held || Math.abs(omega - goal) > 0.5 || near && root.src.playing)
     onFluidChanged: if (fluid) fr.start()
-    HoverHandler { id: hov; enabled: root.alive }
+    property point _at: Qt.point(-999, -999)
+    Timer { id: fresh; interval: 12000 }
+    HoverHandler { id: hov; enabled: root.alive; onPointChanged: { const p = point.position; if (!hovered || Math.abs(p.x - root._at.x) + Math.abs(p.y - root._at.y) < 0.5) return; root._at = p; fresh.restart(); } }
     FrameAnimation { id: fr; onTriggered: { const t = Math.min(frameTime, 0.03); if (!root.held) { root.omega += (root.goal - root.omega) * Math.min(1, t * 2.2); root.angle = (root.angle + root.omega * t) % 360; } if (!root.fluid) { root.omega = root.goal; stop(); } } }
     Timer { running: root.ambient && root.alive && root.src.playing && !fr.running; repeat: true; interval: 83; onTriggered: root.angle = (root.angle + root.omega * 0.083) % 360 }
     Image { id: pic; source: root.blank ? "" : root.src.art; sourceSize: Qt.size(256, 256); width: 256; height: 256; visible: false; fillMode: Image.PreserveAspectCrop; asynchronous: !String(source).startsWith("image:") }
@@ -35,6 +39,8 @@ Item {
         width: root.side; height: root.side; anchors.centerIn: parent
         property var cover: pic
         property real side: root.side
+        property vector4d frame: root.frame
+        property real corner: root.corner
         property real pitch: root.pitch
         property real angle: root.angle * Math.PI / 180
         property real art: pic.status === Image.Ready ? 1 : 0

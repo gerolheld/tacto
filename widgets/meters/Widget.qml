@@ -25,7 +25,7 @@ Widget {
         property bool hot: false        // лампа перегруза держится полсекунды
         onLevelChanged: if (level > 0.93) { hot = true; cool.restart(); }
         Timer { id: cool; interval: 500; onTriggered: d.hot = false }
-        Spring { id: arm; kind: ({ k: 210, z: 0.62 }); to: d.level; eps: 0.002 }
+        Spring { id: arm; paced: true; kind: ({ k: 210, z: 0.62 }); to: d.level; eps: 0.002 }
         Repeater {
             model: 23
             Rectangle {
@@ -36,8 +36,8 @@ Widget {
                 readonly property bool near: Math.abs(arm.value - k) < 0.05
                 width: d.dot * (major ? 1.25 : 0.72); height: width; radius: width / 2 * Theme.dots.round
                 x: d.hub.x + Math.cos(a) * d.rad - width / 2; y: d.hub.y + Math.sin(a) * d.rad - height / 2
-                color: k > 0.74 ? root.mark : root.ink; opacity: near ? 1 : k <= arm.value ? 0.85 : 0.4; scale: near ? 1.5 : 1
-                Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.fastMs) } }
+                color: k > 0.74 ? root.mark : root.ink; opacity: near ? 1 : k <= arm.value ? 0.85 : 0.4
+                scale: 1 + 0.5 * Math.max(0, Math.min(1, (0.075 - Math.abs(arm.value - k)) / 0.05))      // растёт от самой стрелки, своя анимация у каждой точки не нужна
             }
         }
         Item { // стрелка из точек, к концу тоньше

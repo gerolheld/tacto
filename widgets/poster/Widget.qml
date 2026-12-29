@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell.Widgets
 import qs.core
 import qs.ui
 import qs.services
@@ -16,12 +15,13 @@ Widget {
     property point at: Qt.point(width / 2, height / 2)
     Watch { target: Players; active: root.live }
     Watch { target: Cava; active: root.ambient }
-    Connections { target: Cava; enabled: root.ambient; function onBeatsChanged() { if (root.pulse > 0.6) beat.restart(); } }
-    NumberAnimation { id: beat; target: root; property: "pulse"; from: 0; to: 1; duration: Motion.ms(620); easing.type: Easing.OutQuad } // тема:ok
+    Connections { target: Cava; enabled: root.ambient; function onBeatsChanged() { if (root.pulse > 0.6) { root._way = 0; root.pulse = 0; beat.start(); } } }
+    property real _way: 1
+    Pace { id: beat; onStep: dt => { root._way = Motion.on ? Math.min(1, root._way + dt * 1000 / Math.max(1, Motion.ms(620))) : 1; root.pulse = root._way * (2 - root._way); if (root._way >= 1) stop(); } }
     Spring { id: open; kind: Motion.gentle; to: root.alive && over.hovered && !wave.over ? 1 : 0; eps: 0.004 }
     HoverHandler { id: over; onPointChanged: if (hovered) root.at = point.position }
-    ClippingRectangle {
-        anchors.fill: parent; radius: root.airy ? 0 : root.corner; color: Theme.clear
+    Item {
+        anchors.fill: parent
         Image { id: pic; visible: false; width: 512; height: 512; source: Players.art; sourceSize.width: 640; asynchronous: !String(source).startsWith("image:") }
         ShaderEffect {
             id: sheet
@@ -40,6 +40,7 @@ Widget {
             property vector2d px: Qt.vector2d(width, height)
             property vector2d cursor: Qt.vector2d(root.at.x, root.at.y)
             property color ink: root.ink
+            property real corner: root.airy ? 0 : Math.min(root.corner, width / 2, height / 2)
             Behavior on art { NumberAnimation { duration: Motion.ms(Motion.slowMs * 1.5) } }
             fragmentShader: Qt.resolvedUrl("../../ui/shaders/poster.frag.qsb")
         }

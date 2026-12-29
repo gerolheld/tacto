@@ -1,5 +1,27 @@
 # Что изменилось / Changelog
 
+## 0.13.1
+
+Меньше нагрузки, вид прежний. Настройки, виджеты и сочетания не меняются. / Less load, same look. Settings, widgets and shortcuts are unchanged.
+
+### ru
+
+- Мышь, лежащая на часах или пустом столе, больше не заставляет tacto рисовать без остановки. Фон «Стоит» в покое не тратит ничего.
+- Живые обои легче для видеокарты во всех стилях: «Шары» и «Срез» в несколько раз, «Иглы» и «Комки» заметно.
+- Быстрая смена стола и фона подряд больше не оставляет лишнюю работу в фоне.
+- Музыка: виджеты «Плеер», «Афиша», «Стрелки звука», «Пульс» и «Точечный экран» больше не гонятся за частотой экрана. На мониторах от 100 Гц разница самая большая.
+- Показатель загрузки видеокарты Intel сам грузит процессор меньше.
+- Памяти нужно немного меньше.
+
+### en
+
+- A pointer resting on the clock or on an empty desktop no longer keeps tacto drawing nonstop. A still background costs nothing at rest.
+- Live wallpapers are lighter on the GPU in every style: Balls and Slice several times over, Pins and Blobs noticeably.
+- Switching the desktop and the background in quick succession no longer leaves extra work running.
+- Music: the Player, Poster, VU meters, Pulse and Dot screen widgets no longer chase the screen refresh rate. The gain is largest on monitors from 100 Hz up.
+- The Intel GPU load readout uses less CPU itself.
+- Slightly lower memory use.
+
 ## 0.13.0
 
 Сочетания клавиш переехали, прежние возвращает одна кнопка. Настройки, виджеты и обои остаются как были. / Shortcuts have moved, one button brings the old ones back. Your settings, widgets and wallpaper stay as they were.

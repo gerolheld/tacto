@@ -31,6 +31,7 @@ float h2(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.3
 float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
 float dotd(vec2 f) { return mix(length(f), max(abs(f.x), abs(f.y)) * 1.08, square); }
 
+float edge = 9.;     // сколько точек экрана до ближайшего края: сглаживаем только края, внутри хватает одного отсчёта
 vec4 ball(int i) { return i == 0 ? b0 : i == 1 ? b1 : i == 2 ? b2 : i == 3 ? b3 : b4; }
 float shadow(vec3 p, vec3 l, vec4 s) { vec3 o = p - s.xyz; float b = dot(o, l), c = dot(o, o) - s.w * s.w, h = b * b - c; float d = sqrt(max(0., s.w * s.w - h)) - s.w, k = -b - sqrt(max(h, 0.)); return k < 0. ? 1. : smoothstep(0., 1., 2.5 * 5.5 * d / k + .08); }
 float occ(vec3 p, vec3 n, vec4 s) { vec3 d = s.xyz - p; float l = length(d), nl = dot(n, d / l), h = l / s.w, k = clamp(.5 * (nl * h + 1.), 0., 1.); return k * k * (3. - 2. * k) / (h * h) * step(1., h * 1.02); }
@@ -39,7 +40,7 @@ vec3 shade(vec2 uv) {
     vec3 ro = vec3(0., 2.5, -6.2), f = normalize(vec3(.25, .75, 0.) - ro), r = normalize(cross(vec3(0, 1, 0), f)), u = cross(f, r), rd = normalize(uv.x * r - uv.y * u + 2.5 * f);
     float a = .52 * sin(t * .11), ca = cos(a), sa = sin(a); vec3 l = normalize(vec3(-.62 * ca + .42 * sa, .8, -.42 * ca - .62 * sa));   // солнце медленно ходит, за ним тени
     float T = -ro.y / rd.y; int id = -1;
-    for (int i = 0; i < 5; i++) { vec4 s = ball(i); vec3 o = ro - s.xyz; float b = dot(o, rd), h = b * b - dot(o, o) + s.w * s.w; if (h > 0.) { float k = -b - sqrt(h); if (k > 0. && k < T) { T = k; id = i; } } }
+    for (int i = 0; i < 5; i++) { vec4 s = ball(i); vec3 o = ro - s.xyz; float b = dot(o, rd), h = b * b - dot(o, o) + s.w * s.w; edge = min(edge, abs(sqrt(max(s.w * s.w - h, 0.)) - s.w) * 2.5 * res.y / max(-b, .1)); if (h > 0.) { float k = -b - sqrt(h); if (k > 0. && k < T) { T = k; id = i; } } }
     vec3 p = ro + rd * T, n = id < 0 ? vec3(0, 1, 0) : normalize(p - ball(id).xyz);
     float sh = 1., ao = 1.; vec3 glow = vec3(0.);
     for (int i = 0; i < 5; i++) if (i != id) { vec4 s = ball(i); sh *= shadow(p + n * .002, l, s); float k = clamp(occ(p, n, s), 0., 1.); ao *= 1. - k; if (i == 1) glow = hot * k * .55; }
@@ -59,8 +60,10 @@ vec3 shade(vec2 uv) {
     vec3 hv = normalize(l - rd); col += pow(max(dot(n, hv), 0.), id == 1 ? 90. : 26.) * sh * (id == 1 ? .55 : .09); return col + pow(1. - max(dot(n, -rd), 0.), 4.) * .12 * ao;
 }
 void main() {
-    vec2 px = qt_TexCoord0 * res; vec3 s = vec3(0.); int n = int(aa + .5);
+    vec2 px = qt_TexCoord0 * res; vec3 s = pow(clamp(shade((px - .5 * res) / res.y - shift), 0., 1.), vec3(1. / 2.2)); int n = int(aa + .5);
+    if (n > 1 && edge < 1.) { s = vec3(0.);
     for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) s += pow(clamp(shade((px + (vec2(i, j) + .5) / float(n) - .5 - .5 * res) / res.y - shift), 0., 1.), vec3(1. / 2.2));
-    s /= float(n * n); s += (h2(px + .5) + h2(px + 71.7) - 1.) / 255.;     // шум прячет ступени на плавных переходах
+    s /= float(n * n); }
+    s += (h2(px + .5) + h2(px + 71.7) - 1.) / 255.;     // шум прячет ступени на плавных переходах
     fragColor = vec4(s, 1.) * qt_Opacity;
 }

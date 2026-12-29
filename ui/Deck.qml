@@ -1,10 +1,9 @@
 import QtQuick
-import Quickshell.Widgets
 import qs.core
 import qs.services
 
 // Проигрыватель с пластинкой для любого размера. src: Players или Spotify, у них одинаковые имена. w: виджет, от него цвета и размер.
-ClippingRectangle {
+Rectangle {
     id: root
     required property var w
     property var src: Players
@@ -19,6 +18,7 @@ ClippingRectangle {
     color: Theme.clear; radius: bare ? 0 : w.corner
     Vinyl {
         id: disc
+        frame: Qt.vector4d(-x, -y, root.width, root.height); corner: root.crop ? Math.min(root.radius, root.width / 2, root.height / 2) : -1
         readonly property real pad: root.bare ? 0 : root.tiny ? 7 : root.low ? Theme.s : Theme.m
         readonly property real d: root.crop ? root.width * 1.06 : root.wide || root.tiny ? root.height - pad * 2 : root.height - 52
         width: d; height: d; x: root.crop ? root.width * 0.66 - d / 2 : root.wide || root.tiny ? pad : (root.width - d) / 2; y: root.crop ? root.height * 0.70 - d / 2 : pad

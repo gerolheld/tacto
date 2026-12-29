@@ -16,7 +16,7 @@ Widget {
         mode: "ring"; pitch: root.gw > 1 ? 9 : 7; hole: root.side * (root.art ? 0.23 : 0.07)
         live: root.live; alive: root.alive; demo: root.demo; moving: root.awake; ink: root.ink; accent: root.mark; off: root.off
     }
-    Spring { id: thump; kind: Motion.snap; to: 0; eps: 0.004 }
+    Spring { id: thump; paced: true; kind: Motion.snap; to: 0; eps: 0.004 }
     Connections { target: Cava; enabled: root.live && root.art; function onBeatsChanged() { thump.kick(1.6); } }
     Item {
         visible: root.art; anchors.centerIn: parent; width: root.side * 0.36; height: width; scale: (1 + thump.value) * (tap.pressed ? 0.93 : 1)

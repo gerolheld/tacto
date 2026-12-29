@@ -20,15 +20,17 @@ Item {
     property real t: 40
     property real flash: 0
     property point _at: Qt.point(0, 0)
-    HoverHandler { id: hov; enabled: root.alive; onPointChanged: if (hovered) root._at = point.position }
+    HoverHandler { id: hov; enabled: root.alive; onPointChanged: { const p = point.position; if (!hovered || Math.abs(p.x - root._at.x) + Math.abs(p.y - root._at.y) < 0.5) return; root._at = p; fresh.restart(); } }
+    Timer { id: fresh; interval: 1500 }       // мышь недавно двигали: лежащая мышь полной частоты не просит
     Spring { id: near; kind: Motion.gentle; to: hov.hovered ? 1 : 0; eps: 0.004 }
     Spring { id: cx; kind: Motion.gentle; to: root._at.x / Math.max(1, root.width) * root.cols; eps: 0.02 }
     Spring { id: cy; kind: Motion.gentle; to: root._at.y / Math.max(1, root.height) * root.rows; eps: 0.02 }
-    FrameAnimation { running: root.alive && (hov.hovered || near.running); onTriggered: root.t += Math.min(frameTime, 0.04) }
+    readonly property bool stirred: hov.hovered && fresh.running || near.running
+    FrameAnimation { running: root.alive && root.stirred; onTriggered: root.t += Math.min(frameTime, 0.04) }
     // Замирает плавно: шаг времени тает, потом кадров нет совсем
     property real pace: ambient ? 1 : 0
     Behavior on pace { NumberAnimation { duration: Motion.ms(Motion.slowMs * 4); easing.type: Easing.OutQuad } }
-    Timer { running: root.pace > 0.01 && root.alive && !hov.hovered; repeat: true; interval: 100; onTriggered: root.t += 0.1 * root.pace }
+    Timer { running: root.pace > 0.01 && root.alive && !root.stirred; repeat: true; interval: 100; onTriggered: root.t += 0.1 * root.pace }
     TapHandler { enabled: root.alive && root.code === "storm"; onTapped: { bolt.restart(); Sfx.play("press"); } }
     SequentialAnimation { id: bolt; NumberAnimation { target: root; property: "flash"; from: 1; to: 0.4; duration: Motion.ms(Motion.fastMs) } NumberAnimation { target: root; property: "flash"; from: 1; to: 0; duration: Motion.ms(Motion.slowMs) } }
     ShaderEffect {

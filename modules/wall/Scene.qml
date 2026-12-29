@@ -45,7 +45,16 @@ Item {
     property real snap: 0
     property real seed: 1
     property real _snapIn: 9
-    readonly property bool lively: near_ > 0.004 && !(scene === "pins" && still) || Math.abs(kick) + Math.abs(_kv) > 0.004 || _lean !== 0 || Math.abs(lean) > 0.002 || beat > 0.01 || snap > 0 || music || heat > 0.01 || Math.abs(sway) + Math.abs(_sv) > 0.01
+    readonly property bool lively: stirred || Math.abs(kick) + Math.abs(_kv) > 0.004 || _lean !== 0 || Math.abs(lean) > 0.002 || beat > 0.01 || snap > 0 || music || heat > 0.01 || Math.abs(sway) + Math.abs(_sv) > 0.01
+
+    // Фон ещё догоняет мышь. Догнал: кадры за ней больше не нужны, дальше идёт спокойный таймер или вовсе ничего
+    property bool stirred: false
+    onOverChanged: stirred = true
+    onShiftChanged: stirred = true
+    Connections { target: Widgets; enabled: root.over; function onCursorChanged() { root.stirred = true; } }
+
+    // Наклон игл, качание комков и сбой среза гаснут только в своей сцене. Не сбросить их, и другой фон считал бы шаги вечно
+    onSceneChanged: { _lean = 0; lean = 0; _lv = 0; sway = 0; _sv = 0; snap = 0; rolling = false; rushing = false; stirred = true; _lay(); }
 
     property int _last: 0
     onWsChanged: { if (!ws) return; const d = Math.sign(ws.id - _last) * hand, first = _last === 0; _last = ws.id; if (first || !react || !d) return; if (scene === "pins") { _lean = d; return; } _kv += d * 7.5; for (const b of balls) { b.vx -= d * (2.1 / (0.55 + b.r * 2.4)); b.vz += (b.r - 0.3) * 0.5; } if (scene === "slice") { snap = 0.35; seed = 1 + Math.random() * 90; } }
@@ -53,7 +62,8 @@ Item {
     // Шары: у каждого своё место, он к нему тянется, катится от курсора и толкает соседей. Тяжёлый почти не двигается
     property var balls: [[1.75, 0.3, 0.62], [0.72, -0.55, 0.27], [1.02, -1.05, 0.14], [2.75, -0.65, 0.33], [-0.75, 1.1, 0.18]].map(b => ({ hx: b[0], hz: b[1], x: b[0], z: b[1], r: b[2], vx: 0, vz: 0 }))
     property var spot: [-0.50, 0.42, -0.757]
-    property bool rolling: false
+    property bool rolling: false     // шары ещё не встали
+    property bool rushing: false     // их толкнули: медленный дрейф плавен и на спокойном таймере, ему кадры экрана не нужны
     function _b(i) { const b = balls[i]; return Qt.vector4d(b.x, b.r, b.z, b.r); }
     property vector4d p0
     property vector4d p1
@@ -63,7 +73,6 @@ Item {
     // Пять мест общие: у «Шаров» это шары, у «Игл» след мыши
     function _lay() { if (scene === "pins") _trail(0); else { p0 = _b(0); p1 = _b(1); p2 = _b(2); p3 = _b(3); p4 = _b(4); } }
     Component.onCompleted: _lay()
-    onSceneChanged: _lay()
     // След: каждое звено тянется за прошлым, поэтому за мышью остаётся тающая полоса
     property var tail: [0, 1, 2, 3, 4].map(() => ({ x: 0, y: 0 }))
     property real _rush: 0           // как быстро едет мышь, сглажено
@@ -74,7 +83,7 @@ Item {
             const a = i ? tail[i - 1] : cur, k = near_ < 0.08 ? 1 : Math.min(1, dt * [9, 4.5, 4, 3.5, 3][i]); q.x += (a.x - q.x) * k; q.y += (a.y - q.y) * k; const s = near_ * [1, 0.85, 0.6, 0.3, 0][i] / (1 + 1.2 * _rush);      // на скорости ложбинка мельче, остановились: углубляется
             const p = _pin(q.x, q.y); return Qt.vector4d(p[0], p[1], s, 0);
         });
-        still = near_ > 0.97 && _rush < 0.01 && Math.hypot(tail[4].x - cur.x, tail[4].y - cur.y) < 0.002;
+        still = near_ > 0.97 && _rush < 0.01 && Math.hypot(tail[4].x - cur.x, tail[4].y - cur.y) < 0.002; if (still) stirred = false;
         p0 = out[0]; p1 = out[1]; p2 = out[2]; p3 = out[3]; p4 = out[4];
     }
     property bool still: false       // мышь лежит на месте, след догнал: чаще рисовать незачем
@@ -104,15 +113,17 @@ Item {
         }
         const o = l[1], v = Math.hypot(o.vx, o.vz);      // пятнышко показывает, что красный шар катится
         if (v > 0.0005) { const g = v * dt / o.r, kx = o.vz / v, kz = -o.vx / v, s = spot, cs = Math.cos(g), sn = Math.sin(g), dt_ = (kx * s[0] + kz * s[2]) * (1 - cs); spot = [s[0] * cs - kz * s[1] * sn + kx * dt_, s[1] * cs + (kz * s[0] - kx * s[2]) * sn, s[2] * cs + kx * s[1] * sn + kz * dt_]; }
-        rolling = e > 0.012; p0 = _b(0); p1 = _b(1); p2 = _b(2); p3 = _b(3); p4 = _b(4);
+        rolling = e > 0.012; rushing = e > 0.1; p0 = _b(0); p1 = _b(1); p2 = _b(2); p3 = _b(3); p4 = _b(4);
     }
 
     function step(dt) {
         pace += ((want ? 1 : 0) - pace) * Math.min(1, dt * 2.4); if (!want && pace < 0.01) pace = 0;
         t += dt * pace * (1 + heat * (scene === "pins" ? 0.5 : 1.6));
         _kv += (-46 * kick - 6.2 * _kv) * dt; kick += _kv * dt; if (Math.abs(kick) + Math.abs(_kv) < 0.004) { kick = 0; _kv = 0; }
-        const near = over ? 1 : 0; near_ += (near - near_) * Math.min(1, dt * (near ? 5 : 2.2)); if (!near && near_ < 0.004) near_ = 0;
-        if (over) { const k = near_ < 0.08 ? 1 : Math.min(1, dt * (scene === "pins" ? 4.5 : 8)); cur = Qt.vector2d(cur.x + ((Widgets.cursor.x - width / 2) / height * hand - shift.x - cur.x) * k, cur.y + ((Widgets.cursor.y - height / 2) / height - shift.y - cur.y) * k); }
+        const near = over ? 1 : 0; near_ += (near - near_) * Math.min(1, dt * (near ? 5 : 2.2)); if (!near && near_ < 0.004) near_ = 0; else if (near && near_ > 0.996) near_ = 1;
+        if (over) { const k = near_ < 0.08 ? 1 : Math.min(1, dt * (scene === "pins" ? 4.5 : 8)); const gx = (Widgets.cursor.x - width / 2) / height * hand - shift.x, gy = (Widgets.cursor.y - height / 2) / height - shift.y, there = Math.abs(gx - cur.x) + Math.abs(gy - cur.y) < 0.0004;
+            cur = there ? Qt.vector2d(gx, gy) : Qt.vector2d(cur.x + (gx - cur.x) * k, cur.y + (gy - cur.y) * k); if (scene !== "pins" && there && near_ === 1) stirred = false; }
+        else if (!near_) stirred = false;
         beat = beat < 0.01 ? 0 : beat * Math.exp(-dt * 3.4); pump += (beat * _force - pump) * Math.min(1, dt * 24); if (!beat && pump < 0.002) pump = 0;
         const w = Cava.wave; let loud = 0; if (music) for (let i = 0; i < w.length; i++) loud += w[i] / w.length;
         heat += (Math.min(1, loud * 1.8) - heat) * Math.min(1, dt * 1.2); if (!music && heat < 0.01) heat = 0;
@@ -157,8 +168,8 @@ Item {
     property real _tick: 0
     property real _at: 0
     // Что двигает: спокойную сцену редкий таймер, живую кадры самого экрана, каждый или через один
-    readonly property bool going: run && visible && (want || pace > 0 || lively || over && near_ < 0.98 || rolling && scene === "balls")
-    readonly property bool quick: lively || rolling
+    readonly property bool going: run && visible && (want || pace > 0 || lively || rolling && scene === "balls")
+    readonly property bool quick: lively || rushing && scene === "balls"
     property real _sum: 0
     property int _n: 0
     FrameAnimation {
@@ -184,11 +195,8 @@ Item {
     readonly property int count: Math.max(2, Settings.v.bar_wsCount)
     Spring { id: slide; kind: Motion.gentle; eps: 0.05; to: root.drift && root.ws?.id > 0 ? -(Math.min(root.count, root.ws.id) - 1 - (root.count - 1) / 2) / (root.count - 1) * 2 * root.spare : root.drift ? value : 0; Component.onCompleted: jump(to) }
 
-    ShaderEffect {
-        id: fx
-        anchors.fill: parent; anchors.margins: -root.spare
-        transform: [Scale { origin.x: fx.width / 2; xScale: root.hand }, Translate { x: HyprConf.deskVert ? 0 : root.from.slid; y: HyprConf.deskVert ? root.from.slid : 0 }]
-        property var wave: tex
+    // Всё, что шейдерам нужно знать о сцене
+    component Look: ShaderEffect {
         property vector2d res: Qt.vector2d(width * (root.Window.window?.devicePixelRatio ?? 1), height * (root.Window.window?.devicePixelRatio ?? 1))
         property real t: root.from.t
         property real square: root.pal?.square ?? 1 - Theme.dots.round
@@ -220,6 +228,25 @@ Item {
         property vector4d spot: root.from.mark
         property real aa: root.scene === "eclipse" ? 1 : 2      // края короны и так мягкие
         property vector2d shift: root.shift
+    }
+    // Высоты игл считаются раз в кадр в крошечную картинку, а не заново в каждой точке экрана
+    Loader {
+        id: map
+        active: root.scene === "pins"; width: 64; height: 64
+        sourceComponent: Item {
+            property alias tex: heights
+            Look { id: tops; anchors.fill: parent; res: fx.res; fragmentShader: Qt.resolvedUrl("../../ui/shaders/scene_pinmap.frag.qsb") }
+            ShaderEffectSource { id: heights; sourceItem: tops; visible: false; hideSource: true; smooth: false; textureSize: Qt.size(64, 64) }
+        }
+    }
+    Look {
+        id: fx
+        anchors.fill: parent; anchors.margins: -root.spare
+        transform: [Scale { origin.x: fx.width / 2; xScale: root.hand }, Translate { x: HyprConf.deskVert ? 0 : root.from.slid; y: HyprConf.deskVert ? root.from.slid : 0 }]
+        property var wave: tex
+        property var pinmap: map.item?.tex ?? null
+        // Места ломтей одни на весь кадр: их считает вершинный шейдер, а не каждая точка экрана. Лишний такой шейдер стоит 5 МБ памяти, поэтому только тут
+        vertexShader: root.scene === "slice" ? Qt.resolvedUrl("../../ui/shaders/scene_slice.vert.qsb") : ""
         fragmentShader: Qt.resolvedUrl("../../ui/shaders/scene_" + root.scene + ".frag.qsb")
     }
 }

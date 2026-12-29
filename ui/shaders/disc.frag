@@ -15,10 +15,14 @@ layout(std140, binding = 0) uniform buf {
     float square;
     vec4 ink;
     vec4 accent;
+    vec4 frame;       // карточка вокруг: где её угол и размер, px
+    float corner;     // её скругление, меньше нуля: не обрезать
 };
 layout(binding = 1) uniform sampler2D cover;
 const float TAU = 6.28318531;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// Скруглённый край карточки: рисунок обрезает себя сам, чужая рамка с обрезкой рисовала бы по два кадра вместо одного
+float card(vec2 p, vec2 s, float r) { vec2 q = abs(p - s * 0.5) - s * 0.5 + r; return clamp(0.5 - (length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r), 0.0, 1.0); }
 void main() {
     vec2 p = (qt_TexCoord0 - 0.5) * side;
     float last = floor(side * 0.5 / pitch - 0.5), ring = floor(length(p) / pitch + 0.5);
@@ -42,5 +46,6 @@ void main() {
     }
     v = clamp(v, 0.0, 1.0);
     float r = pitch * 0.5 * mix(0.34, 0.86, v), al = (1.0 - smoothstep(r - 0.6, r + 0.6, d)) * mix(0.42, 1.0, v) * qt_Opacity;
+    if (corner >= 0.0) al *= card(qt_TexCoord0 * side - frame.xy, frame.zw, corner);
     fragColor = vec4(col * al, al);
 }

@@ -18,6 +18,7 @@ Item {
     property color accentColor: Theme.accent
     property bool showOff: true
     property bool drawn: true        // рисовать точки
+    property bool paced: false       // кадры гонит музыка: переход идёт в её ритме, см. Pace
     property bool touch: false       // точки расступаются от курсора
     readonly property alias pointer: hov
     implicitWidth: cols * cell
@@ -51,17 +52,20 @@ Item {
         // Тот же кадр: анимировать нечего
         if (_next.length === n) { let i = 0; while (i < n && f[i] === _next[i]) i++; if (i === n) return; }
         const ms = Motion.ms(duration);
-        if (_next.length !== n || ms <= 0) { _prev = f; _next = f; progress = 1; b.requestPaint(); return; }
+        if (_next.length !== n || ms <= 0) { _prev = f; _next = f; progress = 1; beat.stop(); b.requestPaint(); return; }
         const p = new Array(n);
         for (let i = 0; i < n; i++) p[i] = progress < 1 ? _now(i) : _next[i];
         _prev = p; _next = f; progress = 0;
         a.requestPaint(); b.requestPaint();
-        run.restart();
+        if (paced) { run.stop(); _way = 0; beat.start(); } else { beat.stop(); run.restart(); }
     }
     onFrameChanged: push(frame)
     onColsChanged: _order = []
     onRowsChanged: _order = []
     NumberAnimation { id: run; target: root; property: "progress"; from: 0; to: 1; duration: Motion.ms(root.duration) }
+
+    property real _way: 1
+    Pace { id: beat; onStep: dt => { root._way = Math.min(1, root._way + dt * 1000 / Math.max(1, Motion.ms(root.duration))); root.progress = root._way; if (root._way >= 1) stop(); } }
 
     component Cells: Canvas {
         property var values: []

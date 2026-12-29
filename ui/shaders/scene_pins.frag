@@ -2,18 +2,9 @@
 #extension GL_GOOGLE_include_directive : require
 // Иглы: поле стержней с плоскими шляпками. По ним идёт рельеф, под мышью вмятина, под музыку от красной расходятся мягкие волны
 #include "scene.glsl"
-const float P = .205, R = .083, TOP = .84;
-const vec2 HOT = vec2(6., -2.);
-float high(vec2 id) {
-    vec2 c = id * P; float h = .30 + .10 + .15 * sin(c.x * 1.05 - c.y * .55 + t * .11 + 1.7 * sin(c.y * .9 - t * .09 + .6)) + .17 * sin(c.x * 1.25 + c.y * .7 - t * .42) + .07 * sin(c.y * 2.6 - c.x * .8 + t * .31);
-    h = .40 + (h - .40) * (1. - .4 * m0.x);      // под музыку место отдаём её волнам, иначе вершины упираются в потолок
-    // След мыши: одна ложбинка вдоль пяти звеньев, а не пять вмятин. Отдельные вмятины на скорости разъезжались, и игла прыгала под каждой
-    if (near_ > .004) { float dip = 0.; for (int i = 0; i < 4; i++) { vec4 a = i == 0 ? b0 : i == 1 ? b1 : i == 2 ? b2 : b3, b = i == 0 ? b1 : i == 1 ? b2 : i == 2 ? b3 : b4; vec2 e = b.xy - a.xy, o = c - a.xy; float k = clamp(dot(o, e) / max(dot(e, e), 1e-6), 0., 1.); o -= e * k; float q = dot(o, o); if (q < .9) dip = max(dip, mix(a.z, b.z, k) * exp(-q * 5.5)); } h -= dip * .5; }
-    h += kick * .55 * sin(c.x * 1.35 + .6);
-    // Музыка: из громкости берём только размах, сами волны едут ровно. Поэтому ни удар, ни смена полосы не дёргают иглы
-    vec3 m = m0.xyz; if (m.x + m.y + m.z > .003) { float q = length(c - HOT * P); h += m.x * .38 * sin(q * 2.1 - m0.w) * smoothstep(0., .5, q) / (1. + q * .22) + m.y * .18 * sin(c.x * 1.9 + c.y * 1.3 + m0.w) + m.z * .06 * sin(c.x * 3.1 - c.y * 2.7 - m0.w * 2.); }
-    if (id == HOT) h = max(h + .20, .62); return clamp(h, .02, TOP);
-}
+#include "pins.glsl"
+layout(binding = 2) uniform sampler2D pinmap;
+float high(vec2 id) { vec2 q = id + AT; if (min(q.x, q.y) < 0. || max(q.x, q.y) > 63.) return tall(id); vec2 v = texture(pinmap, (q + .5) / 64.).rg; return v.r + v.g / 255.; }
 vec3 shade(vec2 uv) {
     vec3 bg = lin(base), hot = lin(accent); vec3 ro = vec3(-1.15, 3.55, -3.0), at = vec3(.55, .2, .62), f = normalize(at - ro), r = normalize(cross(vec3(0, 1, 0), f)), u = cross(f, r), rd = normalize(uv.x * r - uv.y * u + 1.72 * f);
     vec3 l = normalize(vec3(.62, .62, .48)); float t0 = (TOP + .02 - ro.y) / rd.y;      // чуть выше самых высоких, иначе по их шляпкам рябь
@@ -39,5 +30,5 @@ vec3 shade(vec2 uv) {
         if (nx.x < nx.y) { go = nx.x; nx.x += dl.x; id.x += st.x; } else { go = nx.y; nx.y += dl.y; id.y += st.y; }
     }
     vec3 w = ro + rd * T; vec2 far = uv + shift * .6 - vec2(.52, .16); float pool = exp(-dot(far * vec2(1.35, 1.75), far * vec2(1.35, 1.75)));      // круг света, дальше темнота
-    return mix(mix(bg * .5 + .0006, col, clamp(pool * 1.25 + .018, 0., 1.)), mix(bg * 1.02, col, clamp(.12 + pool * 1.15, 0., 1.)), lamp);
+    dim = mix(pool, 1., lamp); return mix(mix(bg * .5 + .0006, col, clamp(pool * 1.25 + .018, 0., 1.)), mix(bg * 1.02, col, clamp(.12 + pool * 1.15, 0., 1.)), lamp);
 }

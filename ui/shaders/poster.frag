@@ -18,11 +18,14 @@ layout(std140, binding = 0) uniform buf {
     vec2 px;
     vec2 cursor;
     vec4 ink;
+    float corner;     // скругление карточки
 };
 layout(binding = 1) uniform sampler2D cover;
 // Картинка заполняет всю площадь, лишнее обрезано поровну
 vec2 fit(vec2 p) { vec2 uv = p / px - 0.5; float a = px.x / px.y; if (a > aspect) uv.y *= aspect / a; else uv.x *= a / aspect; return clamp(uv + 0.5, 0.0, 1.0); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// Скруглённый край карточки: рисунок обрезает себя сам, чужая рамка с обрезкой рисовала бы по два кадра вместо одного
+float card(vec2 p, vec2 s, float r) { vec2 q = abs(p - s * 0.5) - s * 0.5 + r; return clamp(0.5 - (length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r), 0.0, 1.0); }
 void main() {
     vec2 p = qt_TexCoord0 * px, n = floor(px / pitch), o = (px - n * pitch) * 0.5, cell = clamp(floor((p - o) / pitch), vec2(0.0), n - 1.0), c = o + (cell + 0.5) * pitch;
     float open = push * (1.0 - smoothstep(reach * 0.45, reach, distance(c, cursor)));
@@ -38,6 +41,6 @@ void main() {
     float r = pitch * 0.5 * mix(mix(0.22, big, v), 1.5, open), sq = mix(square, 1.0, open);
     vec2 q = p - c; float d = mix(length(q), max(abs(q.x), abs(q.y)), sq);
     vec3 col = mix(ink.rgb, mix(mix(ink.rgb, a / hi, 0.72), b, open), art);
-    float al = (1.0 - smoothstep(r - 0.6, r + 0.6, d)) * mix(mix(0.40, 1.0, v), 1.0, open) * fade * qt_Opacity;
+    float al = (1.0 - smoothstep(r - 0.6, r + 0.6, d)) * mix(mix(0.40, 1.0, v), 1.0, open) * fade * card(p, px, corner) * qt_Opacity;
     fragColor = vec4(col * al, al);
 }

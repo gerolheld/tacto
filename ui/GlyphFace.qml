@@ -13,7 +13,7 @@ DotGrid {
     property string flash: ""
     property bool live: true
     readonly property string now: face !== "auto" ? face : flash ? flash : Countdown.running || Countdown.done ? "timer" : "pet"
-    circle: true; cols: 25; rows: 25; cell: Math.min(width, height) / 25
+    paced: dance; circle: true; cols: 25; rows: 25; cell: Math.min(width, height) / 25
     duration: now === "pet" ? Motion.fastMs : now === "music" ? 0 : Motion.normalMs   // полосы и так идут кадр за кадром
     // Точка: смотрит за курсором, моргает, танцует под музыку, устаёт к ночи и спит, когда за компьютером никого
     property bool alive: true

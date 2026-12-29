@@ -10,6 +10,10 @@ own() { for p in $(pgrep -x 'quickshell|qs'); do { tr '\0' '\n' < /proc/$p/envir
 # Движок обоев песочницы переживает оболочку и держит имя на шине. Узнаём свой по пути, живой лежит в другом месте
 wall() { for p in $(pgrep -x waywallen); do tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | grep -q "^[^ ]*$B/config/engine/" && kill $p; done; }
 stop() { wall; for p in $(own); do kill $p 2>/dev/null; done; for i in 1 2 3 4 5 6 7 8 9 10; do [ -z "$(own)" ] && return; sleep 0.1; done; }
+# Всё, что запустили внутри песочницы (mpv, kitty, поддельные серверы), узнаём по той же папке. Себя и тех, кто нас вызвал, не трогаем
+kids() { local up=" " q=$$ e; while [ "${q:-0}" -gt 1 ]; do up="$up$q "; q=$(awk '/^PPid:/{print $2}' /proc/$q/status 2>/dev/null); done
+  for e in /proc/[0-9]*; do case "$up" in *" ${e#/proc/} "*) continue;; esac; grep -qzxF "TACTO_CONFIG_DIR=$B/config" "$e/environ" 2>/dev/null && echo "${e#/proc/}"; done; }
+sweep() { local p i; for p in $(kids); do kill $p 2>/dev/null; done; for i in 1 2 3 4 5 6 7 8 9 10; do [ -z "$(kids)" ] && return; sleep 0.1; done; for p in $(kids); do kill -9 $p 2>/dev/null; done; }
 c="$1"; shift
 case "$c" in
   up) mkdir -p "$B"
@@ -50,5 +54,5 @@ case "$c" in
   pid) own | tail -1;;
   down) stop; P="$B/state/hyprland.pid"; pid=$(cat "$P" 2>/dev/null)
         # только свой процесс: номер записан при запуске, а команда сверяется
-        if [ -n "$pid" ] && tr '\0' ' ' < /proc/$pid/cmdline 2>/dev/null | grep -q 'hypr/nested.lua'; then kill "$pid"; rm -f "$P"; echo ok; else echo "песочница не запущена"; fi;;
+        if [ -n "$pid" ] && tr '\0' ' ' < /proc/$pid/cmdline 2>/dev/null | grep -q 'hypr/nested.lua'; then kill "$pid"; rm -f "$P"; sweep; echo ok; else sweep; echo "песочница не запущена"; fi;;
 esac

@@ -1,6 +1,13 @@
 #version 440
 // Срез: шар из ломтей, цвета расходятся по краям. Ломти ездят, под курсором сходятся, при сбое рвутся
 layout(location = 0) in vec2 qt_TexCoord0;
+layout(location = 1) in vec4 s0;
+layout(location = 2) in vec4 s1;
+layout(location = 3) in vec4 s2;
+layout(location = 4) in vec4 s3;
+layout(location = 5) in vec4 s4;
+layout(location = 6) in vec4 s5;
+layout(location = 7) in vec4 s6;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
@@ -33,21 +40,20 @@ float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); r
 float dotd(vec2 f) { return mix(length(f), max(abs(f.x), abs(f.y)) * 1.08, square); }
 
 const float HH = .205, HF = .0905, RR = 1.12;
-vec2 slot(int i) {   // куда уехал ломоть
-    float k = float(i), a = h1(k * 2.7 + 4.), b = h1(k * 5.3 + 1.), v = t * (.10 + .09 * h1(k + 9.));
-    float x = (a - .5) * 1.05 * step(.42, b) * (.62 + .38 * sin(v + k * 1.9)) + .035 * sin(v * 1.7 + k); float z = (b - .5) * .25;
-    float y = k * HH, heal = near_ * exp(-pow((-y / 3.09 + .013 - cur.y) * 7., 2.)); x *= 1. - heal; z *= 1. - heal;
-    x += kick * (.18 + .5 * h1(k + 31.)) * (h1(k + 5.) > .5 ? 1. : -.6) + pump * .10 * (h1(k * 3.1) - .5);
-    x += snap * (h1(k * 7.7 + seed) - .5) * 1.5 * step(.45, h1(k * 3.3 + seed * 1.7)); return vec2(x, z);
-}
+vec4 pair(int k) { return k == 0 ? s0 : k == 1 ? s1 : k == 2 ? s2 : k == 3 ? s3 : k == 4 ? s4 : k == 5 ? s5 : s6; }
+vec2 slot(int i) { int k = i + 6; vec4 v = pair(k / 2); return k % 2 == 0 ? v.xy : v.zw; }
+float edge = 9.;     // сколько точек экрана до ближайшего края: сглаживаем только края
+float soft = .866;   // строки экрана: столько оставляло от них сглаживание всего кадра
+void rim(float f, bool on) { float w = fwidth(f); if (on) edge = min(edge, abs(f) / max(w, 1e-6)); }
 vec3 shade(vec2 uv) {
     vec3 A = lin(splitA), B = lin(splitB), bg0 = lin(base), dark = mix(lin(base) * .9, mix(A, B, .5) * .20 + .02, lamp);
     vec3 ro = vec3(-1.05, .55, -5.4), f = normalize(vec3(-1.05, .02, 0.) - ro), r = normalize(cross(vec3(0, 1, 0), f)), u = cross(f, r), rd = normalize(uv.x * r - uv.y * u + 1.75 * f); if (abs(rd.y) < 1e-4) rd.y = 1e-4;
     vec2 q = uv - vec2(.36, .0); float hz = exp(-3. * dot(q, q)); vec3 bg = bg0 + (A * smoothstep(.45, -.55, q.x) + B * smoothstep(-.45, .55, q.x)) * hz * mix(.030, .10, lamp);
     float T = 1e3; int id = -9; bool cap = false;
     for (int i = -5; i <= 5; i++) {
-        vec2 o = slot(i); vec3 e = ro - vec3(o.x, 0., o.y); float b = dot(e, rd), h = b * b - dot(e, e) + RR * RR; if (h < 0.) continue; h = sqrt(h);
-        float y = float(i) * HH, t0 = (y - HF - ro.y) / rd.y, t1 = (y + HF - ro.y) / rd.y, en = max(-b - h, min(t0, t1)), ex = min(-b + h, max(t0, t1)); if (en < ex && en < T) { T = en; id = i; cap = en > -b - h; }
+        vec2 o = slot(i); vec3 e = ro - vec3(o.x, 0., o.y); float b = dot(e, rd), hh = b * b - dot(e, e) + RR * RR, h = sqrt(max(hh, 0.));
+        float y = float(i) * HH, t0 = (y - HF - ro.y) / rd.y, t1 = (y + HF - ro.y) / rd.y, lo = min(t0, t1), en = max(-b - h, lo), ex = min(-b + h, max(t0, t1));
+        rim(hh, true); rim(-b - h - lo, hh > 0.); rim(ex - en, hh > 0.); if (hh > 0. && en < ex && en < T) { T = en; id = i; cap = en > -b - h; }
     }
     vec3 col = bg;
     if (id > -9) {
@@ -61,12 +67,16 @@ vec3 shade(vec2 uv) {
         }
         col += (cap ? 0. : 1.) * smoothstep(.010, .0, HF - abs(p.y - y)) * .10 * (A + B) * ao;
     }
-    if (snap > .01) for (int i = 0; i < 9; i++) { float k = float(i) + seed * 3.; vec2 b = vec2(.36 + (h1(k * 1.3) - .5) * 1.3, (h1(k * 2.9) - .5) * .8), z = vec2(.02 + .16 * pow(h1(k * 5.), 2.), .002 + .010 * h1(k * 6.)), d = abs(uv - b) - z; if (max(d.x, d.y) < 0.) col = mix(col, h1(k * 9.) > .5 ? A : B, .75 * snap); }
-    return col * (1. - .055 * (1. - lamp) * (.5 + .5 * sin(uv.y * res.y * 2.0944)));
+    if (snap > .01) for (int i = 0; i < 9; i++) { float k = float(i) + seed * 3.; vec2 b = vec2(.36 + (h1(k * 1.3) - .5) * 1.3, (h1(k * 2.9) - .5) * .8), z = vec2(.02 + .16 * pow(h1(k * 5.), 2.), .002 + .010 * h1(k * 6.)), d = abs(uv - b) - z; float m = max(d.x, d.y); if (abs(m) * res.y < 1.) edge = 0.; if (m < 0.) col = mix(col, h1(k * 9.) > .5 ? A : B, .75 * snap); }
+    return col * (1. - .055 * soft * (1. - lamp) * (.5 + .5 * sin(uv.y * res.y * 2.0944)));
 }
 void main() {
-    vec2 px = qt_TexCoord0 * res; vec3 s = vec3(0.); int n = int(aa + .5);
-    for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) s += pow(clamp(shade((px + (vec2(i, j) + .5) / float(n) - .5 - .5 * res) / res.y - shift), 0., 1.), vec3(1. / 2.2));
-    s /= float(n * n); s += (h2(px + .5) + h2(px + 71.7) - 1.) / 255.;     // шум прячет ступени на плавных переходах
+    vec2 px = qt_TexCoord0 * res; vec3 s = pow(clamp(shade((px - .5 * res) / res.y - shift), 0., 1.), vec3(1. / 2.2));
+    // Край: к середине добавляем ещё три отсчёта вокруг неё, сама середина уже посчитана
+    if (aa > 1.5 && edge < 1.) { soft = 1.;
+        for (int i = 0; i < 3; i++) s += pow(clamp(shade((px + (i == 0 ? vec2(-.375, -.125) : i == 1 ? vec2(.125, -.375) : vec2(.25, .375)) - .5 * res) / res.y - shift), 0., 1.), vec3(1. / 2.2));
+        s /= 4.;
+    }
+    s += (h2(px + .5) + h2(px + 71.7) - 1.) / 255.;     // шум прячет ступени на плавных переходах
     fragColor = vec4(s, 1.) * qt_Opacity;
 }

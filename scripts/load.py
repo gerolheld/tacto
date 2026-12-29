@@ -101,19 +101,28 @@ class Eye:
         return {"apps": list(keep.values()), "vram": vram, "read": max(0, io[0]), "write": max(0, io[1])}
 
 def gpu(gap):
-    """Самый занятый блок карты: сумма тактов всех программ к тактам карты. Список открытых карт обновляется раз в пять взглядов."""
-    fds, old, n, at = [], {}, 0, time.monotonic()
+    """Самый занятый блок карты: сумма тактов всех программ к тактам карты. Список открытых карт обновляется раз в пять взглядов.
+    Один и тот же клиент карты открыт у программы по нескольку раз, читаем его однажды: чтение здесь самое дорогое."""
+    fds, old, n, at, idle, scan = [], {}, 0, time.monotonic(), {}, 0
     while True:
         if n % 5 == 0:
-            fds = []
+            fds, ids, here = [], set(), set(); scan += 1
             for pid in filter(str.isdigit, os.listdir("/proc")):
-                if owner(pid) != ME: continue
+                # Программа трижды подряд была без карты: дальше заглядываем к ней в десять раз реже
+                here.add(pid)
+                if idle.get(pid, 0) >= 3 and (scan + int(pid)) % 10: continue
+                if owner(pid) != ME: idle[pid] = 3; continue
                 try: l = os.listdir(f"/proc/{pid}/fd")
                 except OSError: continue
+                got = False
                 for fd in l:
                     try:
-                        if os.readlink(f"/proc/{pid}/fd/{fd}").startswith("/dev/dri/"): fds.append(f"/proc/{pid}/fdinfo/{fd}")
-                    except OSError: pass
+                        if not os.readlink(f"/proc/{pid}/fd/{fd}").startswith("/dev/dri/"): continue
+                    except OSError: continue
+                    got = True; p = f"/proc/{pid}/fdinfo/{fd}"; t = read(p); c = re.search(r"drm-client-id:\s*(\d+)", t); card = re.search(r"drm-pdev:\s*(\S+)", t)
+                    if c and (k := (card[1] if card else "", c[1])) not in ids: ids.add(k); fds.append(p)
+                idle[pid] = 0 if got else idle.get(pid, 0) + 1
+            idle = {p: v for p, v in idle.items() if p in here}
         n += 1; now = time.monotonic(); dt = max(.001, now - at); at = now; new, use = {}, {}
         for p in fds:
             t = read(p); c = re.search(r"drm-client-id:\s*(\d+)", t)
