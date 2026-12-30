@@ -25,7 +25,7 @@ def t_2():
     a, b = mid(6, 1, 2, 2); M("click", a, b, "wait", 300, "key", "delete", "wait", 400); ok("запертый остался", len(lay()), 2); M("click", x, y, "wait", 300, "key", "delete", "wait", 400); ok("обычный удалился", [w["type"] for w in lay()], ["calendar"]); edit(False); reset()
 def t_3():
     "3. Настройки: Esc в поле, свои игры, дата у стрелок"
-    page("perf"); own = [t for t in texts() if t.lower() == "tacto"]; ok("в «Своих играх» нет самого tacto", own, [])
+    page("pause"); own = [t for t in texts() if t.lower() == "tacto"]; ok("в «Своих играх» нет самого tacto", own, [])
     page("keys"); f = [t for t in seen("settings", "QQuickTextInput") if t["x"] > 320 and 0 < t["y"] < 760]; assert f, "нет поля"; f = f[0]; M("click", page.at[0] + f["x"] + 10, page.at[1] + f["y"] + f["h"] / 2, "wait", 300, "key", "esc", "wait", 700); ok("Esc из поля не закрыл настройки", any(w["class"] == "tacto" for w in wins())); M("key", "esc", "wait", 900); ok("второй закрыл", any(w["class"] == "tacto" for w in wins()), False)
 def t_4():
     "4. Погода и сеть в одну ячейку"

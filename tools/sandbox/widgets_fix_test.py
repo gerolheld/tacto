@@ -47,7 +47,7 @@ def t_10():
         for mode, pic in (("light", "тёмная"), ("dark", "светлая"), ("light", "светлая")):
             for st in ("nothing", "clay") if pic != "светлая" or mode == "dark" else ("nothing",):
                 I("set", "look.style", st); I("set", "look.mode", mode); I("set", "wall.path", pics[pic]); I("set", "wall.kind", "image"); put(("clock", 3, 2, 4, 2, {"mat": "air"})); M("move", 60, 900); time.sleep(1.4)
-                d = next((t for t in seen("desk") if re.search(r"(день|ник|рг|ца|та|ье),? ", t["t"])), None)
+                d = next((t for t in seen("desk") if re.search(r"(день|ник|рг|да|ца|та|ье),? ", t["t"])), None)
                 if not d: ok(f"{st} {mode}: дата есть", False); continue
                 w = d["cw"]; x = d["x"] + (d["w"] - w) / 2; r = subprocess.run(["magick", grab("дата"), "-crop", f"{w:.0f}x{d['h']:.0f}+{x:.0f}+{d['y']:.0f}", "+repage", "-depth", "8", "txt:-"], capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
                 l = sorted(lum(c) for c in re.findall(r"#[0-9A-F]{6}", r)); lo, hi = (l[len(l) // 100], l[len(l) // 2]) if mode == "light" else (l[len(l) // 2], l[-len(l) // 100]); k = (hi + .05) / (lo + .05); ok(f"{st}, тема {mode}, картинка {pic}: контраст {k:.1f}", k >= 4)

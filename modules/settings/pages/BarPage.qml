@@ -6,8 +6,8 @@ import ".."
 
 Column {
     id: root
+    property string sub: "look"
     property string sel: "clock"
-    readonly property var first: ["Облик", "Место", "Автоскрытие"]
     readonly property var cur: Bars.get(sel) ?? ({})
     readonly property var def: Bars.defs[sel] ?? ({})
     readonly property bool boxes: Settings.v.bar_look === "drawers"
@@ -15,7 +15,7 @@ Column {
     readonly property var spots: Place.dial ? [["start", L.t("Середина")], ["center", L.t("Внутреннее кольцо")], ["end", L.t("Внешнее кольцо")]] : [["start", L.t("В начале")], ["center", L.t("В центре")], ["end", L.t("В конце")]]
     width: parent ? parent.width : 600; spacing: Theme.l
     Group {
-        order: 0; pad: Theme.m
+        visible: root.sub === "look"; order: 0; pad: Theme.m
         Item {
             width: parent.width; height: 44
             Txt { anchors.verticalCenter: parent.verticalCenter; width: parent.width - go.width - Theme.m; text: root.boxes ? L.t("Ящики переставляются мышью прямо на экране. Сюда же ведёт правая кнопка по панели") : L.t("Панель и модули переставляются мышью прямо на экране. Сюда же ведёт правая кнопка по панели"); dim: true; wrapMode: Text.Wrap }
@@ -26,9 +26,8 @@ Column {
             Repeater { model: Bars.builtin.concat(Bars.sets); Btn { required property var modelData; text: L.t(modelData.n); size: 34; onClicked: Bars.use(modelData.n) } }
         }
     }
-    AutoPage { page: "bar"; base: 1; only: root.first }
     Group {
-        title: root.boxes ? L.t("Ящики: потяни, чтобы переставить") : L.t("Модули: потяни, чтобы переставить"); order: 1; pad: Theme.s
+        visible: root.sub === "mods"; objectName: "row:bar.parts"; title: root.boxes ? L.t("Ящики: потяни, чтобы переставить") : L.t("Модули: потяни, чтобы переставить"); order: 1; pad: Theme.s
         Reorder {
             width: parent.width; items: Bars.rows; onChanged: l => Bars.putRows(l)
             heads: ({ "#start": root.spots[0][1], "#center": root.spots[1][1], "#end": root.spots[2][1] })
@@ -36,10 +35,12 @@ Column {
             icons: { const o = {}; Bars.ids.forEach(i => o[i] = Bars.defs[i].i); return o; }
         }
     }
-    AutoPage { page: "bar"; base: 4; skip: root.first }
+    AutoPage { page: "bar"; sub: root.sub; base: 2 }
     // Лежит под «Дополнительно»
-    readonly property string moreNote: boxes ? L.t("Один ящик") : L.t("Один модуль")
-    readonly property Component more: Component {
+    readonly property string moreNote: sub !== "mods" ? "" : boxes ? L.t("Один ящик") : L.t("Один модуль")
+    readonly property Component more: sub === "mods" ? one : null
+    Component {
+        id: one
         Column {
             spacing: Theme.l
             Group {

@@ -62,7 +62,7 @@ Singleton {
         _apply(key, def(key));
         save.restart();
     }
-    function resetPage(page) { Schema.items.filter(i => i.p === page && isUser(i.k)).forEach(i => reset(i.k)); }
+    function resetKeys(keys) { keys.filter(k => isUser(k)).forEach(k => reset(k)); }
     function resetAll() { Object.keys(Object.assign({}, _refused, user)).forEach(k => reset(k)); }
     function toggle(key) { set(key, !value(key)); }
 

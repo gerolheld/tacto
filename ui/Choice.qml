@@ -15,6 +15,8 @@ Item {
     readonly property real need: { let w = 6; for (let i = 0; i < rep.count; i++) w += rep.itemAt(i)?.implicitWidth ?? 0; return w; }
     readonly property real most: fill ? width : room
     readonly property bool packed: most > 0 && need > most
+    // Растянутые кнопки равны, пока самая длинная влезает в свою долю. Иначе свободное место делится поровну, и подписи не налезают
+    readonly property real widest: { let w = 0; for (let i = 0; i < rep.count; i++) w = Math.max(w, rep.itemAt(i)?.implicitWidth ?? 0); return w; }
     implicitHeight: packed ? row.height + 6 : thick
     implicitWidth: packed ? most : need
     activeFocusOnTab: enabled && visible
@@ -51,7 +53,7 @@ Item {
                 readonly property bool on: index === root.current
                 height: root.thick - 6
                 implicitWidth: inner.implicitWidth + 26
-                width: root.fill && !root.packed ? (root.width - 6) / root.options.length : implicitWidth
+                width: !root.fill || root.packed ? implicitWidth : root.widest * root.options.length <= root.width - 6 ? (root.width - 6) / root.options.length : implicitWidth + (root.width - root.need) / root.options.length
                 color: Theme.clear; hoverColor: on ? Theme.clear : Theme.alpha(Theme.text, 0.06); downColor: hoverColor
                 radius: Theme.pill(height)
                 focusable: false; ripple: !on

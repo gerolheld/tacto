@@ -9,10 +9,11 @@ Column {
     property bool mini: false
     property bool mine: false        // показать и свои сохранённые
     property var lit: null           // что под мышью: стиль или его вид
+    property bool titled: true       // подпись «Стиль» сверху: на вкладке «Стиль» она лишняя
     readonly property var now: Presets.families.find(f => f.id === Presets.style) ?? null
     readonly property string tip: lit ? lit.name + ": " + lit.about : now ? (now.kinds.find(k => k.id === Presets.kind) ?? now).name + ": " + (now.kinds.find(k => k.id === Presets.kind) ?? now).about : ""
     spacing: 12       // здесь размеры не из темы: со сменой стиля карточки и кружки остаются под мышью
-    Txt { text: L.t("Стиль"); dim: true; leftPadding: Theme.s; height: 18; font.pixelSize: Theme.tS }
+    Txt { visible: root.titled; text: L.t("Стиль"); dim: true; leftPadding: Theme.s; height: 18; font.pixelSize: Theme.tS }
     Grid {
         id: grid
         readonly property int least: root.mini ? 160 : 210

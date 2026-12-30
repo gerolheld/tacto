@@ -11,6 +11,7 @@ Singleton {
     property bool settings: false
     property string settingsPage: "home"
     property string settingsKey: ""  // подсветить строку, «@имя» это часть раздела
+    property string settingsSub: ""  // вкладка открытой части, пусто: первая
     property bool settingsHere: true // окно настроек на том столе, где сейчас человек. Пишет само окно
     signal summon()                  // настройки уже открыты, но их позвали снова: пусть придут
     property bool showcase: false
@@ -32,6 +33,13 @@ Singleton {
     function open(name, m) { overview = false; mode = m || ""; if (name === "game") Perf.guest = true; if (panel !== name) Sfx.play("open"); panel = name; }
     function close(name) { if (!name || panel === name) panel = ""; }
     function toggle(name, m) { if (panel === name) close(); else open(name, m); }
-    function openSettings(page, key) { overview = false; const to = Schema.place(page || settingsPage); settingsKey = ""; settingsPage = to.page; settingsKey = key || to.key; if (settings) summon(); else { settingsHere = true; settings = true; } panel = ""; }
+    // Без имени окно открывается там же, где его оставили
+    function openSettings(page, key) { overview = false; if (page || key) seek(page || settingsPage, key); if (settings) summon(); else { settingsHere = true; settings = true; } panel = ""; }
+    // Встать на часть по имени (прежнему тоже) или на строку настройки
+    function seek(name, key) {
+        const to = Schema.locate(name, key);
+        settingsKey = ""; settingsSub = to.tab;
+        settingsPage = to.page; settingsKey = to.key;
+    }
     function toggleSettings() { if (settings && settingsHere) settings = false; else openSettings(); }
 }

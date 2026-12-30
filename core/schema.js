@@ -3,85 +3,143 @@
 // Единая схема настроек. Из неё строятся страницы, поиск, проверка значений и сброс.
 // k ключ, t тип, d значение по умолчанию, min/max/step границы, o варианты,
 // p раздел, g группа, n подпись, h пояснение, c цена (1 низкая, 2 средняя, 3 высокая),
-// old только для прежних обликов панели, у ящиков строки нет; adv лежит внизу страницы под «Дополнительно»; s ключ стиля, из которого берётся значение по умолчанию, u единица, kw слова для поиска, hid не показывать строкой.
+// keep личное: «Сбросить» на странице не трогает; old только для прежних обликов панели, у ящиков строки нет; adv лежит внизу страницы под «Дополнительно»; s ключ стиля, из которого берётся значение по умолчанию, u единица, kw слова для поиска, hid не показывать строкой.
 
 // Версия файла настроек. Поднимается вместе с записью в was (внизу файла).
 var VERSION = 4;
 
-// Разделы окна настроек. gr группа в списке слева, kw слова для поиска.
-var groups = [["", ""], ["view", "Вид"], ["desk", "Рабочий стол"], ["dev", "Устройства"], ["work", "Работа"], ["sys", "Система"]];
-var pages = [
-    { id: "home", gr: "", n: "Главное", i: "home", h: "То, что меняют чаще всего", kw: "часто основное" },
-    { id: "look", gr: "view", n: "Внешний вид", i: "brush", h: "Стиль, тема, акцент, шрифты" },
-    { id: "wall", gr: "view", n: "Обои", i: "image", h: "Фоны tacto, картинки и Wallpaper Engine" },
-    { id: "windows", gr: "view", n: "Окна", i: "window", h: "Отступы, рамки, раскладка" },
-    { id: "motion", gr: "view", n: "Анимации и звуки", i: "motion", h: "Скорость, нажатие, щелчки", kw: "тактильность пружина звуки интерфейса" },
-    { id: "bar", gr: "desk", n: "Панель", i: "sidebar", h: "Место, облик, модули" },
-    { id: "island", gr: "desk", n: "Островок", i: "pin", h: "Музыка и события сверху" },
-    { id: "dock", gr: "desk", n: "Док", i: "apps", h: "Программы снизу" },
-    { id: "widgets", gr: "desk", n: "Виджеты", i: "widgets", h: "Рабочий стол и точечный экран" },
-    { id: "launcher", gr: "desk", n: "Лаунчер", i: "search", h: "Поиск, калькулятор, команды" },
-    { id: "quick", gr: "desk", n: "Быстрые настройки", i: "tiles", h: "Плитки и ползунки" },
-    { id: "game", gr: "desk", n: "Игровой оверлей", i: "game", h: "Прицел, микшер и окно поверх игры", kw: "игра прицел crosshair картинка в картинке pip" },
-    { id: "notif", gr: "desk", n: "Уведомления", i: "bell", h: "Место, время, не беспокоить" },
-    { id: "display", gr: "dev", n: "Экран", i: "display", h: "Режим и яркость" },
-    { id: "audio", gr: "dev", n: "Звук", i: "volume", h: "Выходы, входы, громкость программ" },
-    { id: "net", gr: "dev", n: "Сеть и Bluetooth", i: "ethernet", h: "Подключения и устройства", kw: "wi-fi wifi вайфай блютуз интернет" },
-    { id: "input", gr: "dev", n: "Мышь и клавиатура", i: "mouse", h: "Скорость, раскладки, повтор" },
-    { id: "keys", gr: "work", n: "Горячие клавиши", i: "keyboard", h: "Посмотреть и поменять сочетания" },
-    { id: "apps", gr: "work", n: "Программы", i: "rocket", h: "Чем открывать и что запускать", kw: "приложения" },
-    { id: "rec", gr: "work", n: "Снимки, запись и буфер", i: "record", h: "Скриншоты, видео и скопированное", kw: "звук микрофон качество" },
-    { id: "integr", gr: "work", n: "Spotify и Discord", i: "link", h: "Музыка и разговоры на панели", kw: "интеграции" },
-    { id: "perf", gr: "sys", n: "Производительность", i: "gauge", h: "Профили и пауза в игре" },
-    { id: "idle", gr: "sys", n: "Сон и блокировка", i: "lock", h: "Когда гасить экран и блокировать" },
-    { id: "about", gr: "sys", n: "О системе", i: "info", h: "Версии, резервная копия, сброс", kw: "обновления" }
+// Окно настроек: слева разделы, внутри раздела части, у части бывают свои вкладки. Настройка живёт в части (p),
+// вкладку внутри части выбирает её группа (g). Глубже не бывает: раздел, часть, вкладка.
+var sections = [
+    { id: "home", n: "Главное", i: "home" },
+    { id: "style", n: "Внешний вид", i: "brush" },
+    { id: "wm", n: "Окна и столы", i: "window" },
+    { id: "desk", n: "Рабочий стол", i: "sidebar" },
+    { id: "menus", n: "Меню и уведомления", i: "bell" },
+    { id: "play", n: "Игры и скорость", i: "game" },
+    { id: "dev", n: "Устройства", i: "display" },
+    { id: "work", n: "Клавиши и программы", i: "keyboard" },
+    { id: "sys", n: "Система", i: "info" }
 ];
-// Части разделов со своим местом на странице. До 0.10 часть из них была отдельными разделами, поэтому id работает как имя раздела.
+var pages = [
+    { id: "home", sec: "home", n: "Главное", i: "home", h: "То, что меняют чаще всего", kw: "часто основное" },
+    { id: "look", sec: "style", n: "Внешний вид", i: "brush", h: "Стили: обои, цвета, форма, анимации, звуки", kw: "стиль тема" },
+    { id: "windows", sec: "wm", n: "Окна", i: "window", h: "Отступы, рамки, прозрачность" },
+    { id: "layout", sec: "wm", n: "Раскладка", i: "tiles", h: "Как стоят окна, лента", kw: "тайлинг tiling" },
+    { id: "desks", sec: "wm", n: "Столы", i: "windows", h: "Сколько столов и как они переключаются", kw: "рабочие столы" },
+    { id: "over", sec: "wm", n: "Обзор", i: "widgets", h: "Все окна разом", kw: "обзор окон" },
+    { id: "bar", sec: "desk", n: "Панель", i: "sidebar", h: "Место, облик, модули", tabs: [
+        { id: "look", n: "Вид и место", g: ["Облик", "Место", "Автоскрытие", "Активное окно", "Часы", "Наборы"] },
+        { id: "mods", n: "Модули", g: ["Модули", "Трей", "Рабочие столы", "Колесо мыши", "Карточки"] } ] },
+    { id: "island", sec: "desk", n: "Островок", i: "pin", h: "Музыка и события сверху", tabs: [
+        { id: "capsule", n: "Капсула", g: ["Островок"] },
+        { id: "music", n: "Музыка", g: ["Музыка"] },
+        { id: "load", n: "Нагрузка ПК", g: ["Нагрузка ПК"] },
+        { id: "events", n: "События", g: ["События"] } ] },
+    { id: "dock", sec: "desk", n: "Док", i: "apps", h: "Программы снизу" },
+    { id: "widgets", sec: "desk", n: "Виджеты", i: "widgets", h: "Рабочий стол и точечный экран", tabs: [
+        { id: "all", n: "Все виджеты", g: [], k: ["widgets.layout"] },
+        { id: "desk", n: "Стол и раскладки", g: ["Рабочий стол", "Сетка"] },
+        { id: "misc", n: "Погода и прочее", g: ["Погода", "Музыка", "Фокус", "Обновления", "Дела"] } ] },
+    { id: "launcher", sec: "menus", n: "Лаунчер", i: "search", h: "Поиск, калькулятор, команды" },
+    { id: "quick", sec: "menus", n: "Быстрые настройки", i: "tiles", h: "Плитки и ползунки" },
+    { id: "notif", sec: "menus", n: "Уведомления", i: "bell", h: "Место, время, не беспокоить" },
+    { id: "perf", sec: "play", n: "Профили", i: "gauge", h: "Что убавить ради скорости", kw: "производительность" },
+    { id: "pause", sec: "play", n: "Пауза в игре", i: "pause", h: "Что засыпает, пока идёт игра", kw: "производительность игры" },
+    { id: "game", sec: "play", n: "Оверлей", i: "game", h: "Микшер и окно поверх игры", kw: "игровой оверлей игра картинка в картинке pip" },
+    { id: "cross", sec: "play", n: "Прицел", i: "plus", h: "Точка или крестик по центру экрана", kw: "игра crosshair" },
+    { id: "display", sec: "dev", n: "Экран", i: "display", h: "Режим и яркость" },
+    { id: "audio", sec: "dev", n: "Звук", i: "volume", h: "Выходы, входы, громкость программ" },
+    { id: "net", sec: "dev", n: "Сеть и Bluetooth", i: "ethernet", h: "Подключения и устройства", kw: "wi-fi wifi вайфай блютуз интернет" },
+    { id: "input", sec: "dev", n: "Мышь и клавиатура", i: "mouse", h: "Скорость, раскладки, повтор" },
+    { id: "keys", sec: "work", n: "Горячие клавиши", i: "keyboard", h: "Посмотреть и поменять сочетания" },
+    { id: "apps", sec: "work", n: "Программы", i: "rocket", h: "Чем открывать и что запускать", kw: "приложения", tabs: [
+        { id: "defaults", n: "Чем открывать", g: [] },
+        { id: "autostart", n: "Автозапуск", g: [] } ] },
+    { id: "rec", sec: "work", n: "Снимки и запись", i: "record", h: "Скриншоты, видео и скопированное", kw: "звук микрофон качество буфер", tabs: [
+        { id: "shots", n: "Снимки и буфер", g: ["Скриншоты", "Буфер обмена"] },
+        { id: "screen", n: "Запись экрана", g: ["Запись экрана", "Звук записи"] } ] },
+    { id: "integr", sec: "work", n: "Spotify и Discord", i: "link", h: "Музыка и разговоры на панели", kw: "интеграции" },
+    { id: "general", sec: "sys", n: "Общее", i: "settings", h: "Язык и цвета программ" },
+    { id: "idle", sec: "sys", n: "Сон и блокировка", i: "lock", h: "Когда гасить экран и блокировать" },
+    { id: "about", sec: "sys", n: "О системе", i: "info", h: "Версии, резервная копия, сброс", kw: "обновления" }
+];
+// Вкладки «Внешнего вида» после «Стиля». Какие из них есть у стиля, написано в его style.json (tabs)
+var styleTabs = [
+    { id: "walls", sec: "style", n: "Обои", i: "image", h: "Фоны tacto, картинки и Wallpaper Engine", kw: "фон галерея wallpaper" },
+    { id: "colors", sec: "style", n: "Цвета", i: "brush", h: "Вид стиля, тема и акцент" },
+    { id: "shape", sec: "style", n: "Форма и текст", i: "text", h: "Размер текста и скругление", kw: "шрифты" },
+    { id: "motion", sec: "style", n: "Анимации", i: "motion", h: "Скорость, нажатие", kw: "тактильность пружина" },
+    { id: "sounds", sec: "style", n: "Звуки", i: "volume", h: "Щелчки и громкость", kw: "звуки интерфейса" }
+];
+// Части со своим именем: по нему приходят из поиска, кнопок и команд. До 0.10 часть из них была разделами
 var parts = [
     { id: "presets", p: "look", n: "Свои пресеты", h: "Сохранить облик, поделиться, добавить из файла", kw: "пресет пресеты preset тема облик" },
-    { id: "sound", p: "motion", n: "Звуки интерфейса", h: "Щелчки и громкость" },
+    { id: "sound", p: "sounds", n: "Звуки интерфейса", h: "Щелчки и громкость" },
     { id: "bt", p: "net", n: "Bluetooth", h: "Устройства" },
-    { id: "defaults", p: "apps", n: "Приложения по умолчанию", h: "Чем открывать файлы и ссылки" },
-    { id: "autostart", p: "apps", n: "Автозапуск", h: "Что стартует вместе с сеансом" }
+    { id: "defaults", p: "apps", tab: "defaults", n: "Приложения по умолчанию", h: "Чем открывать файлы и ссылки" },
+    { id: "autostart", p: "apps", tab: "autostart", n: "Автозапуск", h: "Что стартует вместе с сеансом" }
 ];
-// Куда ведёт имя: раздел и место в нём
-function place(id) { for (var i = 0; i < parts.length; i++) if (parts[i].id === id) return { page: parts[i].p, key: "@" + id }; return { page: id, key: "" }; }
+var alias = { wall: "walls" };      // прежние имена разделов
+function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+function page(id) { return find(pages, id) || find(styleTabs, id) || pages[0]; }
+function section(id) { return find(sections, id) || sections[0]; }
+// Вкладка части, в которой стоит настройка. У частей без вкладок пусто
+function tabOf(it) {
+    var t = page(it.p).tabs || [], i;
+    for (i = 0; i < t.length; i++) if (t[i].k && t[i].k.indexOf(it.k) >= 0) return t[i].id;
+    for (i = 0; i < t.length; i++) if (t[i].g.indexOf(it.g) >= 0) return t[i].id;
+    return t.length ? t[0].id : "";
+}
+// Куда ведёт имя раздела и настройка: часть окна и её вкладка
+function locate(name, key) {
+    var r = { page: alias[name] || name, tab: "", key: key || "" };
+    var part = find(parts, r.page);
+    if (part) { r.page = part.p; r.tab = part.tab || ""; if (!r.key) r.key = "@" + part.id; }
+    else if (r.key.charAt(0) === "@") { part = find(parts, r.key.slice(1)); if (part) { r.page = part.p; r.tab = part.tab || ""; } }
+    var it = get(r.key);                                    // строка знает своё место точнее имени раздела
+    if (it) { r.page = it.p; r.tab = tabOf(it); }
+    for (var i = 0; i < pages.length && !find(pages, r.page); i++) if (pages[i].sec === r.page) r.page = pages[i].id;
+    if (find(styleTabs, r.page)) { r.tab = r.page; r.page = "look"; }
+    else if (!find(pages, r.page)) r.page = "home";
+    return r;
+}
 
 var items = [
     // Внешний вид
-    { k: "look.style", t: "string", d: "nothing", p: "look", g: "Стиль", n: "Стиль", hid: true, kw: "тема оформление" },
-    { k: "look.presetPrev", t: "json", d: {}, p: "look", g: "Пресеты", n: "Облик до последнего пресета", hid: true },
-    { k: "look.presetLayout", t: "json", d: {}, p: "look", g: "Пресеты", n: "Что переставил пресет", hid: true },
-    { k: "look.presetMine", t: "json", d: {}, p: "look", g: "Пресеты", n: "Облик до первого пресета", hid: true },
-    { k: "look.lang", t: "enum", d: "auto", o: [["auto", "Как в системе"], ["ru", "Русский"], ["uk", "Українська"], ["en", "English"], ["pl", "Polski"], ["zh", "中文"]], p: "look", g: "Язык", n: "Язык", hid: true, kw: "язык перевод language мова język 语言" },
-    { k: "look.mode", t: "enum", d: "dark", o: [["dark", "Тёмная"], ["light", "Светлая"]], p: "look", g: "Тема", n: "Тема", kw: "ночь день светлая тёмная" },
-    { k: "look.accent", t: "color", d: "", p: "look", g: "Тема", n: "Акцент", h: "Пусто: цвет из стиля", kw: "цвет красный" },
-    { k: "look.fontScale", t: "real", d: 1, min: 0.85, max: 1.3, step: 0.05, p: "look", g: "Текст", n: "Размер текста", u: "×", kw: "масштаб шрифт" },
-    { k: "look.dotHeads", t: "bool", d: true, adv: 1, p: "look", g: "Текст", n: "Точечные заголовки", h: "Крупные заголовки набраны точечным шрифтом" },
-    { k: "look.radius", t: "real", d: 1, min: 0, max: 1.5, step: 0.1, adv: 1, p: "look", g: "Форма", n: "Скругление элементов", u: "×", kw: "углы" },
-    { k: "look.hardware", t: "bool", d: true, adv: 1, p: "look", g: "Форма", n: "Детали корпуса", h: "Тонкие линии, винты и вырезы", kw: "винты линии" },
-    { k: "look.syncApps", t: "bool", d: true, p: "look", g: "Программы", n: "Красить терминал и GTK", h: "Стиль пишет цвета для kitty и GTK в ~/.config/tacto/generated", kw: "kitty gtk" },
+    { k: "look.style", t: "string", d: "nothing", keep: true, p: "colors", g: "Стиль", n: "Стиль", hid: true, kw: "тема оформление" },
+    { k: "look.presetPrev", t: "json", d: {}, keep: true, p: "look", g: "Пресеты", n: "Облик до последнего пресета", hid: true },
+    { k: "look.presetLayout", t: "json", d: {}, keep: true, p: "look", g: "Пресеты", n: "Что переставил пресет", hid: true },
+    { k: "look.presetMine", t: "json", d: {}, keep: true, p: "look", g: "Пресеты", n: "Облик до первого пресета", hid: true },
+    { k: "look.lang", t: "enum", d: "auto", o: [["auto", "Как в системе"], ["ru", "Русский"], ["uk", "Українська"], ["en", "English"], ["pl", "Polski"], ["zh", "中文"]], p: "general", g: "Язык", n: "Язык", hid: true, kw: "язык перевод language мова język 语言" },
+    { k: "look.mode", t: "enum", d: "dark", o: [["dark", "Тёмная"], ["light", "Светлая"]], p: "colors", g: "Тема", n: "Тема", kw: "ночь день светлая тёмная" },
+    { k: "look.accent", t: "color", d: "", p: "colors", g: "Тема", n: "Акцент", h: "Пусто: цвет из стиля", kw: "цвет красный" },
+    { k: "look.fontScale", t: "real", d: 1, min: 0.85, max: 1.3, step: 0.05, p: "shape", g: "Текст", n: "Размер текста", u: "×", kw: "масштаб шрифт" },
+    { k: "look.dotHeads", t: "bool", d: true, adv: 1, p: "shape", g: "Текст", n: "Точечные заголовки", h: "Крупные заголовки набраны точечным шрифтом" },
+    { k: "look.radius", t: "real", d: 1, min: 0, max: 1.5, step: 0.1, adv: 1, p: "shape", g: "Форма", n: "Скругление элементов", u: "×", kw: "углы" },
+    { k: "look.hardware", t: "bool", d: true, adv: 1, p: "shape", g: "Форма", n: "Детали корпуса", h: "Тонкие линии, винты и вырезы", kw: "винты линии" },
+    { k: "look.syncApps", t: "bool", d: true, p: "general", g: "Программы", n: "Красить терминал и GTK", h: "Стиль пишет цвета для kitty и GTK в ~/.config/tacto/generated", kw: "kitty gtk" },
 
     // Обои
-    { k: "wall.kind", t: "enum", d: "theme", o: [["theme", "Фоны tacto"], ["image", "Картинка"], ["engine", "Живые"], ["dots", "Точки"]], p: "wall", g: "Фон", n: "Что показывать" },
-    { k: "scene.kind", t: "enum", d: "auto", o: [["auto", "Как в стиле"], ["eclipse", "Затмение"], ["balls", "Шары"], ["pins", "Иглы"], ["slice", "Срез"], ["clay", "Комки"]], p: "wall", g: "Фоны tacto", n: "Какой фон", hid: true, kw: "обои сцена живой фон" },
-    { k: "scene.paint", t: "enum", d: "own", o: [["own", "Родные"], ["style", "Как у стиля"]], p: "wall", g: "Фоны tacto", n: "Краски фона", h: "Родные не меняются вместе со стилем, только светлеют и темнеют с темой", kw: "обои цвет фон" },
-    { k: "scene.move", t: "enum", d: "always", o: [["always", "Всегда"], ["near", "Рядом с мышью"], ["still", "Стоит"]], p: "wall", g: "Фоны tacto", n: "Движение", h: "Под окнами и в игре фон спит всегда" },
-    { k: "scene.side", t: "enum", d: "auto", o: [["auto", "Где свободнее"], ["left", "Слева"], ["right", "Справа"]], p: "wall", g: "Фоны tacto", n: "Место", h: "Сцена сама уходит от виджетов" },
-    { k: "scene.react", t: "bool", d: true, p: "wall", g: "Фоны tacto", n: "Отвечает на мышь и столы", kw: "курсор фон" },
-    { k: "scene.music", t: "bool", d: true, p: "wall", g: "Фоны tacto", n: "Слышит музыку", kw: "звук фон" },
-    { k: "scene.off", t: "bool", d: false, p: "wall", g: "Фоны tacto", n: "Живой фон выключен", hid: true },
-    { k: "wall.path", t: "string", d: "", p: "wall", g: "Фон", n: "Файл картинки", hid: true },
-    { k: "wall.dir", t: "string", d: "/usr/share/wallpapers", p: "wall", g: "Фон", n: "Папка с картинками" },
-    { k: "wall.fill", t: "enum", d: "crop", o: [["crop", "Заполнить"], ["fit", "Вместить"], ["stretch", "Растянуть"]], p: "wall", g: "Фон", n: "Масштаб" },
-    { k: "wall.dim", t: "real", d: 0, min: 0, max: 0.7, step: 0.05, p: "wall", g: "Фон", n: "Затемнение", h: "Чтобы виджеты читались на пёстром фоне" },
-    { k: "wall.shuffleMin", t: "int", d: 0, min: 0, max: 180, step: 5, p: "wall", g: "Плейлист", n: "Менять по времени", u: "мин", h: "0: не менять" },
-    { k: "wall.playlist", t: "json", d: [], p: "wall", g: "Плейлист", n: "Плейлист", hid: true },
-    { k: "wall.engineId", t: "string", d: "", p: "wall", g: "Живые обои", n: "Живые обои", hid: true },
-    { k: "wall.engineLibrary", t: "string", d: "~/.local/share/Steam", adv: 1, p: "wall", g: "Живые обои", n: "Папка Steam", kw: "wallpaper engine" },
-    { k: "wall.engineVolume", t: "int", d: 0, min: 0, max: 100, step: 5, p: "wall", g: "Живые обои", n: "Громкость обоев", u: "%", kw: "звук" },
-    { k: "wall.engineMouse", t: "bool", d: true, p: "wall", g: "Живые обои", n: "Реагировать на мышь" },
-    { k: "wall.engineProps", t: "json", d: {}, p: "wall", g: "Живые обои", n: "Свойства обоев", hid: true },
+    { k: "wall.kind", t: "enum", d: "theme", o: [["theme", "Фоны tacto"], ["image", "Картинка"], ["engine", "Живые"], ["dots", "Точки"]], p: "walls", g: "Фон", n: "Что показывать" },
+    { k: "scene.kind", t: "enum", d: "auto", o: [["auto", "Как в стиле"], ["eclipse", "Затмение"], ["balls", "Шары"], ["pins", "Иглы"], ["slice", "Срез"], ["clay", "Комки"]], p: "walls", g: "Фоны tacto", n: "Какой фон", hid: true, kw: "обои сцена живой фон" },
+    { k: "scene.paint", t: "enum", d: "own", o: [["own", "Родные"], ["style", "Как у стиля"]], p: "walls", g: "Фоны tacto", n: "Краски фона", h: "Родные не меняются вместе со стилем, только светлеют и темнеют с темой", kw: "обои цвет фон" },
+    { k: "scene.move", t: "enum", d: "always", o: [["always", "Всегда"], ["near", "Рядом с мышью"], ["still", "Стоит"]], p: "walls", g: "Фоны tacto", n: "Движение", h: "Под окнами и в игре фон спит всегда" },
+    { k: "scene.side", t: "enum", d: "auto", o: [["auto", "Где свободнее"], ["left", "Слева"], ["right", "Справа"]], p: "walls", g: "Фоны tacto", n: "Место", h: "Сцена сама уходит от виджетов" },
+    { k: "scene.react", t: "bool", d: true, p: "walls", g: "Фоны tacto", n: "Отвечает на мышь и столы", kw: "курсор фон" },
+    { k: "scene.music", t: "bool", d: true, p: "walls", g: "Фоны tacto", n: "Слышит музыку", kw: "звук фон" },
+    { k: "scene.off", t: "bool", d: false, p: "walls", g: "Фоны tacto", n: "Живой фон выключен", hid: true },
+    { k: "wall.path", t: "string", d: "", p: "walls", g: "Фон", n: "Файл картинки", hid: true },
+    { k: "wall.dir", t: "string", d: "/usr/share/wallpapers", p: "walls", g: "Фон", n: "Папка с картинками" },
+    { k: "wall.fill", t: "enum", d: "crop", o: [["crop", "Заполнить"], ["fit", "Вместить"], ["stretch", "Растянуть"]], p: "walls", g: "Фон", n: "Масштаб" },
+    { k: "wall.dim", t: "real", d: 0, min: 0, max: 0.7, step: 0.05, p: "walls", g: "Фон", n: "Затемнение", h: "Чтобы виджеты читались на пёстром фоне" },
+    { k: "wall.shuffleMin", t: "int", d: 0, min: 0, max: 180, step: 5, p: "walls", g: "Плейлист", n: "Менять по времени", u: "мин", h: "0: не менять" },
+    { k: "wall.playlist", t: "json", d: [], p: "walls", g: "Плейлист", n: "Плейлист", hid: true },
+    { k: "wall.engineId", t: "string", d: "", p: "walls", g: "Живые обои", n: "Живые обои", hid: true },
+    { k: "wall.engineLibrary", t: "string", d: "~/.local/share/Steam", adv: 1, p: "walls", g: "Живые обои", n: "Папка Steam", kw: "wallpaper engine" },
+    { k: "wall.engineVolume", t: "int", d: 0, min: 0, max: 100, step: 5, p: "walls", g: "Живые обои", n: "Громкость обоев", u: "%", kw: "звук" },
+    { k: "wall.engineMouse", t: "bool", d: true, p: "walls", g: "Живые обои", n: "Реагировать на мышь" },
+    { k: "wall.engineProps", t: "json", d: {}, p: "walls", g: "Живые обои", n: "Свойства обоев", hid: true },
 
     // Панель
     { k: "bar.look", t: "enum", d: "drawers", o: [["drawers", "Ящики"], ["wire", "Струна"], ["mercury", "Ртуть"], ["dial", "Дуга"], ["edge", "Кромка"], ["caps", "Капсулы"], ["parts", "Детали"], ["board", "Плата"], ["thread", "Нить"]], p: "bar", g: "Облик", n: "Облик", h: "Первые четыре показывают одно дело за раз, остальные это полоса с модулями", s: "bar.look", kw: "стиль панели вид" },
@@ -89,8 +147,8 @@ var items = [
     { k: "bar.length", old: 1, t: "enum", d: "full", o: [["full", "Во весь край"], ["content", "По содержимому"]], p: "bar", g: "Место", n: "Длина" },
     { k: "bar.align", old: 1, t: "enum", d: "center", o: [["start", "Начало"], ["center", "Центр"], ["end", "Конец"]], p: "bar", g: "Место", n: "Сдвиг вдоль края", h: "Для длины по содержимому" },
     { k: "bar.freeVert", old: 1, t: "bool", d: false, p: "bar", g: "Место", n: "Свободная панель столбцом" },
-    { k: "bar.freeX", t: "real", d: 0.5, min: 0, max: 1, step: 0.001, p: "bar", g: "Место", n: "Место по ширине", hid: true },
-    { k: "bar.freeY", t: "real", d: 0.94, min: 0, max: 1, step: 0.001, p: "bar", g: "Место", n: "Место по высоте", hid: true },
+    { k: "bar.freeX", t: "real", d: 0.5, min: 0, max: 1, step: 0.001, keep: true, p: "bar", g: "Место", n: "Место по ширине", hid: true },
+    { k: "bar.freeY", t: "real", d: 0.94, min: 0, max: 1, step: 0.001, keep: true, p: "bar", g: "Место", n: "Место по высоте", hid: true },
     { k: "bar.hide", t: "enum", d: "never", o: [["never", "Не прятать"], ["windows", "Под окнами"], ["always", "Всегда"]], p: "bar", g: "Автоскрытие", n: "Прятать за край", h: "Выезжает, когда курсор касается края" },
     { k: "bar.hideMs", t: "int", d: 500, min: 0, max: 2000, step: 100, adv: 1, p: "bar", g: "Автоскрытие", n: "Задержка ухода", u: "мс" },
     { k: "bar.width", t: "int", d: 26, min: 24, max: 80, step: 2, p: "bar", g: "Облик", n: "Толщина", u: "px", s: "bar.width" },
@@ -106,7 +164,7 @@ var items = [
     { k: "bar.wsLook", old: 1, t: "enum", d: "dots", o: [["dots", "Точки"], ["lens", "Линза"]], p: "bar", g: "Рабочие столы", n: "Вид столов", h: "Мелкие точки или круг с номером" },
     { k: "bar.lead", t: "enum", d: "layout", o: [["layout", "Раскладка"], ["volume", "Громкость"], ["net", "Сеть"], ["perf", "Профиль"]], p: "bar", g: "Модули", n: "Значок состояния в покое", h: "Уведомления, Caps Lock, выключенный звук и обрыв сети важнее и заменяют его сами" },
     { k: "bar.calm", old: 1, t: "bool", d: true, p: "bar", g: "Модули", n: "Прятать лишнее в покое", h: "Выключи, чтобы все модули были видны всегда", kw: "наведение тихая" },
-    { k: "bar.wsCount", t: "int", d: 8, min: 1, max: 10, step: 1, p: "bar", g: "Рабочие столы", n: "Сколько столов", h: "Открыты всегда, даже пустые: их видно на панели и можно листать", kw: "рабочий стол количество листать" },
+    { k: "bar.wsCount", t: "int", d: 8, min: 1, max: 10, step: 1, p: "desks", g: "Рабочие столы", n: "Сколько столов", h: "Открыты всегда, даже пустые: их видно на панели и можно листать", kw: "рабочий стол количество листать" },
     { k: "bar.wsWindows", old: 1, t: "bool", d: false, p: "bar", g: "Рабочие столы", n: "Точки окон", h: "Для линзы: по краю видно, сколько на столе окон" },
     { k: "bar.wsScroll", t: "bool", d: true, adv: 1, p: "bar", g: "Колесо мыши", n: "Листать рабочие столы" },
     { k: "bar.volScroll", old: 1, t: "bool", d: true, adv: 1, p: "bar", g: "Колесо мыши", n: "Громкость на первой половине" },
@@ -116,7 +174,7 @@ var items = [
     { k: "bar.trayHidden", t: "json", d: [], p: "bar", g: "Трей", n: "Скрытые значки", hid: true },
     { k: "bar.parts", t: "json", d: [{ id: "clock", on: true, zone: "start" }, { id: "title", on: true, zone: "start" }, { id: "desks", on: true, zone: "center" }, { id: "spotify", on: true, zone: "end" }, { id: "discord", on: true, zone: "end" }, { id: "tray", on: true, zone: "end" }, { id: "logo", on: true, zone: "end" }, { id: "power", on: true, zone: "end" }, { id: "status", on: true, zone: "end" }], p: "bar", g: "Модули", n: "Порядок модулей", hid: true, kw: "переставить выключить модули блоки" },
     { k: "bar.drawers", t: "json", d: [{ id: "logo", on: false, zone: "start" }, { id: "clock", on: true, zone: "start" }, { id: "desks", on: true, zone: "center" }, { id: "spotify", on: false, zone: "end" }, { id: "discord", on: false, zone: "end" }, { id: "volume", on: false, zone: "end" }, { id: "net", on: false, zone: "end" }, { id: "power", on: false, zone: "end" }, { id: "status", on: true, zone: "end" }], p: "bar", g: "Модули", n: "Состав ящиков", hid: true, kw: "ящики spotify discord громкость сеть" },
-    { k: "bar.sets", t: "json", d: [], p: "bar", g: "Наборы", n: "Готовые наборы", hid: true, kw: "сохранить панель" },
+    { k: "bar.sets", t: "json", d: [], keep: true, p: "bar", g: "Наборы", n: "Готовые наборы", hid: true, kw: "сохранить панель" },
     { k: "bar.status", t: "json", d: [["lock", true], ["volume", true], ["mic", false], ["layout", true], ["net", true], ["bt", false], ["perf", true]], p: "bar", g: "Модули", n: "Значки статуса", hid: true, kw: "статус сеть звук раскладка" },
 
     // Быстрые настройки
@@ -147,9 +205,9 @@ var items = [
     { k: "dock.launcher", t: "bool", d: true, p: "dock", g: "Состав", n: "Кнопка лаунчера" },
     { k: "dock.running", t: "bool", d: true, p: "dock", g: "Состав", n: "Запущенные программы", h: "После черты, если они не закреплены" },
     { k: "dock.games", t: "bool", d: true, p: "dock", g: "Состав", n: "Игры", h: "Своя группа за чертой: запущенные и закреплённые", kw: "steam" },
-    { k: "dock.gamePins", t: "json", d: [], p: "dock", g: "Состав", n: "Закреплённые игры", hid: true },
+    { k: "dock.gamePins", t: "json", d: [], keep: true, p: "dock", g: "Состав", n: "Закреплённые игры", hid: true },
     { k: "dock.previews", t: "bool", d: true, p: "dock", g: "Состав", n: "Превью окон при наведении", h: "В профиле «Экономный» выключены", c: 2 },
-    { k: "dock.pins", t: "json", d: [], p: "dock", g: "Состав", n: "Закреплённые программы", hid: true, kw: "закрепить" },
+    { k: "dock.pins", t: "json", d: [], keep: true, p: "dock", g: "Состав", n: "Закреплённые программы", hid: true, kw: "закрепить" },
     { k: "quick.width", t: "int", d: 420, min: 360, max: 560, step: 20, p: "quick", g: "Вид", n: "Ширина", u: "px" },
     { k: "quick.side", t: "enum", d: "left", o: [["left", "Слева"], ["right", "Справа"]], p: "quick", g: "Вид", n: "Откуда выезжает" },
     { k: "quick.tiles", t: "json", d: [["net", 2], ["sound", 2], ["dnd", 1], ["mode", 1], ["perf", 1], ["awake", 1], ["record", 1], ["shot", 1], ["wall", 1], ["settings", 1]], p: "quick", g: "Плитки", n: "Плитки", hid: true, kw: "плитки переставить" },
@@ -160,7 +218,7 @@ var items = [
     { k: "launcher.width", t: "int", d: 640, min: 480, max: 900, step: 20, p: "launcher", g: "Вид", n: "Ширина", u: "px" },
     { k: "launcher.rows", t: "int", d: 7, min: 4, max: 12, step: 1, p: "launcher", g: "Вид", n: "Строк в списке" },
     { k: "launcher.sort", t: "enum", d: "often", o: [["often", "Частые"], ["recent", "Недавние"], ["abc", "По алфавиту"]], p: "launcher", g: "Список", n: "Порядок", h: "Закреплённые всегда сверху. Частые и недавние поднимаются и в поиске", kw: "сортировка частые выше" },
-    { k: "launcher.pins", t: "json", d: [], p: "launcher", g: "Список", n: "Закреплённое", hid: true, kw: "закрепить" },
+    { k: "launcher.pins", t: "json", d: [], keep: true, p: "launcher", g: "Список", n: "Закреплённое", hid: true, kw: "закрепить" },
     { k: "launcher.calc", t: "bool", d: true, p: "launcher", g: "Поиск", n: "Калькулятор", h: "Считает прямо в строке: 12*7, 5 км в милях" },
     { k: "launcher.prefix", t: "string", d: ">", p: "launcher", g: "Поиск", n: "Знак команд" },
 
@@ -173,21 +231,21 @@ var items = [
     { k: "widgets.gap", t: "int", d: 14, min: 4, max: 32, step: 2, adv: 1, p: "widgets", g: "Сетка", n: "Промежуток", u: "px" },
     { k: "widgets.density", t: "enum", d: "4", o: [["1", "Крупная"], ["2", "Средняя"], ["4", "Мелкая"]], adv: 1, p: "widgets", g: "Сетка", n: "Плотность сетки", h: "Расстановка при смене не сбивается" },
     { k: "widgets.whole", t: "bool", d: false, p: "widgets", g: "Сетка", n: "Сетка на весь экран", hid: true },
-    { k: "widgets.sets", t: "json", d: [], p: "widgets", g: "Сетка", n: "Раскладки", hid: true },
+    { k: "widgets.sets", t: "json", d: [], keep: true, p: "widgets", g: "Сетка", n: "Раскладки", hid: true },
     { k: "widgets.opacity", t: "real", d: 0.94, min: 0.3, max: 1, step: 0.02, p: "widgets", g: "Рабочий стол", n: "Плотность подложки" },
     // Места записаны для экрана 1920×1080 (13 на 7,25 ячейки). На другом Widgets.home ставит их так же относительно краёв
     { k: "widgets.layout", t: "json", d: [
         { id: "w1", type: "clock", x: 3.5, y: 1.5, w: 6, h: 2, o: { grain: "2" } },
         { id: "w2", type: "volume", x: 12, y: 6.25, w: 1, h: 1, o: {} }
-    ], p: "widgets", g: "Рабочий стол", n: "Расположение", hid: true },
+    ], keep: true, p: "widgets", g: "Рабочий стол", n: "Расположение", hid: true },
     { k: "lyrics.on", t: "bool", d: false, p: "widgets", g: "Музыка", n: "Искать тексты песен", h: "Название песни и исполнитель уходят на сайт lrclib.net", kw: "слова песни lyrics караоке" },
     { k: "focus.work", t: "int", d: 25, min: 5, max: 90, step: 5, adv: 1, p: "widgets", g: "Фокус", n: "Заход", u: "мин", kw: "помодоро помидор" },
     { k: "focus.rest", t: "int", d: 5, min: 1, max: 30, step: 1, adv: 1, p: "widgets", g: "Фокус", n: "Отдых", u: "мин", kw: "помодоро перерыв" },
     { k: "focus.long", t: "int", d: 15, min: 5, max: 60, step: 5, adv: 1, p: "widgets", g: "Фокус", n: "Длинный отдых", h: "После четырёх заходов", u: "мин", kw: "помодоро перерыв" },
     { k: "focus.quiet", t: "bool", d: true, adv: 1, p: "widgets", g: "Фокус", n: "Тишина во время захода", h: "Обычные уведомления ждут отдыха", kw: "помодоро не беспокоить" },
     { k: "updates.every", t: "enum", d: "day", o: [["six", "Раз в 6 часов"], ["day", "Раз в день"], ["hand", "Только щелчком"]], adv: 1, p: "widgets", g: "Обновления", n: "Проверять обновления", h: "Проверяет, только пока виджет стоит на столе", kw: "пакеты pacman aur" },
-    { k: "todo.list", t: "json", d: [], p: "widgets", g: "Дела", n: "Список дел", hid: true },
-    { k: "todo.done", t: "json", d: {}, p: "widgets", g: "Дела", n: "Сделанное за день", hid: true },
+    { k: "todo.list", t: "json", d: [], keep: true, p: "widgets", g: "Дела", n: "Список дел", hid: true },
+    { k: "todo.done", t: "json", d: {}, keep: true, p: "widgets", g: "Дела", n: "Сделанное за день", hid: true },
     { k: "weather.on", t: "bool", d: false, p: "widgets", g: "Погода", n: "Погода", h: "Название города уходит в сервис Open-Meteo" },
     { k: "weather.city", t: "string", d: "", p: "widgets", g: "Погода", n: "Город" },
     { k: "weather.place", t: "json", d: {}, p: "widgets", g: "Погода", n: "Найденное место", hid: true },
@@ -195,12 +253,12 @@ var items = [
 
     // Окна
     { k: "win.own", t: "bool", d: false, p: "windows", g: "Чей облик", n: "Оставить окна как в моём конфиге", h: "Отступы, рамки, скругления, размытие, тени и анимации берутся из ~/.config/hypr, а строки ниже не действуют", kw: "hyprland свои не трогать" },
-    { k: "win.leave", t: "json", d: [], p: "windows", g: "Чей облик", n: "Не трогать, пока не поменяют здесь", hid: true },
-    { k: "win.layout", t: "enum", d: "dwindle", o: [["dwindle", "Спираль"], ["master", "Главное окно"], ["scrolling", "Лента"]], p: "windows", g: "Раскладка", n: "Как стоят окна", h: "Лента: окна в ряд, листаются вбок. Включает и выключает Super+Y", kw: "раскладка layout scrolling niri вбок листать", hy: 1 },
-    { k: "tape.width", t: "enum", d: "0.5", o: [["0.333", "Треть"], ["0.5", "Половина"], ["0.667", "Две трети"], ["1.0", "Весь экран"]], p: "windows", g: "Раскладка", n: "Ширина окна в ленте", h: "Одного окна: Super+Alt+вверх и вниз", kw: "столбец колонка", hy: 1 },
-    { k: "tape.center", t: "bool", d: false, p: "windows", g: "Раскладка", n: "Выбранное окно посередине", h: "Иначе лента сдвигается, только когда окно не видно целиком", kw: "лента центр", hy: 1 },
-    { k: "tape.loop", t: "bool", d: false, p: "windows", g: "Раскладка", n: "Лента по кругу", h: "С последнего окна на первое. Иначе на краю отдача", hy: 1 },
-    { k: "tape.back", t: "string", d: "dwindle", p: "windows", g: "Раскладка", n: "Раскладка до ленты", hid: true },
+    { k: "win.leave", t: "json", d: [], keep: true, p: "windows", g: "Чей облик", n: "Не трогать, пока не поменяют здесь", hid: true },
+    { k: "win.layout", t: "enum", d: "dwindle", o: [["dwindle", "Спираль"], ["master", "Главное окно"], ["scrolling", "Лента"]], p: "layout", g: "Раскладка", n: "Как стоят окна", h: "Лента: окна в ряд, листаются вбок. Включает и выключает Super+Y", kw: "раскладка layout scrolling niri вбок листать", hy: 1 },
+    { k: "tape.width", t: "enum", d: "0.5", o: [["0.333", "Треть"], ["0.5", "Половина"], ["0.667", "Две трети"], ["1.0", "Весь экран"]], p: "layout", g: "Раскладка", n: "Ширина окна в ленте", h: "Одного окна: Super+Alt+вверх и вниз", kw: "столбец колонка", hy: 1 },
+    { k: "tape.center", t: "bool", d: false, p: "layout", g: "Раскладка", n: "Выбранное окно посередине", h: "Иначе лента сдвигается, только когда окно не видно целиком", kw: "лента центр", hy: 1 },
+    { k: "tape.loop", t: "bool", d: false, p: "layout", g: "Раскладка", n: "Лента по кругу", h: "С последнего окна на первое. Иначе на краю отдача", hy: 1 },
+    { k: "tape.back", t: "string", d: "dwindle", keep: true, p: "layout", g: "Раскладка", n: "Раскладка до ленты", hid: true },
     { k: "win.gapsIn", t: "int", d: 4, min: 0, max: 24, step: 1, p: "windows", g: "Отступы", n: "Между окнами", u: "px", s: "hypr.gapsIn", hy: 1 },
     { k: "win.gapsOut", t: "int", d: 10, min: 0, max: 48, step: 1, p: "windows", g: "Отступы", n: "От краёв экрана", u: "px", s: "hypr.gapsOut", hy: 1 },
     { k: "win.rounding", t: "int", d: 16, min: 0, max: 36, step: 1, p: "windows", g: "Форма", n: "Скругление", u: "px", s: "hypr.rounding", hy: 1 },
@@ -212,20 +270,20 @@ var items = [
     { k: "win.blurPasses", t: "int", d: 2, min: 1, max: 5, step: 1, adv: 1, p: "windows", g: "Размытие", n: "Проходы", c: 3, h: "Каждый проход заметно грузит видеокарту", hy: 1 },
     { k: "win.shadow", t: "bool", d: false, p: "windows", g: "Форма", n: "Тени", c: 2, s: "hypr.shadow", hy: 1 },
     { k: "win.anim", t: "bool", d: true, p: "windows", g: "Движение", n: "Анимации окон", c: 1, hy: 1 },
-    { k: "desks.way", t: "enum", d: "auto", o: [["auto", "Как на панели"], ["side", "Вбок"], ["vert", "Вверх и вниз"]], p: "windows", g: "Переключение столов", n: "Куда едет экран", h: "Панель сбоку: вверх и вниз. Панель сверху или снизу: вбок", kw: "направление рабочий стол листать", hy: 1 },
-    { k: "desks.look", t: "enum", d: "slide", o: [["slide", "Сдвиг"], ["mix", "Сдвиг и растворение"], ["fade", "Растворение"], ["none", "Без анимации"]], p: "windows", g: "Переключение столов", n: "Вид", s: "hypr.desks", kw: "анимация рабочий стол переход", hy: 1 },
-    { k: "desks.speed", t: "real", d: 1, min: 0.5, max: 2, step: 0.1, p: "windows", g: "Переключение столов", n: "Скорость", u: "×", hy: 1 },
-    { k: "desks.spring", t: "bool", d: true, p: "windows", g: "Переключение столов", n: "Пружина", h: "Экран чуть проскакивает и возвращается", hy: 1 },
-    { k: "desks.wheel", t: "enum", d: "down", o: [["down", "Следующий"], ["up", "Предыдущий"]], p: "windows", g: "Переключение столов", n: "Колесо вниз", h: "Действует везде: с Super, на панели, на островке и в обзоре", kw: "прокрутка мышь направление" },
-    { k: "desks.back", t: "bool", d: true, p: "windows", g: "Переключение столов", n: "Повторное нажатие возвращает", h: "Нажал номер стола, на котором уже стоишь: вернёт на прежний", kw: "назад предыдущий" },
-    { k: "desks.loop", t: "bool", d: false, p: "windows", g: "Переключение столов", n: "По кругу", h: "С последнего стола на первый. Иначе на краю отдача" },
-    { k: "desks.skip", t: "bool", d: false, p: "windows", g: "Переключение столов", n: "Пропускать пустые", h: "Листать только столы, на которых есть окна" },
-    { k: "desks.drift", t: "bool", d: true, p: "windows", g: "Переключение столов", n: "Живой фон сдвигается следом", h: "Только фон темы, виджеты стоят на месте", c: 1, kw: "параллакс" },
-    { k: "over.back", t: "enum", d: "gray", o: [["gray", "Серый"], ["black", "Чёрный"], ["theme", "Цвет темы"]], p: "windows", g: "Обзор окон", n: "Фон за столом", h: "Стол отъезжает назад, а вокруг него этот цвет", kw: "обзор задний фон" },
-    { k: "over.live", t: "enum", d: "desk", o: [["desk", "Этот стол"], ["all", "Все столы"], ["hover", "Под курсором"]], p: "windows", g: "Обзор окон", n: "Живые копии", h: "Остальные окна обновляются раз в секунду", c: 2, kw: "expose миниатюры" },
-    { k: "over.corner", t: "enum", d: "tl", o: [["off", "Выключен"], ["tl", "Слева сверху"], ["tr", "Справа сверху"], ["bl", "Слева снизу"], ["br", "Справа снизу"]], p: "windows", g: "Обзор окон", n: "Угол экрана", h: "Довёл мышь до угла: открылся обзор. Ещё раз: закрылся", kw: "горячий угол kde plasma" },
-    { k: "over.delay", t: "int", d: 150, min: 0, max: 1000, step: 50, adv: 1, p: "windows", g: "Обзор окон", n: "Задержка угла", u: "мс" },
-    { k: "over.dock", t: "bool", d: true, p: "windows", g: "Обзор окон", n: "Кнопка в доке" },
+    { k: "desks.way", t: "enum", d: "auto", o: [["auto", "Как на панели"], ["side", "Вбок"], ["vert", "Вверх и вниз"]], p: "desks", g: "Переключение столов", n: "Куда едет экран", h: "Панель сбоку: вверх и вниз. Панель сверху или снизу: вбок", kw: "направление рабочий стол листать", hy: 1 },
+    { k: "desks.look", t: "enum", d: "slide", o: [["slide", "Сдвиг"], ["mix", "Сдвиг и растворение"], ["fade", "Растворение"], ["none", "Без анимации"]], p: "desks", g: "Переключение столов", n: "Вид", s: "hypr.desks", kw: "анимация рабочий стол переход", hy: 1 },
+    { k: "desks.speed", t: "real", d: 1, min: 0.5, max: 2, step: 0.1, p: "desks", g: "Переключение столов", n: "Скорость", u: "×", hy: 1 },
+    { k: "desks.spring", t: "bool", d: true, p: "desks", g: "Переключение столов", n: "Пружина", h: "Экран чуть проскакивает и возвращается", hy: 1 },
+    { k: "desks.wheel", t: "enum", d: "down", o: [["down", "Следующий"], ["up", "Предыдущий"]], p: "desks", g: "Переключение столов", n: "Колесо вниз", h: "Действует везде: с Super, на панели, на островке и в обзоре", kw: "прокрутка мышь направление" },
+    { k: "desks.back", t: "bool", d: true, p: "desks", g: "Переключение столов", n: "Повторное нажатие возвращает", h: "Нажал номер стола, на котором уже стоишь: вернёт на прежний", kw: "назад предыдущий" },
+    { k: "desks.loop", t: "bool", d: false, p: "desks", g: "Переключение столов", n: "По кругу", h: "С последнего стола на первый. Иначе на краю отдача" },
+    { k: "desks.skip", t: "bool", d: false, p: "desks", g: "Переключение столов", n: "Пропускать пустые", h: "Листать только столы, на которых есть окна" },
+    { k: "desks.drift", t: "bool", d: true, p: "desks", g: "Переключение столов", n: "Живой фон сдвигается следом", h: "Только фон темы, виджеты стоят на месте", c: 1, kw: "параллакс" },
+    { k: "over.back", t: "enum", d: "gray", o: [["gray", "Серый"], ["black", "Чёрный"], ["theme", "Цвет темы"]], p: "over", g: "Обзор окон", n: "Фон за столом", h: "Стол отъезжает назад, а вокруг него этот цвет", kw: "обзор задний фон" },
+    { k: "over.live", t: "enum", d: "desk", o: [["desk", "Этот стол"], ["all", "Все столы"], ["hover", "Под курсором"]], p: "over", g: "Обзор окон", n: "Живые копии", h: "Остальные окна обновляются раз в секунду", c: 2, kw: "expose миниатюры" },
+    { k: "over.corner", t: "enum", d: "tl", o: [["off", "Выключен"], ["tl", "Слева сверху"], ["tr", "Справа сверху"], ["bl", "Слева снизу"], ["br", "Справа снизу"]], p: "over", g: "Обзор окон", n: "Угол экрана", h: "Довёл мышь до угла: открылся обзор. Ещё раз: закрылся", kw: "горячий угол kde plasma" },
+    { k: "over.delay", t: "int", d: 150, min: 0, max: 1000, step: 50, adv: 1, p: "over", g: "Обзор окон", n: "Задержка угла", u: "мс" },
+    { k: "over.dock", t: "bool", d: true, p: "over", g: "Обзор окон", n: "Кнопка в доке" },
 
     // Анимации и тактильность
     { k: "motion.on", t: "bool", d: true, p: "motion", g: "Анимации", n: "Анимации", h: "Выключить совсем: всё меняется мгновенно" },
@@ -239,36 +297,36 @@ var items = [
     { k: "motion.ripple", t: "bool", d: true, adv: 1, p: "motion", g: "Нажатие", n: "Точечная волна", c: 1 },
 
     // Звуки
-    { k: "sfx.on", t: "bool", d: true, p: "motion", g: "Звуки", n: "Звуки интерфейса", kw: "щелчки тишина" },
-    { k: "sfx.set", t: "enum", d: "auto", o: [["auto", "Как в теме"], ["dot", "Точка"], ["glass", "Стекло"], ["water", "Вода"], ["ceramic", "Керамика"], ["mech", "Механика"], ["clay", "Пластилин"]], p: "motion", g: "Звуки", n: "Набор звуков", hid: true, kw: "щелчки капля клавиша" },
-    { k: "sfx.taps", t: "bool", d: true, p: "motion", g: "Звуки", n: "Нажатия и тумблеры", kw: "щелчки" },
-    { k: "sfx.panels", t: "bool", d: true, p: "motion", g: "Звуки", n: "Открытие и закрытие", h: "Панели, меню и карточки", kw: "щелчки" },
-    { k: "sfx.volume", t: "real", d: 0.35, min: 0, max: 1, step: 0.05, p: "motion", g: "Звуки", n: "Громкость щелчков", kw: "щелчки" },
-    { k: "sfx.ticks", t: "bool", d: true, p: "motion", g: "Звуки", n: "Щёлкать на делениях", h: "Ползунки и крутилки: чем больше, тем выше звук", kw: "щелчки" },
-    { k: "sfx.hover", t: "bool", d: false, adv: 1, p: "motion", g: "Звуки", n: "Звук при наведении", kw: "щелчки" },
-    { k: "sfx.notify", t: "bool", d: true, p: "motion", g: "Звуки", n: "Звук уведомления", kw: "события" },
+    { k: "sfx.on", t: "bool", d: true, p: "sounds", g: "Звуки", n: "Звуки интерфейса", kw: "щелчки тишина" },
+    { k: "sfx.set", t: "enum", d: "auto", o: [["auto", "Как в теме"], ["dot", "Точка"], ["glass", "Стекло"], ["water", "Вода"], ["ceramic", "Керамика"], ["mech", "Механика"], ["clay", "Пластилин"]], p: "sounds", g: "Звуки", n: "Набор звуков", hid: true, kw: "щелчки капля клавиша" },
+    { k: "sfx.taps", t: "bool", d: true, p: "sounds", g: "Звуки", n: "Нажатия и тумблеры", kw: "щелчки" },
+    { k: "sfx.panels", t: "bool", d: true, p: "sounds", g: "Звуки", n: "Открытие и закрытие", h: "Панели, меню и карточки", kw: "щелчки" },
+    { k: "sfx.volume", t: "real", d: 0.35, min: 0, max: 1, step: 0.05, p: "sounds", g: "Звуки", n: "Громкость щелчков", kw: "щелчки" },
+    { k: "sfx.ticks", t: "bool", d: true, p: "sounds", g: "Звуки", n: "Щёлкать на делениях", h: "Ползунки и крутилки: чем больше, тем выше звук", kw: "щелчки" },
+    { k: "sfx.hover", t: "bool", d: false, adv: 1, p: "sounds", g: "Звуки", n: "Звук при наведении", kw: "щелчки" },
+    { k: "sfx.notify", t: "bool", d: true, p: "sounds", g: "Звуки", n: "Звук уведомления", kw: "события" },
 
     // Производительность
     { k: "perf.profile", t: "enum", d: "full", o: [["full", "Полный"], ["balance", "Баланс"], ["game", "Производительность"], ["eco", "Экономный"]], p: "perf", g: "Профиль", n: "Профиль", hid: true, kw: "игра экономия баланс" },
-    { k: "perf.pause", t: "bool", d: true, p: "perf", g: "Игры", n: "Пауза в игре", h: "Игра на весь экран: живые обои, виджеты и анимации стоят, обычные уведомления ждут. Профиль не меняется", kw: "полный экран остановить" },
-    { k: "perf.enterMs", t: "int", d: 1000, min: 0, max: 10000, step: 250, adv: 1, p: "perf", g: "Игры", n: "Через сколько вставать на паузу", u: "мс" },
-    { k: "perf.exitMs", t: "int", d: 800, min: 0, max: 20000, step: 500, adv: 1, p: "perf", g: "Игры", n: "Через сколько продолжать", u: "мс" },
-    { k: "perf.wallMs", t: "int", d: 5000, min: 0, max: 60000, step: 500, adv: 1, p: "perf", g: "Игры", n: "Через сколько оживлять обои", h: "Когда игра запущена, но ты на другом столе. До этого на экране последний кадр", u: "мс" },
+    { k: "perf.pause", t: "bool", d: true, p: "pause", g: "Игры", n: "Пауза в игре", h: "Игра на весь экран: живые обои, виджеты и анимации стоят, обычные уведомления ждут. Профиль не меняется", kw: "полный экран остановить" },
+    { k: "perf.enterMs", t: "int", d: 1000, min: 0, max: 10000, step: 250, adv: 1, p: "pause", g: "Игры", n: "Через сколько вставать на паузу", u: "мс" },
+    { k: "perf.exitMs", t: "int", d: 800, min: 0, max: 20000, step: 500, adv: 1, p: "pause", g: "Игры", n: "Через сколько продолжать", u: "мс" },
+    { k: "perf.wallMs", t: "int", d: 5000, min: 0, max: 60000, step: 500, adv: 1, p: "pause", g: "Игры", n: "Через сколько оживлять обои", h: "Когда игра запущена, но ты на другом столе. До этого на экране последний кадр", u: "мс" },
     { k: "keys.map", t: "json", d: {}, p: "keys", g: "Сочетания", n: "Поменять сочетание клавиш", hid: true, kw: "бинды клавиша хоткей назначить" },
     // Игровой оверлей. Прицел это обычное окно оболочки, в игру ничего не встраивается
     { k: "game.shade", t: "real", d: 0.4, min: 0, max: 0.8, step: 0.05, p: "game", g: "Оверлей", n: "Затемнять игру", h: "Пока оверлей открыт" },
-    { k: "cross.on", t: "bool", d: false, p: "game", g: "Прицел", n: "Прицел по центру экрана", h: "Остаётся после закрытия оверлея, щелчки проходят насквозь", kw: "crosshair мушка точка" },
-    { k: "cross.shape", t: "enum", d: "cross", o: [["cross", "Крест"], ["gap", "С просветом"], ["dot", "Точка"], ["ring", "Круг"], ["tee", "Без верха"]], p: "game", g: "Прицел", n: "Форма" },
-    { k: "cross.color", t: "color", d: "#3BE37A", p: "game", g: "Прицел", n: "Цвет прицела" },
-    { k: "cross.size", t: "int", d: 22, min: 4, max: 80, step: 2, p: "game", g: "Прицел", n: "Размер", u: "px" },
-    { k: "cross.thick", t: "int", d: 2, min: 1, max: 10, step: 1, p: "game", g: "Прицел", n: "Толщина", u: "px" },
-    { k: "cross.rim", t: "bool", d: true, p: "game", g: "Прицел", n: "Тёмный край", h: "Чтобы прицел не терялся на светлом" },
-    { k: "cross.where", t: "enum", d: "always", o: [["always", "Всегда"], ["full", "Поверх полного экрана"]], p: "game", g: "Прицел", n: "Когда виден" },
+    { k: "cross.on", t: "bool", d: false, p: "cross", g: "Прицел", n: "Прицел по центру экрана", h: "Остаётся после закрытия оверлея, щелчки проходят насквозь", kw: "crosshair мушка точка" },
+    { k: "cross.shape", t: "enum", d: "cross", o: [["cross", "Крест"], ["gap", "С просветом"], ["dot", "Точка"], ["ring", "Круг"], ["tee", "Без верха"]], p: "cross", g: "Прицел", n: "Форма" },
+    { k: "cross.color", t: "color", d: "#3BE37A", p: "cross", g: "Прицел", n: "Цвет прицела" },
+    { k: "cross.size", t: "int", d: 22, min: 4, max: 80, step: 2, p: "cross", g: "Прицел", n: "Размер", u: "px" },
+    { k: "cross.thick", t: "int", d: 2, min: 1, max: 10, step: 1, p: "cross", g: "Прицел", n: "Толщина", u: "px" },
+    { k: "cross.rim", t: "bool", d: true, p: "cross", g: "Прицел", n: "Тёмный край", h: "Чтобы прицел не терялся на светлом" },
+    { k: "cross.where", t: "enum", d: "always", o: [["always", "Всегда"], ["full", "Поверх полного экрана"]], p: "cross", g: "Прицел", n: "Когда виден" },
     { k: "mini.size", t: "int", d: 26, min: 12, max: 50, step: 2, p: "game", g: "Окно поверх", n: "Размер маленького окна", u: "%", h: "Доля ширины экрана. Потом можно растянуть мышью", kw: "поверх закрепить картинка в картинке pip" },
     { k: "mini.corner", t: "enum", d: "br", o: [["tl", "Слева сверху"], ["tr", "Справа сверху"], ["bl", "Слева снизу"], ["br", "Справа снизу"]], p: "game", g: "Окно поверх", n: "Угол", h: "Если угол занят другим таким окном, берётся соседний" },
     { k: "keys.layout", t: "enum", d: "new", o: [["new", "Привычная"], ["old", "Прежняя"]], p: "keys", g: "Раскладка", n: "Раскладка сочетаний", hid: true, kw: "прежняя раскладка клавиш вернуть" },
     { k: "keys.tap", t: "bool", d: true, p: "keys", g: "Раскладка", n: "Лаунчер одним нажатием Super", h: "После сочетаний, перетаскивания и поверх полного экрана не срабатывает", kw: "пуск меню" },
-    { k: "perf.apps", t: "json", d: [], p: "perf", g: "Игры", n: "Свои игры", hid: true },
+    { k: "perf.apps", t: "json", d: [], p: "pause", g: "Игры", n: "Свои игры", hid: true },
     { k: "perf.matrix", t: "json", d: {}, p: "perf", g: "Профиль", n: "Правки профилей", hid: true },
 
     // Экран
@@ -342,7 +400,6 @@ function prop(k) { return k.replace(/\./g, "_"); }
 var index = {};
 for (var i = 0; i < items.length; i++) index[items[i].k] = items[i];
 function get(k) { return index[k]; }
-function page(id) { for (var i = 0; i < pages.length; i++) if (pages[i].id === id) return pages[i]; return pages[0]; }
 
 // Приводит значение к типу. Возвращает { ok, v, why }.
 function coerce(it, v) {
@@ -450,14 +507,17 @@ function book(tr) {
     var all = [];
     if (_book && _tongue === tr("Внешний вид")) return _book;
     function add(hit, name, kw, side) { hit.i = all.length; hit.f = [[Fuzzy.norm(tr(name)), 1], [Fuzzy.norm(kw), 0.85], [Fuzzy.norm(side), 0.6]]; if (tr(name) !== name) hit.f.push([Fuzzy.norm(name), 1]); all.push(hit); }
-    pages.forEach(function (p) { add({ id: "page:" + p.id, page: p.id, n: tr(p.n), sub: tr(p.h), k: "" }, p.n, p.kw || "", p.h + " " + tr(p.h)); });
-    parts.forEach(function (p) { var pg = page(p.p); add({ id: "@" + p.id, page: p.p, n: tr(p.n), sub: tr(pg.n), k: "@" + p.id }, p.n, p.kw || "", p.h + " " + tr(p.h) + " " + pg.n + " " + tr(pg.n)); });
+    // Где это: «Рабочий стол · Панель». У страницы, что одна в разделе, только раздел
+    function way(pg) { var sec = section(pg.sec); return sec.n === pg.n ? tr(pg.n) : tr(sec.n) + " · " + tr(pg.n); }
+    function words(pg) { var sec = section(pg.sec); return [sec.n, tr(sec.n), pg.n, tr(pg.n), pg.kw || ""].join(" "); }
+    pages.concat(styleTabs).forEach(function (p) { var sec = section(p.sec); add({ id: "page:" + p.id, page: p.id, n: tr(p.n), sub: sec.n === p.n ? tr(p.h) : tr(sec.n), k: "" }, p.n, p.kw || "", p.h + " " + tr(p.h) + " " + sec.n + " " + tr(sec.n)); });
+    parts.forEach(function (p) { var pg = page(p.p); add({ id: "@" + p.id, page: p.p, n: tr(p.n), sub: way(pg), k: "@" + p.id }, p.n, p.kw || "", p.h + " " + tr(p.h) + " " + words(pg)); });
     items.forEach(function (it) {
         if (it.hid && !it.kw) return;      // служебная запись: строки в настройках у неё нет
         var pg = page(it.p), h = it.h || "";
-        add({ id: it.k, page: it.p, n: tr(it.n), sub: tr(pg.n) + " · " + tr(it.g), k: it.k }, it.n, it.kw || "", [it.g, tr(it.g), pg.n, tr(pg.n), pg.kw || "", h, tr(h), it.adv ? "дополнительно " + tr("Дополнительно") : ""].join(" "));
+        add({ id: it.k, page: it.p, n: tr(it.n), sub: way(pg) + " · " + tr(it.g), k: it.k }, it.n, it.kw || "", [it.g, tr(it.g), words(pg), h, tr(h), it.adv ? "дополнительно " + tr("Дополнительно") : ""].join(" "));
     });
-    perfRows.forEach(function (r) { add({ id: "perf:" + r.k, page: "perf", n: tr(r.n), sub: tr("Производительность · Профиль"), k: "" }, r.n, "производительность профиль " + tr("производительность профиль"), ""); });
+    perfRows.forEach(function (r) { add({ id: "perf:" + r.k, page: "perf", n: tr(r.n), sub: tr("Игры и скорость · Профили"), k: "" }, r.n, "производительность профиль " + tr("производительность профиль"), ""); });
     _tongue = tr("Внешний вид"); _book = all;
     return all;
 }

@@ -4,23 +4,27 @@ import qs.ui
 import qs.services
 import ".."
 
+// «Внешний вид». Полоску вкладок сверху рисует окно. «Стиль» это выбор стиля и свои пресеты, остальные вкладки про включённый стиль
 Column {
     id: root
+    property string sub: "styles"
+    readonly property var family: Presets.families.find(f => f.id === Presets.style) ?? Presets.families[0] ?? null
     width: parent ? parent.width : 600; spacing: Theme.l
     Component.onCompleted: Style.rescan()
-    StyleShelf { id: shelf; width: parent.width; mini: true }
-    Txt { width: parent.width; text: shelf.tip; dim: true; font.pixelSize: Theme.tS; leftPadding: Theme.s }
-    Flow {
-        width: parent.width; spacing: Theme.s
-        Btn { size: 34; icon: "undo"; text: L.t("Вернуть прежний вид"); enabled: Presets.canBack; onClicked: Presets.back() }
-        Btn { size: 34; icon: "image"; text: L.t("Сменить обои"); onClicked: Ctl.openSettings("wall") }
+    Txt { visible: root.sub !== "styles"; width: parent.width; wrapMode: Text.Wrap; dim: true; font.pixelSize: Theme.tS; leftPadding: Theme.s; text: root.sub === "walls" ? L.t("Обои общие для всех стилей: любой фон можно поставить к любому") : root.sub === "colors" ? L.t("Виды принадлежат стилю, тема и акцент общие для всех стилей") : L.t("Общее для всех стилей") }
+    Loader { width: parent.width; sourceComponent: ({ styles: styles, walls: walls, colors: colors, shape: shape, motion: motion, sounds: sounds })[root.sub] ?? null }
+    Component {
+        id: styles
+        Column {
+            spacing: Theme.l
+            StyleShelf { id: shelf; width: parent.width; mini: true; titled: false }
+            Txt { width: parent.width; wrapMode: Text.Wrap; text: shelf.tip; dim: true; font.pixelSize: Theme.tS; leftPadding: Theme.s }
+            LookFoot {}
+        }
     }
-    Txt { text: L.t("Язык"); dim: true; leftPadding: Theme.s; font.pixelSize: Theme.tS }
-    Choice { width: parent.width; fill: true; options: [["auto", L.t("Как в системе")]].concat(L.all); value: Settings.v.look_lang; onPicked: v => Settings.set("look.lang", v) }
-    Repeater {
-        model: Style.problems
-        ListRow { required property var modelData; width: root.width; icon: "info"; title: L.t("Ошибка в стиле: ") + modelData.k; sub: L.why(modelData.why) + L.t(". Взято значение по умолчанию"); interactive: false }
-    }
-    Fold { objectName: "row:@presets"; keys: ["@presets"]; title: L.t("Свои пресеты"); note: L.t("Сохранить облик, поделиться, добавить из файла"); PresetShelf { width: parent.width } }
-    AutoPage { page: "look"; skip: ["Пресеты", "Язык"]; base: 3 }
+    Component { id: walls; TabWalls { family: root.family } }
+    Component { id: colors; TabColors { family: root.family } }
+    Component { id: shape; TabShape { family: root.family } }
+    Component { id: motion; TabMotion { family: root.family } }
+    Component { id: sounds; TabSounds { family: root.family } }
 }

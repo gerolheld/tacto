@@ -32,5 +32,6 @@
   "hypr": { "gapsIn": 7, "gapsOut": 16, "rounding": 24, "border": 4, "active": "#FF7D68", "inactive": "#F6D9BF", "activeOpacity": 1, "inactiveOpacity": 1, "shadow": false, "blur": false, "desks": "slide" },
   "bar": { "look": "drawers", "width": 30, "gap": 0, "round": 100, "clock": "dots" },
   "scene": "clay",
-  "components": { "Toggle": "Toggle.qml", "Slider": "Slider.qml", "Digits": "Digits.qml", "Bar": "Bar.qml" }
+  "components": { "Toggle": "Toggle.qml", "Slider": "Slider.qml", "Digits": "Digits.qml", "Bar": "Bar.qml" },
+  "walls": ["clay"]
 }

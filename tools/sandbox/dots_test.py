@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Кружки видов на карточках стилей: щелчок достаётся тому кружку, по которому нажали, в любом стиле. Запуск: tools/box run python3 tools/sandbox/dots_test.py [щелчков [страница]]
-Экран 1920×1080, панель слева. Места кружков взяты в стиле «Точка» и не меняются: стиль не должен уводить их из-под мыши."""
+По умолчанию на «Главном»: там места кружков не сдвинуты вкладками. Экран 1920×1080, панель слева. Места кружков взяты в стиле «Точка» и не меняются: стиль не должен уводить их из-под мыши."""
 import json, os, random, subprocess, sys, time
 if os.environ.get("TACTO_SANDBOX") != "1": raise SystemExit("только внутри песочницы")
 pid = next(p for p in subprocess.run(["pgrep", "-x", "quickshell|qs"], capture_output=True, text=True).stdout.split() if ("TACTO_CONFIG_DIR=" + os.environ["TACTO_CONFIG_DIR"]).encode() in open(f"/proc/{p}/environ", "rb").read())
@@ -9,7 +9,7 @@ M = lambda *a: subprocess.run(["python3", os.path.join(os.path.dirname(__file__)
 X = {"nothing nothing": 1057, "nothing minimal": 1081, "clay clay": 1473, "clay clay-dark": 1497}
 Y, bad, n = 353, 0, int(sys.argv[1]) if len(sys.argv) > 1 else 40
 file = os.environ["TACTO_CONFIG_DIR"] + "/settings.json"; before = open(file).read(); random.seed(int(os.environ.get("SEED", 7)))
-M("move", 1000, 900); I("preset", "nothing"); time.sleep(.6); I("settings", sys.argv[2] if len(sys.argv) > 2 else "look"); time.sleep(1.5)
+M("move", 1000, 900); I("preset", "nothing"); time.sleep(.6); I("settings", sys.argv[2] if len(sys.argv) > 2 else "home"); time.sleep(1.5)
 want = [random.choice(list(X)) for _ in range(n)]
 for i, w in enumerate(want):
     x, y, slow = X[w] + random.randint(-7, 7), Y + random.randint(-5, 9), i % 3

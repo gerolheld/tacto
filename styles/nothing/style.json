@@ -30,5 +30,6 @@
   "caps": false,
   "hypr": { "gapsIn": 4, "gapsOut": 10, "rounding": 16, "border": 1, "active": "#FFFFFF", "inactive": "#2A2A2A", "activeOpacity": 1, "inactiveOpacity": 0.94, "shadow": false, "blur": true },
   "bar": { "look": "drawers", "width": 26, "gap": 0, "round": 100, "clock": "dots" },
-  "components": {}
+  "components": {},
+  "walls": ["eclipse", "balls", "pins"]
 }

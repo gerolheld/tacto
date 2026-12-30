@@ -44,7 +44,7 @@ The installer shows what it is going to do and waits for a yes. Then it:
 
 Run it as yourself, not with sudo. Running it again is safe and repairs damaged program files.
 
-tacto switches apps (GTK) between light and dark along with its own theme. It colors the kitty terminal only if you include its file yourself. You can turn this off in settings: Appearance → Color terminal and GTK. Uninstalling puts back what was set before. The power profile stays as your system had it on the first start; after that the performance modes change it.
+tacto switches apps (GTK) between light and dark along with its own theme. It colors the kitty terminal only if you include its file yourself. You can turn this off in settings: System → General → Color terminal and GTK. Uninstalling puts back what was set before. The power profile stays as your system had it on the first start; after that the performance modes change it.
 
 ## Update
 

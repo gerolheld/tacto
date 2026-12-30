@@ -25,7 +25,9 @@ var style = {
     hypr: { gapsIn: 4, gapsOut: 10, rounding: 16, border: 1, active: "#FFFFFF", inactive: "#2A2A2A", activeOpacity: 1, inactiveOpacity: 0.94, shadow: false, blur: true, desks: "slide" },
     bar: { look: "caps", width: 40, gap: 8, round: 100, clock: "dots" },
     scene: "",             // живой фон темы: slice, eclipse, balls, clay. Пусто: у тёмной затмение, у светлой шары
-    components: {}         // свои файлы вместо общих: Toggle, Slider, Digits, Bar
+    components: {},        // свои файлы вместо общих: Toggle, Slider, Digits, Bar
+    walls: [],             // свои живые фоны стиля, они стоят первыми на вкладке «Обои»
+    tabs: ["walls", "colors", "shape", "motion", "sounds"]      // вкладки страницы стиля в настройках
 };
 
 // Родные краски фона «Срез»: стиля, для которого он нарисован, больше нет
@@ -45,6 +47,11 @@ function merge(def, got, path, bad) {
         else if (got && typeof got === "object") for (k in got) if (!(k in def)) bad.push({ k: (path ? path + "." : "") + k, why: "такого поля нет" });
         if (got !== undefined && (typeof got !== "object" || got === null)) { bad.push({ k: path, why: "нужна группа полей" }); return def; }
         return out;
+    }
+    if (Array.isArray(def) && (!def.length || typeof def[0] === "string")) {      // список имён любой длины
+        if (got === undefined) return def;
+        if (Array.isArray(got) && got.every(function (x) { return typeof x === "string"; })) return got;
+        bad.push({ k: path, why: "нужен список имён" }); return def;
     }
     if (Array.isArray(def)) {
         if (Array.isArray(got) && got.length === def.length && got.every(function (x) { return typeof x === "number" && isFinite(x) && x > 0; })) return got;

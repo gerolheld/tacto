@@ -8,9 +8,11 @@ import "../wall"
 Grid {
     id: root
     readonly property var names: ({ auto: [L.t("Как в стиле"), L.t("Меняется вместе со стилем")], eclipse: [L.t("Затмение"), L.t("Корона дышит под музыку, луч смотрит на курсор")], balls: [L.t("Шары"), L.t("Катятся от курсора и при смене стола")], pins: [L.t("Иглы"), L.t("Рельеф ходит волной, под мышью вмятина")], slice: [L.t("Срез"), L.t("Ломти ездят, под курсором сходятся")], clay: [L.t("Комки"), L.t("Слипаются и делятся, курсор оставляет ямку")] })
-    columns: Math.max(2, Math.floor((width + Theme.m) / 210)); spacing: Theme.m
+    property var list: ["auto"].concat(Wall.scenes)
+    property real cell: 210          // меньше этого образец не сжимается
+    columns: Math.max(2, Math.floor((width + Theme.m) / cell)); spacing: Theme.m
     Repeater {
-        model: ["auto"].concat(Wall.scenes)
+        model: root.list
         TactileSurface {
             id: tile
             required property string modelData

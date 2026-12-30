@@ -34,4 +34,4 @@ say "Распаковываю движок" "Unpacking the engine"; cp "$from/$a
 say "Распаковываю плагин" "Unpacking the plugin"; mkdir "$tmp/p"; bsdtar -xf "$from/$zip" -C "$tmp/p"; m=$(find "$tmp/p" -maxdepth 2 \( -name 'plugin*.toml' -o -name 'manifest*' \) | head -1); src=$(dirname "${m:-$tmp/p/$id/x}")
 [ -x "$tmp/squashfs-root/usr/bin/waywallen" ] && [ -d "$src" ] || die "в архивах не то, что ожидалось" "the archives do not contain what was expected"
 rm -rf -- "$to/app" "$to/plugins/$id"; mv "$tmp/squashfs-root" "$to/app"; mv "$src" "$to/plugins/$id"
-say "Готово: $to ($(du -sh "$to" | cut -f1)). В настройках tacto, раздел «Обои», нажми «Ещё раз»." "Done: $to ($(du -sh "$to" | cut -f1)). In tacto settings, Wallpaper section, press Retry."
+say "Готово: $to ($(du -sh "$to" | cut -f1)). В настройках tacto открой «Внешний вид» → «Обои» и нажми «Ещё раз»." "Done: $to ($(du -sh "$to" | cut -f1)). In tacto settings open Appearance, Wallpaper, and press Retry."

@@ -1,5 +1,27 @@
 # Что изменилось / Changelog
 
+## 0.13.2
+
+Настройки разложены по разделам и вкладкам. Сами настройки, виджеты и сочетания не меняются. / Settings are sorted into sections and tabs. Your settings, widgets and shortcuts are unchanged.
+
+### ru
+
+- Слева девять разделов вместо двадцати четырёх. Внутри раздела части кнопками сверху, у больших частей свои вкладки: длинных простыней больше нет.
+- «Внешний вид» сразу с вкладками сверху: «Стиль», «Обои», «Цвета», «Форма и текст», «Анимации», «Звуки».
+- Поиск, «Сменить обои» и команды открывают сразу нужную вкладку. Прежние имена разделов в `ipc tacto settings` работают.
+- Кнопка сброса называет, что она сбросит, и трогает только то, что на экране. Закреплённые программы, список дел и свои наборы она больше не стирает.
+- Язык и «Красить терминал и GTK» переехали в «Система» → «Общее».
+- В узком окне и на других языках длинные названия не обрезаются и не налезают друг на друга.
+
+### en
+
+- Nine sections on the left instead of twenty four. Parts of a section are buttons at the top, large parts have their own tabs: no more long scrolls.
+- Appearance has tabs at the top: Style, Wallpaper, Colors, Shape and text, Animations, Sounds.
+- Search, Change wallpaper and commands open the right tab directly. Old section names still work in `ipc tacto settings`.
+- The reset button says what it resets and touches only what is on screen. It no longer wipes pinned apps, the to-do list or your saved sets.
+- Language and terminal and GTK colors moved to System, General.
+- In a narrow window and in other languages long names are no longer cut off or overlapping.
+
 ## 0.13.1
 
 Меньше нагрузки, вид прежний. Настройки, виджеты и сочетания не меняются. / Less load, same look. Settings, widgets and shortcuts are unchanged.

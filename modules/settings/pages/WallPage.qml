@@ -2,10 +2,13 @@ import QtQuick
 import qs.core
 import qs.ui
 import qs.services
+import "../../../core/schema.js" as Schema
 import ".."
 
 Column {
     id: root
+    property var mine: []             // фоны стиля, на странице которого стоим: они первыми
+    property bool live_: true         // этот стиль включён: тогда плитка «Как в стиле» про него
     property string query: ""
     property string type: "all"
     property int limit: 18
@@ -18,22 +21,29 @@ Column {
     readonly property var all: live ? Engine.items.map(i => ({ id: "engine:" + i.dir, name: i.title, sub: types[i.type], type: i.type, pic: i.preview, ok: Engine.usable(i) })) : Wall.images.map(p => ({ id: "image:" + p, name: Wall.name(p), sub: "", type: "image", pic: p, ok: true }))
     readonly property var hits: all.filter(i => (!live || type === "all" || i.type === type) && (!query || i.name.toLowerCase().includes(query.toLowerCase())))
     width: parent ? parent.width : 600; spacing: Theme.l
-    Component.onCompleted: { Wall.scan(); Engine.scan(); Engine.readProps(Engine.dir); }
+    Component.onCompleted: { if (wantKey.startsWith("scene.")) asked = true; Wall.scan(); Engine.scan(); Engine.readProps(Engine.dir); }
     onKindChanged: { limit = 18; query = ""; }
     Connections { target: Engine; function onDirChanged() { Engine.readProps(Engine.dir); } }
 
-    AutoPage { page: "wall"; only: ["Фон"] }
+    AutoPage { page: "walls"; only: ["Фон"] }
 
     Column { // свои фоны tacto: от стиля они не зависят
         visible: root.kind === "theme"; width: parent.width; spacing: Theme.m
-        SceneShelf { id: shelf; width: parent.width }
+        Txt { visible: root.mine.length > 0; text: L.t("Фоны этого стиля"); dim: true; leftPadding: Theme.s; font.pixelSize: Theme.tS }
+        SceneShelf { id: shelf; width: parent.width; cell: 160; list: root.mine.length ? (root.live_ ? ["auto"] : []).concat(root.mine) : ["auto"].concat(Wall.scenes) }
+        Txt { visible: root.mine.length > 0; text: L.t("Другие фоны"); dim: true; leftPadding: Theme.s; font.pixelSize: Theme.tS }
+        SceneShelf { visible: root.mine.length > 0; width: parent.width; cell: 160; list: root.mine.length ? Wall.scenes.filter(n => !root.mine.includes(n)) : [] }
         Txt { width: parent.width; wrapMode: Text.Wrap; dim: true; font.pixelSize: Theme.tS; leftPadding: Theme.s; text: shelf.names[Settings.v.scene_kind][1] + ". " + L.t("Любой фон работает с любым стилем") }
     }
-    Group {
-        visible: root.kind === "theme" || root.asked; title: L.t("Как он живёт"); order: 1
-        Repeater {
-            model: ["scene.paint", "scene.move", "scene.side", "scene.react", "scene.music"]
-            SetRow { required property string modelData; key: modelData; objectName: "row:" + key; off: root.kind !== "theme" || key === "scene.paint" && Settings.v.scene_kind === "auto" }
+    Fold {
+        id: life
+        readonly property var list: ["scene.paint", "scene.move", "scene.side", "scene.react", "scene.music"]
+        visible: root.kind === "theme" || root.asked; title: L.t("Как он живёт"); keys: list; note: list.map(k => L.t(Schema.get(k).n)).join(" · ")
+        Group {
+            Repeater {
+                model: life.list
+                SetRow { required property string modelData; key: modelData; objectName: "row:" + key; off: root.kind !== "theme" || key === "scene.paint" && Settings.v.scene_kind === "auto" }
+            }
         }
     }
 
@@ -116,5 +126,5 @@ Column {
             }
         }
     }
-    AutoPage { page: "wall"; skip: root.live ? ["Фон", "Фоны tacto"] : ["Фон", "Фоны tacto", "Живые обои"]; base: 4 }
+    AutoPage { page: "walls"; skip: root.live ? ["Фон", "Фоны tacto"] : ["Фон", "Фоны tacto", "Живые обои"]; base: 4 }
 }

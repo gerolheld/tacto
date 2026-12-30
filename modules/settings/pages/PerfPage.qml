@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell.Hyprland
 import qs.core
 import qs.ui
 import qs.services
@@ -32,7 +31,6 @@ Column {
             }
         }
     }
-    Txt { visible: Perf.paused; text: L.t("Сейчас игра: ") + Perf.gameName + L.t(". Обои, виджеты и анимации на паузе, профиль прежний."); dim: true; leftPadding: Theme.s }
     Txt { text: L.t("Что делает профиль"); dim: true; leftPadding: Theme.s; font.pixelSize: Theme.tS }
     Choice { width: parent.width; fill: true; options: Schema.profiles; value: root.edit; onPicked: v => root.edit = v }
     Group {
@@ -51,19 +49,6 @@ Column {
                 Row { id: nameRow; x: Theme.l; y: r.tight ? 12 : (r.height - height) / 2; spacing: Theme.s; Txt { text: L.t(r.modelData.n) } Cost { level: r.modelData.c; anchors.verticalCenter: parent.verticalCenter } }
                 Btn { icon: "undo"; look: "ghost"; size: 30; anchors.right: ch.left; anchors.rightMargin: Theme.s; anchors.verticalCenter: ch.verticalCenter; scale: r.mine ? 1 : 0; visible: scale > 0.01; Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.normalMs); easing.type: Easing.OutBack } } onClicked: Perf.set(root.edit, r.modelData.k, Perf.rowDefault(root.edit, r.modelData.k)) }
                 Choice { id: ch; anchors.right: parent.right; anchors.rightMargin: Theme.l; y: r.tight ? r.height - height - 12 : (r.height - height) / 2; thick: 34; options: r.modelData.o; value: r.val; onPicked: v => Perf.set(root.edit, r.modelData.k, v) }
-            }
-        }
-    }
-    AutoPage { page: "perf"; skip: ["Профиль"]; base: 3 }
-    Group {
-        title: L.t("Свои игры"); order: 4; pad: Theme.s
-        note: L.t("Игры Steam и gamescope узнаются сами. Сюда добавляй остальное: открой программу и выбери её.")
-        Flow {
-            width: parent.width; spacing: Theme.s
-            Repeater { model: Settings.v.perf_apps; Btn { required property string modelData; text: Hypr.nameFor(modelData); icon: "close"; look: "solid"; onClicked: Settings.set("perf.apps", Settings.v.perf_apps.filter(a => a !== modelData)) } }
-            Repeater {
-                model: [...new Set(Hyprland.toplevels.values.map(t => t.lastIpcObject?.class).filter(c => c && c !== "tacto" && !Settings.v.perf_apps.includes(c)))]
-                Btn { required property string modelData; text: Hypr.nameFor(modelData); icon: "plus"; onClicked: Settings.set("perf.apps", Settings.v.perf_apps.concat([modelData])) }
             }
         }
     }
