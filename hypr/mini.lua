@@ -1,8 +1,12 @@
 -- Маленькое окно поверх всего и «показать рабочий стол». Подключает live.lua, оболочка зовёт tacto_mini.
 -- Закреплённое (pin) окно Hyprland рисует и над полным экраном, и на каждом столе. Прежнее место записано меткой
 -- на самом окне: переживает hyprctl reload и перезапуск оболочки.
-local W = { size = 0.26, corner = "br", gap = 18 }
-local TAG, MEM = "tacto-mini", "tacto-was_"
+local W = { size = 0.26, corner = "br", gap = 18, hush = false }
+local TAG, MEM, HUSH = "tacto-mini", "tacto-was_", "tacto-hush"
+-- С этой меткой окно не попадает в показ экрана и снимки: зрители видят на его месте чёрный прямоугольник, человек само окно.
+-- Уведомлению поверх игры то же самое даёт имя его слоя
+pcall(function() hl.window_rule({ name = "tacto-hush", match = { tag = HUSH }, no_screen_share = true }) end)
+pcall(function() hl.layer_rule({ name = "tacto-secret", match = { namespace = "tacto-secret" }, no_screen_share = true }) end)
 
 function W.set(o) for k, v in pairs(o) do W[k] = v end end
 local function sel(w) return "address:" .. w.address:gsub("^address:", "") end
@@ -13,7 +17,8 @@ local function tags(w)
 end
 -- Динамические метки Hyprland показывает со звёздочкой на конце
 local function memo(w) for _, t in ipairs(tags(w)) do local m = t:gsub("%*$", ""); if m:sub(1, #MEM) == MEM then return m end end end
-function W.is(w) for _, t in ipairs(tags(w)) do if t:gsub("%*$", "") == TAG then return true end end return false end
+local function has(w, tag) for _, t in ipairs(tags(w)) do if t:gsub("%*$", "") == tag then return true end end return false end
+function W.is(w) return has(w, TAG) end
 local function wsname(w) local s = w.workspace; return s and (s.id and s.id > 0 and tostring(s.id) or s.name) or "" end
 local function to(k) return k:match("^%d+$") and tonumber(k) or (k:match("^special") and k or "name:" .. k) end
 local function hex(s) return (s:gsub(".", function(c) return string.format("%02x", c:byte()) end)) end
@@ -47,7 +52,7 @@ local function shrink(w)
     local _, _, mw, mh = area(m); local ratio = math.max(0.45, math.min(1.3, b / math.max(1, a)))
     local ww = math.max(280, math.floor(mw * W.size)); local hh = math.floor(math.min(ww * ratio, mh * 0.6)); if hh < ww * ratio - 1 then ww = math.floor(hh / ratio) end
     run("tag", { tag = "+" .. MEM .. table.concat({ w.floating and 1 or 0, math.floor(x), math.floor(y), math.floor(a), math.floor(b), full, hex(name) }, "_"), window = s })
-    run("tag", { tag = "+" .. TAG, window = s })
+    run("tag", { tag = "+" .. TAG, window = s }); if W.hush then run("tag", { tag = "+" .. HUSH, window = s }) end
     if not w.floating then run("float", { action = "enable", window = s }) end
     -- Окно с другого стола или экрана: сначала сюда. Закрепить можно и поверх игры, из полного экрана она не выходит
     if w.monitor and w.monitor.name ~= m.name then run("move", { monitor = m.name, follow = false, window = s }) end
@@ -59,7 +64,7 @@ end
 local function grow(w, still)
     local s, m = sel(w), memo(w); local fl, x, y, a, b, full, name = (m or ""):match("^" .. MEM:gsub("%-", "%%-") .. "(%d)_(%-?%d+)_(%-?%d+)_(%d+)_(%d+)_(%d)_(%x*)$")
     if w.pinned then run("pin", { action = "disable", window = s }) end
-    run("tag", { tag = "-" .. TAG, window = s }); if m then run("tag", { tag = "-" .. m, window = s }) end
+    run("tag", { tag = "-" .. TAG, window = s }); if has(w, HUSH) then run("tag", { tag = "-" .. HUSH, window = s }) end if m then run("tag", { tag = "-" .. m, window = s }) end
     if not fl then run("float", { action = "disable", window = s }); return end
     name = unhex(name); if name ~= "" and name ~= wsname(w) then run("move", { workspace = to(name), follow = not still, window = s }) end
     if fl == "1" then run("resize", { x = tonumber(a), y = tonumber(b), window = s }); run("move", { x = tonumber(x), y = tonumber(y), window = s })
@@ -79,6 +84,12 @@ function W.toggle(addr, still)
     local w = addr and hl.get_window("address:" .. addr) or not addr and hl.get_active_window(); if not w then return end
     if not addr and tacto_spaces and tacto_spaces.blind() then return end
     if W.is(w) then grow(w, still) else shrink(w) end
+end
+
+-- Спрятать закреплённое окно от показа экрана или вернуть. Обычные окна не трогаем: метку с них было бы некому снять
+function W.veil(addr)
+    local w = hl.get_window("address:" .. addr); if not w or not W.is(w) then return end
+    run("tag", { tag = (has(w, HUSH) and "-" or "+") .. HUSH, window = sel(w) })
 end
 
 -- Рабочий стол: уходим на ближайший пустой, повторное нажатие возвращает. Окна никуда не девались, раскладка цела

@@ -25,9 +25,15 @@ Singleton {
     // Снизу вверх: обычные, плавающие, развёрнутые, внутри по времени последнего фокуса
     function _order(a, b) { const p = a.lastIpcObject, q = b.lastIpcObject, r = o => (o.fullscreen > 0 ? 2 : 0) + (o.floating ? 1 : 0); return r(p) - r(q) || (q.focusHistoryID ?? 99) - (p.focusHistoryID ?? 99); }
     readonly property var desks: { const l = Spaces.keys.slice(); wins.forEach(t => { const k = keyOf(t.workspace); if (k.startsWith("special") && !l.includes(k)) l.push(k); }); return l; }
-    function deskName(k) { return k.startsWith("special") ? L.t("Особый стол") : /^\d+$/.test(k) ? L.t("Стол ") + k : k; }
-    // Первый пустой стол для «+»
-    readonly property string empty: { const k = Spaces.keys.find(x => /^\d+$/.test(x) && !Spaces.wins(x).length); if (k) return k; const n = Math.max(0, ...Spaces.keys.map(Number).filter(x => x > 0)) + 1; return n <= 10 ? String(n) : ""; }
+    function deskName(k) { return k.startsWith("special") ? L.t("Особый стол") : Spaces.title(k); }
+    // Окно на «+» ложится на первый пустой стол, щелчок по «+» добавляет новый
+    readonly property string next: Spaces.last < 99 ? String(Spaces.last + 1) : ""
+    function grow() { const n = Number(next); if (n > Settings.v.bar_wsCount) Settings.set("bar.wsCount", n); }
+    // Убрать можно любой обычный стол: окна переезжают на соседний, следующие столы сдвигаются.
+    // На двух экранах номера поделены между ними, и сдвиг увёл бы окна на чужой: там только последний и пустой
+    function spareDesk(k) { return /^\d+$/.test(k) && Spaces.last > 1 && Settings.v.bar_wsCount > 1 && (Quickshell.screens.length < 2 || k === String(Settings.v.bar_wsCount) && Number(k) === Spaces.last && k !== here && !Spaces.wins(k).length); }
+    function cutDesk(k) { if (!spareDesk(k)) return; Sfx.play("drop"); const n = Number(k); if (Spaces.wins(k).length || n < Spaces.last || k === here) Hypr.evalLua("if tacto_spaces then tacto_spaces.cut(" + n + ") end"); if (n <= Settings.v.bar_wsCount) Settings.set("bar.wsCount", Settings.v.bar_wsCount - 1); }
+    readonly property string empty: { const k = Spaces.keys.find(x => /^\d+$/.test(x) && !Spaces.wins(x).length); return k ?? next; }
     function app(t) { return Hypr.nameFor(t.lastIpcObject?.class ?? ""); }
     function title(t) { return t.title || app(t); }
 
@@ -94,10 +100,12 @@ Singleton {
     Timer { id: spare_; interval: 1500; onTriggered: root.dying = [] }
     function drop(t, key) {
         const to = key === "+" ? empty : key; if (!t || !to || keyOf(t.workspace) === to) return false;
+        if (key === "+" && to === next) grow();
         Hypr.moveWindow(t, /^\d+$/.test(to) ? to : to.startsWith("special") ? "'" + to + "'" : "'name:" + to + "'"); Sfx.play("drop"); return true;
     }
     function goDesk(key) {
-        const k = key === "+" ? empty : key; if (!k) return;
+        const k = key === "+" ? next || empty : key; if (!k) return;
+        if (key === "+" && k === next) grow();
         if (k.startsWith("special")) { Hypr.dispatch("hl.dsp.workspace.toggle_special('" + k.replace(/^special:?/, "") + "')"); leave(); return; }
         if (k !== here) { goal = k; Spaces.go(k); }
     }

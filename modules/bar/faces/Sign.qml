@@ -17,11 +17,11 @@ Item {
     property real px: 18
     readonly property string sign: part === "status" ? bar.lead : part
     Loader { active: root.part === "clock"; anchors.centerIn: parent; sourceComponent: Hours { flat: !root.bar.vert && !root.bar.dial; px: Theme.tM; ink: root.ink; ink2: Theme.alpha(root.ink, 0.65) } }
-    Txt { visible: root.part === "desks"; anchors.centerIn: parent; text: root.part === "desks" ? Spaces.mark(root.mid) : ""; kind: "mono"; strong: true; font.pixelSize: Theme.tS; color: root.ink }
+    Txt { visible: root.part === "desks"; anchors.centerIn: parent; text: root.part === "desks" ? Spaces.mark(root.mid) : ""; kind: "mono"; strong: true; font.pixelSize: Theme.tS; color: root.ink; opacity: root.part === "desks" && Spaces.edgy(root.mid) && !root.hot && Spaces.current !== root.mid ? 0.45 : 1; Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.normalMs) } } }
     Txt { visible: root.part === "status" && root.sign === "layout"; anchors.centerIn: parent; text: root.bar.layoutCode; kind: "mono"; strong: true; font.pixelSize: Theme.tXs; color: root.ink }
     Icon {
         visible: name !== ""; anchors.centerIn: parent; size: root.px; color: root.ink; accent: !root.alert
-        name: root.part === "desks" || root.part === "clock" || root.part === "spotify" ? "" : root.part === "logo" || root.part === "power" ? root.part : root.part === "discord" ? Discord.talking ? Discord.micOff ? "micOff" : "mic" : "" : root.bar.signIcon(root.sign)
+        name: root.part === "desks" ? Spaces.icon(root.mid) : root.part === "clock" || root.part === "spotify" ? "" : root.part === "logo" || root.part === "power" ? root.part : root.part === "discord" ? Discord.talking ? Discord.micOff ? "micOff" : "mic" : "" : root.bar.signIcon(root.sign)
         opacity: root.part === "net" && !Net.online ? 0.5 : 1
     }
     Loader { // чужие значки без цвета, цвет приходит под курсором

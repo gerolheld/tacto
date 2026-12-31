@@ -24,13 +24,13 @@ Column {
             ScreencopyView {
                 id: view
                 width: sourceSize.width; height: sourceSize.height; transformOrigin: Item.TopLeft; scale: frame.k
-                captureSource: root.win?.wayland ?? null; live: true; paintCursor: false
+                captureSource: Gamebar.hushed(root.win) ? null : root.win?.wayland ?? null; live: true; paintCursor: false
                 layer.enabled: true; layer.smooth: true; layer.mipmap: true
             }
         }
     }
     Txt { width: parent.width; text: Hypr.activeTitle || L.t("Нет окна"); strong: true; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight }
-    Txt { width: parent.width; text: Hypr.nameFor(Hypr.activeClass) + (root.win?.workspace ? L.t(" · стол ") + root.win.workspace.name : ""); dim: true; font.pixelSize: Theme.tS }
+    Txt { width: parent.width; text: Hypr.nameFor(Hypr.activeClass) + (root.win?.workspace ? " · " + Spaces.title(root.win.workspace.name) : ""); dim: true; font.pixelSize: Theme.tS }
     Row {
         spacing: Theme.s
         Btn { icon: "resize"; text: L.t("Весь экран"); onClicked: Hypr.fullWindow(root.win) }

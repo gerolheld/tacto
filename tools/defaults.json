@@ -1,5 +1,5 @@
 {
- "version": 4,
+ "version": 5,
  "set": {
   "look.style": "nothing",
   "look.presetPrev": {},
@@ -204,6 +204,37 @@
   "load.hotGpu": 90,
   "load.mem": 92,
   "load.disk": 5,
+  "island.tabs": [
+   [
+    "music",
+    true
+   ],
+   [
+    "load",
+    true
+   ],
+   [
+    "timer",
+    true
+   ],
+   [
+    "notif",
+    true
+   ],
+   [
+    "discord",
+    true
+   ],
+   [
+    "mic",
+    true
+   ],
+   [
+    "record",
+    true
+   ]
+  ],
+  "island.tabsAt": "top",
   "island.order": [
    [
     "notif",
@@ -321,6 +352,7 @@
   "widgets.gap": 14,
   "widgets.density": "4",
   "widgets.whole": false,
+  "widgets.mine": [],
   "widgets.sets": [],
   "widgets.opacity": 0.94,
   "widgets.layout": [
@@ -422,8 +454,14 @@
   "cross.where": "always",
   "mini.size": 26,
   "mini.corner": "br",
+  "mini.hush": false,
   "keys.layout": "new",
   "keys.tap": true,
+  "game.desk": true,
+  "game.deskShow": false,
+  "game.deskFull": true,
+  "game.tear": false,
+  "perf.notGames": [],
   "perf.apps": [],
   "perf.matrix": {},
   "display.mode": "",
@@ -441,6 +479,11 @@
   "notif.time": 6,
   "notif.max": 4,
   "notif.keep": 100,
+  "notif.game": "urgent",
+  "notif.gameApps": [],
+  "notif.gameText": true,
+  "notif.gameHush": false,
+  "notif.gamePlace": "mid",
   "osd.on": true,
   "osd.look": "glyph",
   "idle.screen": 0,
@@ -539,6 +582,7 @@
   "mixer": {},
   "net": {},
   "note": {},
+  "own": {},
   "photo": {
    "path": "",
    "every": 0,

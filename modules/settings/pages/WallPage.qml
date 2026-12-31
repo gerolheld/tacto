@@ -27,22 +27,26 @@ Column {
 
     AutoPage { page: "walls"; only: ["Фон"] }
 
+    property string sort: Wall.stills.includes(Settings.v.scene_kind) ? "still" : "live"      // какая полка открыта
+    readonly property bool calm: Wall.stills.includes(Settings.v.scene_kind)
     Column { // свои фоны tacto: от стиля они не зависят
         visible: root.kind === "theme"; width: parent.width; spacing: Theme.m
-        Txt { visible: root.mine.length > 0; text: L.t("Фоны этого стиля"); dim: true; leftPadding: Theme.s; font.pixelSize: Theme.tS }
-        SceneShelf { id: shelf; width: parent.width; cell: 160; list: root.mine.length ? (root.live_ ? ["auto"] : []).concat(root.mine) : ["auto"].concat(Wall.scenes) }
-        Txt { visible: root.mine.length > 0; text: L.t("Другие фоны"); dim: true; leftPadding: Theme.s; font.pixelSize: Theme.tS }
-        SceneShelf { visible: root.mine.length > 0; width: parent.width; cell: 160; list: root.mine.length ? Wall.scenes.filter(n => !root.mine.includes(n)) : [] }
-        Txt { width: parent.width; wrapMode: Text.Wrap; dim: true; font.pixelSize: Theme.tS; leftPadding: Theme.s; text: shelf.names[Settings.v.scene_kind][1] + ". " + L.t("Любой фон работает с любым стилем") }
+        Choice { objectName: "wallSort"; options: [["live", L.t("Анимированные")], ["still", L.t("Статичные")]]; value: root.sort; onPicked: v => root.sort = v }
+        SceneShelf { visible: root.sort === "still"; width: parent.width; cell: 160; list: root.sort === "still" ? Wall.stills : [] }
+        Txt { visible: root.sort === "live" && root.mine.length > 0; text: L.t("Фоны этого стиля"); dim: true; leftPadding: Theme.s; font.pixelSize: Theme.tS }
+        SceneShelf { id: shelf; visible: root.sort === "live"; width: parent.width; cell: 160; list: root.sort !== "live" ? [] : root.mine.length ? (root.live_ ? ["auto"] : []).concat(root.mine) : ["auto"].concat(Wall.scenes) }
+        Txt { visible: root.sort === "live" && root.mine.length > 0; text: L.t("Другие фоны"); dim: true; leftPadding: Theme.s; font.pixelSize: Theme.tS }
+        SceneShelf { visible: root.sort === "live" && root.mine.length > 0; width: parent.width; cell: 160; list: root.sort === "live" && root.mine.length ? Wall.scenes.filter(n => !root.mine.includes(n)) : [] }
+        Txt { width: parent.width; wrapMode: Text.Wrap; dim: true; font.pixelSize: Theme.tS; leftPadding: Theme.s; text: (root.calm === (root.sort === "still") ? shelf.names[Settings.v.scene_kind][1] + ". " : "") + (root.sort === "still" ? L.t("Стоит на месте, а краски берёт у стиля") : L.t("Любой фон работает с любым стилем")) }
     }
     Fold {
         id: life
-        readonly property var list: ["scene.paint", "scene.move", "scene.side", "scene.react", "scene.music"]
+        readonly property var list: root.calm && !root.asked ? ["scene.side"] : ["scene.paint", "scene.move", "scene.side", "scene.react", "scene.music"]      // статичному остаётся только место
         visible: root.kind === "theme" || root.asked; title: L.t("Как он живёт"); keys: list; note: list.map(k => L.t(Schema.get(k).n)).join(" · ")
         Group {
             Repeater {
                 model: life.list
-                SetRow { required property string modelData; key: modelData; objectName: "row:" + key; off: root.kind !== "theme" || key === "scene.paint" && Settings.v.scene_kind === "auto" }
+                SetRow { required property string modelData; key: modelData; objectName: "row:" + key; off: root.kind !== "theme" || root.calm && key !== "scene.side" || key === "scene.paint" && Settings.v.scene_kind === "auto" }
             }
         }
     }

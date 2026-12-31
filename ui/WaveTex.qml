@@ -12,6 +12,7 @@ Canvas {
     property bool keep: false        // рисунок ещё не доиграл, хотя звук уже ровный
     property bool demo: false        // показ в меню: без музыки рисуется придуманная
     property bool moving: false      // и она движется
+    property bool mute: false        // плеер играет, а звука нет: для показа всё равно придуманная
     property int rows: 1
     property real speed: 0           // сколько прошлых строк уходит за секунду
     property bool round: false       // сгладить соседние полосы: горам нужны склоны, а не ступени
@@ -33,8 +34,8 @@ Canvas {
         _put(head, round ? _soft(w) : w, t); stepped(dt);
     }
     function _flat() { return !_rows.some(r => r && (r[0].some(v => v > 0) || r[1].some(v => v > 0))); }
-    readonly property bool heard: on && Cava.want
-    Connections { target: Cava; function onTick(dt) { if (!root.on) return; fall.stop(); root._step(dt, Cava.wave, Cava.tops); hush.restart(); } }
+    readonly property bool heard: on && Cava.want && !mute
+    Connections { target: Cava; function onTick(dt) { if (!root.on || root.mute) return; fall.stop(); root._step(dt, Cava.wave, Cava.tops); hush.restart(); } }
     onOnChanged: if (!on && !demo) fall.start()
     onDemoChanged: if (demo) fall.stop()
     Timer { id: hush; interval: 180; onTriggered: if (!root.demo) fall.start() }

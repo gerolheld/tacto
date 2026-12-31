@@ -26,7 +26,7 @@ Singleton {
     readonly property var windows: Hyprland.toplevels.values
     // Настоящий полный экран. Развёрнутое окно (Super+D) сюда не входит, а hasFullscreen у стола его считает
     // В ленте такое окно может уйти за край, на экране остаётся полоска в отступ: тогда оно ничего не закрывает
-    function filled(ws) { return !!ws && Hyprland.toplevels.values.some(t => t.workspace === ws && (t.lastIpcObject?.fullscreen ?? 0) >= 2 && onScreen(t.lastIpcObject, ws.monitor)); }
+    function filled(ws) { return !!ws && Games.staged(ws) || !!ws && Hyprland.toplevels.values.some(t => t.workspace === ws && (t.lastIpcObject?.fullscreen ?? 0) >= 2 && onScreen(t.lastIpcObject, ws.monitor)); }
     function onScreen(o, m) { if (!m || !o?.at || !o.size) return true; const w = m.width / (m.scale || 1), x = o.at[0] - m.x; return x < w - 40 && x + o.size[0] > 40; }
     function dispatch(lua) { Hyprland.dispatch(lua); }
     function evalLua(lua) { Quickshell.execDetached(["hyprctl", "eval", lua]); }

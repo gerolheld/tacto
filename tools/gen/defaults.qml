@@ -36,9 +36,9 @@ QtObject {
         is("пустой файл", Schema.migrate({}), { version: keepV });
         is("файл новее нас", Schema.migrate({ version: 99, "x.y": 1 }), { version: 99, "x.y": 1 });
         const g = Schema.migrate({ version: 3, "look.style": "glass", "look.glass": "#118833", "motion.speed": 0.8, "motion.bounce": 0.5, "win.gapsOut": 17, "look.presetLayout": { "motion.speed": { was: 1.3, put: 0.8 }, "motion.bounce": { was: null, put: 0.6 } }, "look.presetPrev": { set: { "look.style": "glitch", "look.glitchPal": "ash" }, held: {} } });
-        is("«Стекло» стало «Точкой»", g, { version: keepV, "look.style": "nothing", "motion.speed": 1.3, "motion.bounce": 0.5, "win.gapsOut": 17, "look.presetLayout": {}, "look.presetPrev": { set: { "look.style": "nothing" }, held: {} } });
+        is("«Стекло» стало «Точкой»", g, { version: keepV, "look.style": "nothing", "motion.speed": 1.3, "motion.bounce": 0.5, "win.gapsOut": 17, "look.presetLayout": {}, "look.presetPrev": { set: { "look.style": "nothing" }, held: {} }, "game.desk": false });
         const r = Schema.migrate({ version: 3, "look.style": "glitch", "wall.kind": "theme" }); is("обои «Глитча» остались", [r["look.style"], r["scene.kind"], r["scene.paint"]], ["nothing", "slice", "own"]);
-        is("чужой стиль не тронут", Schema.migrate({ version: 3, "look.style": "clay", "scene.kind": "balls" }), { version: keepV, "look.style": "clay", "scene.kind": "balls" });
+        is("чужой стиль не тронут", Schema.migrate({ version: 3, "look.style": "clay", "scene.kind": "balls" }), { version: keepV, "look.style": "clay", "scene.kind": "balls", "game.desk": false });
         Schema.VERSION = 5;
         Schema.was = { 3: { set: { "widgets.cell": 132 }, style: { nothing: { "win.rounding": 16 }, glass: { "win.rounding": 20 } }, widget: { clock: { face: "digits", grain: "1" } }, perf: { eco: { wall: "still" } } },
             4: { set: { "widgets.cell": 140, "widgets.layout": [{ id: "a", type: "clock", o: { grain: "2" } }] } } };

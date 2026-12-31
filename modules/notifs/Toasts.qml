@@ -10,7 +10,7 @@ import qs.services
 LazyLoader {
     id: root
     property bool busy: false
-    active: (Notifs.popups.length > 0 || busy) && !Isle.takes("notif")
+    active: (Notifs.popups.length > 0 || busy) && !Isle.takes("notif") && !Isle.gaming
     PanelWindow {
         id: win
         component Toast: Swipe { property real want: 0; property real h: 0; property bool leaving: false }

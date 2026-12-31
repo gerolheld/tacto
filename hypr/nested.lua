@@ -17,11 +17,12 @@ for k, n in pairs({ R = "launcher", A = "quick", X = "dash", I = "settings", V =
     hl.bind("ALT + " .. k, hl.dsp.global("tacto:" .. n))
 end
 for d = 1, 9 do
-    hl.bind("ALT + code:" .. (9 + d), hl.dsp.focus({ workspace = d }))
-    hl.bind("ALT + SHIFT + code:" .. (9 + d), hl.dsp.window.move({ workspace = d }))
+    hl.bind("ALT + code:" .. (9 + d), function() tacto_spaces.visit(d) end)
+    hl.bind("ALT + SHIFT + code:" .. (9 + d), function() hl.dispatch(tacto_spaces.send(d)) end)
 end
 tacto_spaces = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "hypr/") .. "spaces.lua")
 tacto_mini = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "hypr/") .. "mini.lua")
+tacto_game = dofile((debug.getinfo(1, "S").source:match("^@(.*/)") or "hypr/") .. "game.lua")
 hl.bind("ALT + O", function() tacto_mini.toggle() end)
 hl.bind("ALT + D", hl.dsp.window.fullscreen({ mode = 1 }))
 hl.bind("ALT + mouse_down", function() tacto_spaces.roll(true) end)

@@ -39,7 +39,7 @@ Singleton {
     property var _aim: null
     function goTo(t) { _aim = t; Hypr.focusWindow(t); sure.restart(); }
     Timer { id: sure; interval: 200; onTriggered: { const t = root._aim; root._aim = null; if (Hyprland.toplevels.values.includes(t) && Hypr.active !== t) Hypr.focusStill(t); } }
-    function _win(t, s) { const c = t.lastIpcObject?.class || ""; return { id: "win:" + t.address, kind: L.t("Окно"), title: t.title || Hypr.nameFor(c), sub: L.t("Перейти, стол ") + (t.workspace?.name ?? ""), icon: "window", image: Hypr.iconFor(c), s: s, g: "win", more: true, run: () => goTo(t) }; }
+    function _win(t, s) { const c = t.lastIpcObject?.class || ""; return { id: "win:" + t.address, kind: L.t("Окно"), title: t.title || Hypr.nameFor(c), sub: L.t("Перейти: ") + Spaces.title(t.workspace?.name ?? ""), icon: "window", image: Hypr.iconFor(c), s: s, g: "win", more: true, run: () => goTo(t) }; }
     function _set(h, s) { return { id: "set:" + h.id, kind: L.t("Настройка"), title: h.n, sub: h.sub, icon: h.id.startsWith("page:") ? Schema.page(h.page).i : "settings", image: "", s: s, g: "set", more: true, run: () => Ctl.openSettings(h.page, h.k) }; }
     function cmd(id, title, sub, icon, words, run, keep) { return { id: "cmd:" + id, kind: L.t("Команда"), title: title, sub: sub, icon: icon, image: "", g: "cmd", more: true, keep: !!keep, words: Fuzzy.norm(words), f: [[Fuzzy.norm(title), 0.85], [Fuzzy.norm(words), 0.75]], run: run }; }
 
@@ -49,6 +49,7 @@ Singleton {
             cmd("wallnext", L.t("Следующие обои"), L.t("Сменить фон"), "image", L.t("обои фон wallpaper"), () => Ctl.nextWallpaper(), true),
             cmd("wall", L.t("Выбрать обои"), L.t("Галерея"), "image", L.t("обои фон галерея wallpaper"), () => Ctl.openSettings("wall")),
             cmd("widgets", L.t("Расставить виджеты"), L.t("Рабочий стол"), "widgets", L.t("виджеты рабочий стол widgets"), () => Ctl.editWidgets = true),
+            cmd("craft", L.t("Собрать свой виджет"), L.t("Рабочий стол"), "brush", L.t("конструктор виджет собрать свой widget craft"), () => Ctl.open("craft", "")),
             cmd("bar", L.t("Переставить панель"), L.t("Место, порядок, облик"), "sidebar", L.t("панель перенести переставить модули bar"), () => Ctl.editBar = true),
             cmd("tape", Tape.on ? L.t("Выключить ленту окон") : L.t("Лента окон"), L.t("Окна в ряд, листаются вбок"), "tiles", L.t("лента окна раскладка вбок scrolling"), () => Tape.toggle()),
             cmd("overview", L.t("Обзор окон"), L.t("Все окна стола"), "window", L.t("обзор окна столы overview"), () => Survey.toggle()),

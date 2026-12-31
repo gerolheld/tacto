@@ -14,7 +14,7 @@ Column {
     readonly property var ws: Hyprland.workspaces.values.find(x => (x.id > 0 ? String(x.id) : x.name) === payload) ?? null
     readonly property var wins: ws ? ws.toplevels.values : []
     width: 280; spacing: 4
-    CardHead { width: parent.width; title: /^\d+$/.test(root.payload) ? L.t("Стол ") + root.payload : String(root.payload ?? ""); sub: root.wins.length ? L.count(root.wins.length, L.t("окно"), L.t("окна"), L.t("окон")) : L.t("Пусто"); page: "bar" }
+    CardHead { width: parent.width; title: Spaces.title(String(root.payload ?? "")); sub: root.wins.length ? L.count(root.wins.length, L.t("окно"), L.t("окна"), L.t("окон")) : L.t("Пусто"); page: "bar" }
     Repeater {
         model: ScriptModel { values: root.wins.slice(0, 7) }
         TactileSurface {

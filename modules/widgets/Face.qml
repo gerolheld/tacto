@@ -35,7 +35,7 @@ Item {
     Loader {
         id: inner
         width: root.width / root.k; height: root.height / root.k; scale: root.k; transformOrigin: Item.TopLeft
-        source: root.kind ? "file://" + root.kind.dir + "/Widget.qml" : ""
+        source: root.kind ? "file://" + root.kind.dir + "/" + (/^v\d+\/Widget\.qml$/.test(root.kind.main ?? "") ? root.kind.main : "Widget.qml") : ""
         onLoaded: {
             const it = item as Widget; if (!it) return;
             it.o = Qt.binding(() => Widgets.opts(root.w)); it.live = Qt.binding(() => root.live); it.awake = Qt.binding(() => root.awake); it.demo = Qt.binding(() => root.show_);

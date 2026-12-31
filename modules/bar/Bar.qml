@@ -31,13 +31,15 @@ Scope {
         anchors { left: true; right: true; top: true; bottom: true }
         color: Theme.clear
         Eye { parent: win.contentItem }
-        mask: Region { item: win.under_ ? null : win.edit ? full : strip; Region { item: pop.open ? pop.hit : null } Region { item: win.hides ? lip : null } }
+        mask: Region { item: win.under_ || win.stage ? null : win.edit ? full : strip; Region { item: pop.open ? pop.hit : null } Region { item: win.hides ? lip : null } }
 
         readonly property bool edit: Ctl.editBar
         // Пока расставляют виджеты, панель лежит поверх них полупрозрачной и мышь пропускает
         readonly property bool under_: Ctl.editWidgets
         onUnder_Changed: if (under_) pop.close()
-        Spring { id: ghost; to: win.under_ ? 0.6 : 1; eps: 0.004; Component.onCompleted: jump(1) }
+        readonly property bool stage: Games.staged(ws) && !Ctl.overview      // на игровом столе панели нет совсем
+        onStageChanged: if (stage) pop.close()
+        Spring { id: ghost; to: win.stage ? 0 : win.under_ ? 0.6 : 1; eps: 0.004; Component.onCompleted: jump(1) }
         Binding { target: win.contentItem; property: "opacity"; value: ghost.value }
         readonly property string look: Settings.v.bar_look
         readonly property bool vert: Place.vert

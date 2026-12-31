@@ -10,9 +10,11 @@ Singleton {
     id: root
     readonly property var mine: Settings.v.perf_apps
     // Игры Steam, gamescope, всё из Wine и Proton (класс вида game.exe), Minecraft и то, что само назвалось игрой
-    function isGame(o) { return !!o && (o.contentType === "game" || /^(steam_app_.*|gamescope|minecraft.*)$|\.exe$/i.test(o.class || "") || mine.includes(o.class)); }
+    function isGame(o) { return !!o && !Settings.v.perf_notGames.includes(o.class) && (o.contentType === "game" || /^(steam_app_.*|gamescope|minecraft.*)$|\.exe$/i.test(o.class || "") || mine.includes(o.class)); }
     // Игра на весь экран на видимом столе. Развёрнутое окно (1) не в счёт: панель и док при нём на виду и должны работать
-    readonly property var found: Hyprland.toplevels.values.find(t => t.lastIpcObject && t.lastIpcObject.fullscreen >= 2 && t.workspace?.active && isGame(t.lastIpcObject)) ?? null
+    readonly property var found: Hyprland.toplevels.values.find(t => t.lastIpcObject && (t.lastIpcObject.fullscreen >= 2 || Spaces.gaming(t.workspace?.name)) && t.workspace?.active && isGame(t.lastIpcObject)) ?? null
+    // На игровом столе идёт игра, хоть бы и в окне: панель, островок, док и виджеты там не нужны
+    function staged(ws) { return !!ws && Spaces.gaming(ws.name) && Hyprland.toplevels.values.some(t => t.workspace === ws && isGame(t.lastIpcObject)); }
     readonly property bool want: Settings.v.perf_pause && !!found
     // Обои встают сразу, даже если паузы ещё нет: иначе при быстрых прыжках рисовальщик стартует посреди переезда, и это главный рывок
     onWantChanged: { if (want) Perf.woken = Math.min(Perf.woken, 2); wait.stop(); next(); if (want !== Perf.paused) { wait.interval = Math.max(1, want ? Settings.v.perf_enterMs : Settings.v.perf_exitMs); wait.start(); } }

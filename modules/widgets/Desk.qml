@@ -81,8 +81,11 @@ PanelWindow {
         }
     }
 
+    readonly property bool stage: !edit && Games.staged(ws)      // на игровом столе виджетов нет
     Item {
         id: grid
+        opacity: win.stage ? 0 : 1; visible: opacity > 0.01
+        Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.normalMs) } }
         readonly property bool live: win.edit || !Hypr.tiled(win.ws) && !Perf.paused && Perf.woken > 0     // под плиткой окон виджеты не видны и молчат, в игре стоят на всех экранах
         onLiveChanged: if (live) Widgets.stir()
         readonly property real cell: Settings.v.widgets_cell
@@ -208,6 +211,7 @@ PanelWindow {
             id: col
             x: Theme.l; y: Theme.l; width: parent.width - Theme.l * 2; spacing: Theme.xs
             Head { title: opt.keepT?.name ?? ""; font.pixelSize: Theme.tL }
+            Btn { visible: opt.keepT?.id === "own"; width: parent.width; icon: "brush"; text: L.t("Собрать"); look: "accent"; onClicked: Ctl.open("craft", opt.keepId) }
             Repeater { model: (opt.keepT?.settings ?? []).concat(opt.keepT ? Widgets.common : []); OptRow { required property var modelData; it: modelData; visible: Widgets.fits(modelData, Widgets.opts(Widgets.get(opt.keepId))); val: Widgets.opts(Widgets.get(opt.keepId))[modelData.k]; onPut: v => Widgets.opt(opt.keepId, modelData.k, v) } }
         }
     }

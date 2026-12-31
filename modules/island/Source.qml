@@ -8,6 +8,7 @@ Item {
     property string rid: sid             // строка в Isle.defs, если источников на неё несколько
     property string icon: ""
     property bool on: false              // есть что держать в капсуле
+    property bool tab: on                // карточку можно открыть вкладкой. У музыки, нагрузки и таймера всегда
     property bool alert: false           // красная точка
     property int wideMs: 1500            // сколько висит широкий вид
     property bool holds: false           // широкий вид не уходит, пока на нём курсор

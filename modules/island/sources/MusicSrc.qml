@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.core
 import qs.ui
 import qs.services
@@ -11,7 +12,7 @@ Source {
     readonly property var from: spot ? Spotify : Players
     readonly property bool held: Settings.v.island_spotify && Spotify.running
     readonly property bool named: !spot || !!Spotify.player?.trackTitle     // трек известен, иначе на его месте значок Spotify
-    sid: spot ? "spotify" : "music"; rid: "music"; icon: "note"; wideMs: 2600
+    sid: spot ? "spotify" : "music"; rid: "music"; tab: spot ? on : true; icon: "note"; wideMs: 2600
     // На паузе висит ещё немного, потом уходит
     property bool fresh: false
     readonly property bool playing: from.playing
@@ -56,7 +57,19 @@ Source {
             Bars { anchors.verticalCenter: parent.verticalCenter }
         }
     }
-    card: Component {
+    card: spot || Players.has ? full : none
+    // Плеера нет: вкладка всё равно открывается и предлагает его запустить
+    property Component none: Component {
+        Item {
+            implicitWidth: 400; implicitHeight: 128
+            readonly property var app: Spotify.installed ? null : DesktopEntries.byId((Apps.current["audio/mpeg"] ?? "").replace(/\.desktop$/, ""))
+            Component.onCompleted: if (!Spotify.installed) Apps.refresh()
+            Bars { anchors.horizontalCenter: parent.horizontalCenter; y: 12 }
+            Txt { anchors.horizontalCenter: parent.horizontalCenter; y: 46; text: L.t("Сейчас ничего не играет"); dim: true }
+            Btn { visible: Spotify.installed || !!parent.app; anchors.horizontalCenter: parent.horizontalCenter; y: 82; size: 42; icon: "play"; text: Spotify.installed ? L.t("Открыть Spotify") : L.t("Открыть ") + (parent.app?.name ?? ""); onClicked: Spotify.installed ? Spotify.open() : Launch.start(parent.app) }
+        }
+    }
+    property Component full: Component {
         Item {
             implicitWidth: 400; id: big; readonly property real more: root.sp ? 48 : 0; readonly property real base: 206 + more + (Players.list.length > 1 ? 44 : 0); implicitHeight: base + ((mix.item as Item)?.implicitHeight ?? 0)
             // Программы, которые сейчас звучат. Строка складывается сама, островок вырастает и сжимается следом

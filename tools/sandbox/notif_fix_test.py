@@ -74,7 +74,7 @@ def t_37():
     a, b = px(x + w / 2, y + h + 4), px(x + w / 2, y + h + 1); far = px(x + w / 2, y - 7); d = sum(abs(p - q) for p, q in zip(a, far)); ok(f"под карточкой тень {a} против {far}", d >= 6); I("set", "look.style", '"nothing"'); time.sleep(.6)
 def t_41():
     "41. Правый щелчок по «Снимку» ведёт к снимкам"
-    I("set", "quick.tiles", json.dumps([["shot", 2], ["wall", 2]])); show("quick"); tap("Снимок", button="rclick", rest=1200); ok("страница про снимки", "Снимки, запись и буфер" in [t["t"] for t in seen() if t["w"] > 0 and t["x"] > 250]); close()
+    I("set", "quick.tiles", json.dumps([["shot", 2], ["wall", 2]])); show("quick"); tap("Снимок", button="rclick", rest=1200); ok("страница про снимки", "Снимки и запись" in [t["t"] for t in seen() if t["w"] > 0 and t["x"] > 250]); close()
 def vol(): return subprocess.run(["wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@"], capture_output=True, text=True).stdout.strip()
 def t_21():
     "21. Виртуальный микрофон слушается"

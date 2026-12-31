@@ -48,6 +48,7 @@ Item {
                 }
             }
             Btn { icon: "plus"; text: L.t("Виджеты"); look: root.more ? "solid" : "plain"; onClicked: { if (!root.more) Widgets.picked = []; root.more = !root.more; Sfx.play(root.more ? "open" : "close"); } }
+            Btn { icon: "brush"; text: L.t("Собрать свой"); onClicked: { root.shut(); Ctl.open("craft", ""); } }
             Choice { thick: 38; options: [["1", L.t("Крупная")], ["2", L.t("Средняя")], ["4", L.t("Мелкая")]]; value: Settings.v.widgets_density; onPicked: v => Settings.set("widgets.density", v) }
             Btn { icon: "undo"; enabled: Widgets.past.length > 0; opacity: enabled ? 1 : 0.35; onClicked: Widgets.undo() }
             Btn { icon: "undo"; enabled: Widgets.future.length > 0; opacity: enabled ? 1 : 0.35; transform: Scale { origin.x: 19; xScale: -1 } onClicked: Widgets.redo() }
@@ -139,7 +140,7 @@ Item {
                             property point from
                             x: index % shelf.cols * (shelf.cw + Theme.s); y: Math.floor(index / shelf.cols) * (shelf.ch + Theme.s)
                             width: shelf.cw; height: shelf.ch; radius: Theme.radiusM; color: Theme.raised; interactive: shelf.q > 0.5 || gone
-                            onClicked: { if (gone) return; if (Widgets.add(modelData)) Sfx.play("drop"); else { Sfx.play("error"); chip.kick(14); } }
+                            onClicked: { if (gone) return; if (modelData === "own") { root.shut(); Ctl.open("craft", ""); return; } if (Widgets.add(modelData)) Sfx.play("drop"); else { Sfx.play("error"); chip.kick(14); } }
                             Component.onCompleted: mouse.preventStealing = true
                             Connections {
                                 target: chip.mouse

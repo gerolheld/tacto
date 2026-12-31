@@ -45,6 +45,11 @@ Item {
         Rectangle { // пока картинки нет: значок программы
             anchors.fill: parent; visible: !(root.pic?.hasContent ?? false); radius: root.round; color: Theme.card; border.width: Theme.lineW; border.color: Theme.line; opacity: root.k
             AppIcon { anchors.centerIn: parent; cls: root.ipc.class ?? ""; size: Math.min(72, root.height * 0.4) }
+            Row {
+                visible: Gamebar.hushed(root.win) && root.width > 190; anchors.horizontalCenter: parent.horizontalCenter; y: parent.height / 2 + Math.min(72, root.height * 0.4) / 2 + Theme.s; spacing: 6
+                Icon { name: "eyeOff"; size: 15; color: Theme.text2; accent: false; anchors.verticalCenter: parent.verticalCenter }
+                Txt { text: L.t("Скрыто от показа"); dim: true; font.pixelSize: Theme.tS }
+            }
         }
         WinPic {
             anchors.fill: parent; visible: root.pic?.hasContent ?? false; of: root.pic; radius: root.round; fade: Math.max(0, dusk.value) * root.k; rim: root.rimReal * (1 - root.k) + Theme.lineW * root.k

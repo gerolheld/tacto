@@ -24,7 +24,7 @@ Item {
     readonly property bool lit: hot || (grid ? sel : here)         // светлый, остальные приглушены
 
     // Приезжает из-за края по очереди, при уходе уезжает обратно
-    readonly property bool shown: Survey.open && !(Survey.seeking && grid)
+    readonly property bool shown: Survey.open && !(Survey.seeking && grid) && !slot.off
     Spring { id: s; kind: Motion.spring(300, 0.8); to: root.shown ? 1 : 0; eps: 0.004; Component.onCompleted: start(0) }
     Flight { id: fly; kind: Motion.spring(230, 0.84); to: [root.slot.x + root.slot.w / 2, root.slot.y + root.slot.h / 2, root.slot.w / root.host.width]; Component.onCompleted: jump(to) }
     Spring { id: grow; kind: Motion.snap; to: root.aim ? 1.09 : root.sel ? 1.05 : root.hot ? 1.03 : 1; eps: 0.002; Component.onCompleted: jump(1) }
@@ -41,7 +41,7 @@ Item {
     Rectangle { visible: root.plus; anchors.fill: parent; radius: root.round; color: root.hot ? Theme.raised : Theme.alpha(Theme.panel, 0.7); border.width: Theme.lineW; border.color: Theme.line; Behavior on color { ColorAnimation { duration: Motion.ms(Motion.fastMs) } } Icon { anchors.centerIn: parent; name: "plus"; size: Math.min(34, root.height * 0.36) } }
     MouseArea {
         id: area
-        anchors.fill: parent; enabled: Survey.open; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton
+        anchors.fill: parent; enabled: Survey.open && root.shown; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton
         onEntered: { Sfx.play("hover"); if (root.grid && !root.plus && root.host.awake) Survey.desk = root.key; }
         onPressed: Sfx.play("press", 0, root)
         onClicked: root.host.openDesk(root.key)
@@ -91,9 +91,17 @@ Item {
         x: stand ? (root.host.side === "left" ? parent.width + 8 : -13) : (parent.width - width) / 2; y: stand ? (parent.height - height) / 2 : root.host.side === "bottom" && !root.grid ? -13 : parent.height + 8
     }
     Rectangle { // номер
-        visible: !root.plus; x: root.vertTag ? 6 : (parent.width - width) / 2; y: root.vertTag ? 6 : parent.height - height - 6
+        id: tag; visible: !root.plus; x: root.vertTag ? 6 : (parent.width - width) / 2; y: root.vertTag ? 6 : parent.height - height - 6
         height: root.grid ? 26 : 20; width: Math.max(height, num.implicitWidth + height * 0.7); radius: Theme.pill(height); color: Spaces.urgent(root.key) ? Theme.warn : root.here ? Theme.solid : Theme.panel
-        Txt { id: num; anchors.centerIn: parent; text: root.key.startsWith("special") ? "S" : root.grid && root.key.length > 2 ? root.key : Spaces.mark(root.key); kind: "mono"; strong: true; font.pixelSize: root.grid ? Theme.tM : Theme.tXs; color: Spaces.urgent(root.key) ? Theme.inkWarn : root.here ? Theme.inkSolid : Theme.text }
+        Icon { visible: Spaces.gaming(root.key); anchors.centerIn: parent; name: "game"; size: root.grid ? 17 : 13; color: num.color }
+        Txt { id: num; anchors.centerIn: parent; text: Spaces.gaming(root.key) ? "" : root.key.startsWith("special") ? "S" : root.grid && root.key.length > 2 ? root.key : Spaces.mark(root.key); kind: "mono"; strong: true; font.pixelSize: root.grid ? Theme.tM : Theme.tXs; color: Spaces.urgent(root.key) ? Theme.inkWarn : root.here ? Theme.inkSolid : Theme.text }
     }
     readonly property bool vertTag: true
+    HoverHandler { id: over; enabled: Survey.open }
+    Btn { // убрать стол, окна с него переедут на соседний
+        readonly property bool may: !root.plus && Survey.spareDesk(root.key) && !Survey.carry && (over.hovered || hovered)
+        z: 4; anchors { right: parent.right; top: parent.top; margins: root.grid ? 8 : 4 } size: root.grid ? 28 : 22; icon: "close"; look: "solid"; objectName: "cutDesk"
+        scale: may ? 1 : 0; visible: scale > 0.01; onClicked: Survey.cutDesk(root.key)
+        Behavior on scale { NumberAnimation { duration: Motion.ms(Motion.fastMs); easing.type: Easing.OutBack } }
+    }
 }

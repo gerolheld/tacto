@@ -45,14 +45,19 @@ Singleton {
         return o;
     }
     // Постоянные столы: пустые не исчезают, поэтому их можно листать. Правило одно на стол, новое заменяет прежнее.
+    // tacto_desks помнит, сколько правил уже написано: столов стало меньше, и лишние перестают быть постоянными. Окна на них остаются.
     // В песочнице два экрана, столы держим на том, который проверяем. В окне просмотра экран один, его называет TACTO_SCREEN.
-    readonly property string desks: "for i = 1, 10 do hl.workspace_rule({ workspace = tostring(i), " + (Env.sandbox ? "monitor = '" + (Quickshell.env("TACTO_SCREEN") || "tacto-test") + "', " : "") + "persistent = i <= " + v.bar_wsCount + " }) end"
+    readonly property string desks: "tacto_desks = math.max(tacto_desks or 10, " + v.bar_wsCount + ") for i = 1, tacto_desks do hl.workspace_rule({ workspace = tostring(i), " + (Env.sandbox ? "monitor = '" + (Quickshell.env("TACTO_SCREEN") || "tacto-test") + "', " : "") + "persistent = i <= " + v.bar_wsCount + " }) end"
     property string _desks: ""
     // Листание столов: как едет экран и что делать на краю. Порядок столов знает hypr/spaces.lua
     readonly property bool deskVert: v.desks_way === "auto" ? Place.vert : v.desks_way === "vert"
     readonly property string turn: "if tacto_spaces then tacto_spaces.set({ count = " + v.bar_wsCount + ", loop = " + v.desks_loop + ", skip = " + v.desks_skip + ", wrap = " + v.tape_loop + ", wheel = " + (v.desks_wheel === "down" ? 1 : -1) + ", vert = " + deskVert + ", bounce = " + (!v.win_own && v.win_anim && v.motion_on && !v.motion_reduced) + " }) end" + (v.win_own ? "" : "; " + _dress)
-    readonly property string mini: "if tacto_mini then tacto_mini.set({ size = " + _n(v.mini_size / 100) + ", corner = '" + v.mini_corner + "' }) end"
+    readonly property string mini: "if tacto_mini then tacto_mini.set({ size = " + _n(v.mini_size / 100) + ", corner = '" + v.mini_corner + "', hush = " + v.mini_hush + " }) end"
     property string _mini: ""
+    function _list(l) { return "{ " + Array.from(l).map(s => "'" + String(s).replace(/[\\']/g, "\\$&").replace(/\n/g, " ") + "'").join(", ") + " }"; }
+    readonly property string play: "if tacto_game then tacto_game.set({ on = " + v.game_desk + ", show = " + v.game_deskShow + ", full = " + v.game_deskFull + ", tear = " + v.game_tear + ", apps = " + _list(v.perf_apps) + ", nots = " + _list(v.perf_notGames) + " }) end"
+    property string _play: ""
+    onPlayChanged: soon.restart()
     readonly property string _dress: {
         const look = v.motion_reduced && v.desks_look !== "none" ? "fade" : v.desks_look, s = v.desks_speed * (v.motion_reduced ? 1.8 : 1), k = 210 * s * s, side = look === "slide" || look === "mix", bouncy = v.desks_spring && side && !v.motion_reduced;
         const style = look === "slide" ? (deskVert ? "slidevert" : "slide") : look === "mix" ? (deskVert ? "slidefadevert 30%" : "slidefade 30%") : "fade";
@@ -90,7 +95,7 @@ Singleton {
     // Вернуть облик из чужого конфига можно только его перечитыванием. После него накладываем своё заново
     readonly property bool own: v.win_own
     onOwnChanged: if (own && Care.done && Env.main) reread.restart()
-    Timer { id: reread; interval: 300; onTriggered: { root._live = {}; root._was = {}; root._desks = ""; root._turn = ""; root._mini = ""; Quickshell.execDetached(["hyprctl", "reload"]); soon.interval = 600; soon.restart(); } }
+    Timer { id: reread; interval: 300; onTriggered: { root._live = {}; root._was = {}; root._desks = ""; root._turn = ""; root._mini = ""; root._play = ""; Quickshell.execDetached(["hyprctl", "reload"]); soon.interval = 600; soon.restart(); } }
 
     Connections { target: Settings; function onPreviewingChanged() { if (!Settings.previewing) soon.restart(); } }
 
@@ -100,6 +105,7 @@ Singleton {
         if (!Env.main) return;
         if (_desks !== desks) { _desks = desks; Hypr.evalLua(desks); }
         if (_mini !== mini) { _mini = mini; Hypr.evalLua(mini); }
+        if (_play !== play) { _play = play; Hypr.evalLua(play); }
         if (_turn !== turn) { _turn = turn; Hypr.evalLua(turn); }
         const fresh = Object.keys(over).filter(k => !(k in _was));
         if (fresh.length) { snap.keys = fresh; snap.running = false; snap.running = true; return; }
@@ -133,7 +139,7 @@ Singleton {
     property var _seen: ({})
 
     function _write() {
-        const t = "-- Создаёт tacto из окна настроек. Руками не править: перезапишется.\nhl.config(" + lua(base) + ")\n" + desks + "\n" + turn + "\n" + mini + "\n" + (Display.saved ? Display.saved + "\n" : "");
+        const t = "-- Создаёт tacto из окна настроек. Руками не править: перезапишется.\nhl.config(" + lua(base) + ")\n" + desks + "\n" + turn + "\n" + mini + "\n" + play + "\n" + (Display.saved ? Display.saved + "\n" : "");
         if (file.text() !== t) file.setText(t);
     }
     FileView { id: file; path: root.path; blockLoading: true; atomicWrites: true; printErrors: false }

@@ -57,8 +57,15 @@ Singleton {
         e.urgent = n.urgency === NotificationUrgency.Critical;
         e.life = e.urgent ? 0 : n.expireTimeout > 0 ? Math.max(2000, n.expireTimeout) : Settings.v.notif_time * 1000;
     }
+    // В игре решает «Уведомления в игре». «Только важные» это прежнее поведение: обычные придерживает пауза
+    readonly property string game: Games.found ? Settings.v.notif_game : "urgent"
+    function _lets(e) {
+        const calm = !dnd && !Focus.quiet && Ctl.panel !== "quick";
+        if (game === "urgent") return e.urgent ? Perf.notifs !== "none" : calm && Perf.notifs === "all";
+        return game !== "none" && (e.urgent || calm && (game === "all" || Settings.v.notif_gameApps.includes(e.app)));
+    }
     function _show(e) {
-        const show = e.urgent ? Perf.notifs !== "none" : !dnd && !Focus.quiet && Perf.notifs === "all" && Ctl.panel !== "quick";
+        const show = _lets(e);
         e.popup = show; e.seen = false; list = [e].concat(list.filter(x => x !== e)).slice(0, Settings.v.notif_keep);
         const vis = list.filter(x => x.popup && !x.urgent); if (vis.length > Settings.v.notif_max) vis.slice(Settings.v.notif_max).forEach(x => x.popup = false);
         if (show) { if (Settings.v.sfx_notify) Sfx.play("notify"); arrived(e); }

@@ -9,12 +9,16 @@ function S.set(o) for k, v in pairs(o) do S[k] = v end end
 local function key(w) return w.id and w.id > 0 and tostring(w.id) or w.name end
 local function to(k) return k:match("^%d+$") and tonumber(k) or "name:" .. k end
 
+-- Игровой стол (game.lua) всегда последний. Пустой он есть, только если так просили
+local function gaming() return tacto_game and tacto_game.on and tacto_game.NAME or nil end
 -- Порядок как на панели: номера подряд, потом названные столы, если на них что-то есть. Столы соседнего экрана пропускаем
 function S.list()
     local here, num, named, top = hl.get_active_monitor(), {}, {}, S.count
+    local play, last = gaming(), nil
     local at = hl.get_active_workspace(); local cur = at and key(at) or ""
     for _, w in ipairs(hl.get_workspaces()) do
         if w.id and w.id > 0 then num[w.id] = w; top = math.max(top, w.id)
+        elseif w.name == play then if w.windows > 0 or cur == play or tacto_game.show then last = w end
         elseif not w.special and (w.windows > 0 or key(w) == cur) then named[#named + 1] = w end
     end
     local out, i = {}, 0
@@ -25,8 +29,11 @@ function S.list()
     end
     for n = 1, top do if n <= S.count or num[n] then put(tostring(n), num[n]) end end
     for _, w in ipairs(named) do put(key(w), w) end
-    return out, i
+    if play and (last or tacto_game.show) then put(play, last) end
+    return out, i, top
 end
+-- Какой стол под этой цифрой: следующая за последним номером ведёт на игровой, если он сейчас есть
+function S.place(d) local l, _, top = S.list(); return d == top + 1 and l[#l] == gaming() and l[#l] or tostring(d) end
 
 -- Сосед в сторону d, на краю nil
 function S.near(d)
@@ -77,6 +84,19 @@ function S.hush(on)
     S.quiet = on; if on then hl.animation({ leaf = "workspaces", enabled = false, speed = 1, bezier = "default" }) else S.dress(S.style) end
 end
 
+-- Прямо на стол k: экран едет в ту сторону, где он стоит на панели
+function S.fly(k)
+    local at = hl.get_active_workspace(); at = at and key(at) or ""; if at == k then return end
+    local l, i = S.list(); local j = #l + 1; for n, x in ipairs(l) do if x == k then j = n end end
+    aim(at, k, j < i and -1 or 1); hl.dispatch(hl.dsp.focus({ workspace = to(k) }))
+end
+-- Клавиши с цифрой. Повторное нажатие на том же столе Hyprland сам понимает как «вернуться»
+function S.visit(d)
+    local k, at = S.place(d), hl.get_active_workspace(); at = at and key(at) or ""
+    if k == at and k == gaming() then if hl.get_config("binds.workspace_back_and_forth") then tacto_game.back() end
+    elseif k == at then hl.dispatch(hl.dsp.focus({ workspace = to(k) })) else S.fly(k) end
+end
+function S.send(d, stay) return hl.dsp.window.move({ workspace = to(S.place(d)), follow = not stay }) end
 function S.step(d)
     local k, from = S.near(d)
     if not k or k == from then S.edge(d); return end
@@ -104,6 +124,22 @@ function S.carry(d)
     local k, from = S.near(d)
     if not k or k == from then S.edge(d); return end
     aim(from, k, d); hl.dispatch(hl.dsp.window.move({ workspace = to(k) }))
+end
+
+-- Убрать стол k: его окна переезжают на соседний, столы за ним сдвигаются на номер вниз. Окна едут слева направо, чтобы порядок остался
+function S.cut(k)
+    local at, all = hl.get_active_workspace(), {}; local cur = at and at.id or 0
+    for _, w in ipairs(hl.get_windows()) do
+        local id = w.workspace and w.workspace.id or 0
+        if id > 0 and id >= k and id > 1 then all[#all + 1] = { w = w, id = id, x = w.at and w.at.x or 0, y = w.at and w.at.y or 0 } end
+    end
+    table.sort(all, function(a, b) if a.id ~= b.id then return a.id < b.id end if a.x ~= b.x then return a.x < b.x end return a.y < b.y end)
+    -- Окно встаёт с той стороны, где курсор: на миг уводим его вправо вниз, иначе порядок окон перевернётся
+    local m, c = hl.get_active_monitor(), hl.get_cursor_pos()
+    if m and c and #all > 0 then hl.dispatch(hl.dsp.cursor.move({ x = m.x + m.width / m.scale - 60, y = m.y + m.height / m.scale - 60 })) end
+    for _, o in ipairs(all) do hl.dispatch(hl.dsp.window.move({ workspace = math.max(1, o.id - 1), window = o.w, follow = false })) end
+    if cur >= k and cur > 1 then hl.dispatch(hl.dsp.focus({ workspace = cur - 1 })) end
+    if m and c then hl.dispatch(hl.dsp.cursor.move({ x = c.x, y = c.y })) end
 end
 
 -- Колесо: down значит, что крутнули на себя. Лишние щелчки отсекает сам Hyprland: binds.scroll_event_delay, его ставит оболочка

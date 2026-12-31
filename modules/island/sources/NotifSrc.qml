@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.core
 import qs.ui
 import qs.services
@@ -10,8 +11,9 @@ Source {
     id: root
     property bool dc: false              // показывать только уведомления Discord
     readonly property var list: Notifs.popups.filter(x => (Isle.takes("discord") && Discord.own(x)) === dc)
-    sid: dc ? "discordmsg" : "notif"; rid: dc ? "discord" : "notif"; icon: "bell"; holds: true
+    sid: dc ? "discordmsg" : "notif"; rid: dc ? "discord" : "notif"; icon: "bell"; holds: true; tab: on || past.length > 0
     readonly property var n: list[0] ?? null
+    readonly property var past: dc ? [] : Notifs.list.filter(x => !x.popup && !x.closing)      // во вкладке видно и то, что уже ушло
     property var keep: null              // пока форма закрывается, текст ещё виден
     onNChanged: if (n) keep = n
     alert: keep?.urgent ?? false
@@ -50,14 +52,14 @@ Source {
         Column {
             width: 400; spacing: Theme.m
             Repeater {
-                model: root.list.length ? root.list.slice(0, 3) : root.keep ? [root.keep] : []
+                model: ScriptModel { values: root.list.length ? root.list.slice(0, 3) : root.past.length ? root.past.slice(0, 3) : root.keep ? [root.keep] : [] }
                 Column {
                     id: one
                     required property var modelData
                     required property int index
                     width: 400; spacing: Theme.m
                     Rectangle { visible: parent.index > 0; width: parent.width; height: Theme.lineW; color: Theme.line }
-                    NotifBody { n: parent.modelData; width: parent.width; lines: 5 }
+                    NotifBody { n: parent.modelData; width: parent.width; lines: root.list.length ? 5 : 2 }
                     Row { spacing: Theme.s; Btn { size: 34; text: L.t("Открыть"); look: "solid"; onClicked: Notifs.open(one.modelData) } Btn { size: 34; text: L.t("Убрать"); onClicked: Notifs.remove(one.modelData) } }
                 }
             }

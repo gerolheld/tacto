@@ -105,6 +105,7 @@ Singleton {
         if (s && !(long && _tuned === id + k)) keepPast(); if (long) { _tuned = id + k; tuned.restart(); }
         Settings.set("widgets.layout", saved.map(w => w.id === id ? Object.assign({}, w, { o: Object.assign({}, w.o, { [k]: v }) }) : w));
     }
+    function rig(id, o) { save(saved.map(w => w.id === id ? Object.assign({}, w, { o: Object.assign({}, w.o, o) }) : w)); }      // собранный пользователем: рисунок и материал одним шагом
     function lock(ids) { const on = !ids.every(id => get(id)?.lock); save(saved.map(w => ids.includes(w.id) ? Object.assign({}, w, { lock: on }) : w)); }
     // Сдвиг группы: вся группа упирается в край вместе
     function shifted(ids, dx, dy) {
@@ -191,7 +192,9 @@ Singleton {
     }
     readonly property string worn: { const m = saved.map(w => w.type + w.w + w.h).sort().join(); return ready.find(r => r.look === Settings.v.widgets_look && r.l.map(p => p[0] + p[3] + p[4]).sort().join() === m && (!r.side || saved.length > 0 && saved[0].x > edge.l))?.n ?? ""; }
 
+    function rescan() { scan.running = false; scan.running = true; }
     Process {
+        id: scan
         running: true
         command: ["sh", "-c", "for d in \"$0\" \"$1\"; do for f in \"$d\"/*/widget.json; do [ -f \"$f\" ] && printf '\\001%s\\n' \"$(dirname \"$f\")\" && cat \"$f\"; done; done", Env.shellDir + "/widgets", Env.configDir + "/widgets"]
         stdout: StdioCollector { onStreamFinished: { const t = {}; text.split("\u0001").filter(x => x).forEach(p => { const n = p.indexOf("\n"), dir = p.slice(0, n), id = dir.split("/").pop(); try { t[id] = Object.assign(JSON.parse(p.slice(n)), { id: id, dir: dir }); } catch (e) { console.warn("виджет", id, "не читается:", e.message); } }); root.raw = t; } }

@@ -26,6 +26,7 @@ import "modules/dock"
 import "modules/overview"
 import "modules/game"
 import "modules/news"
+import "modules/craft"
 import "core/phys.js" as Phys
 
 ShellRoot {
@@ -45,6 +46,7 @@ ShellRoot {
     Variants { model: Quickshell.screens; Overview {} }
     LazyLoader { active: Settings.v.over_corner !== "off" && order.on; Variants { model: Quickshell.screens; Corner {} } }
     Toasts {}
+    GameNote {}
     Osd {}
     DeskEdge {}
     QuickPanel {}
@@ -55,6 +57,7 @@ ShellRoot {
     Cross {}
     KillHint {}
     NewsPanel {}
+    CraftPanel {}
     EmojiPanel {}
     PowerPanel {}
     Shot {}
@@ -121,6 +124,9 @@ ShellRoot {
         function timer(secs: int): void { Countdown.reset(); Countdown.total = secs; Countdown.left = secs; Countdown.toggle(); }
         function dock(): void { Ctl.dock(); }
         function overview(): void { Survey.toggle(); }
+        function desks(): string { return JSON.stringify({ keys: Spaces.keys, shown: Spaces.shown, now: Spaces.current, next: Survey.next }); }
+        function plus(): void { if (Survey.open) Survey.goDesk("+"); Survey.hide(); }
+        function cut(key: string): void { Survey.cutDesk(key); }
         function lock(): void { if (Env.sandbox) Ctl.locked = true; }      // только в песочнице
         function surveyed(): string { return JSON.stringify({ open: Survey.open, calm: Survey.page ? Survey.page.settled : !Survey.open, view: Survey.view, query: Survey.query, sel: Survey.sel, title: Survey.byAddr(Survey.sel)?.title ?? "", hits: Survey.hits.map(t => t.title), offers: Survey.offers.map(o => o.title), desk: Survey.desk, took: Survey.took, stages: Survey.page?.stacked ?? 0, minis: Survey.page ? Survey.wins.reduce((o, t) => { o[t.address] = Survey.page.miniOf(t); return o; }, {}) : {}, spots: Survey.page?.spots ?? {}, desks: (Survey.page?.keys ?? []).reduce((o, k) => { o[k] = Survey.page.slotOf(k); return o; }, {}) }); }
         function seen(where: string, kind: string): string { return Probe.dump(where, kind); }
@@ -136,6 +142,8 @@ ShellRoot {
         function minis(): string { return JSON.stringify(Gamebar.minis.map(t => t.title)); }
         function mixer(): string { return JSON.stringify(Audio.apps.map(a => ({ key: a.key, name: a.name, live: a.live, v: Audio.level(a.key), off: Audio.quiet(a.key) }))); }
         function isle(): string { return Isle.state; }
+        function isletabs(): string { return Isle.tabs.join(" "); }
+        function isleflip(d: int): void { Isle.flip(d); }
         function busy(): string { return [...Phys.busy].filter(s => { try { return s.toString(); } catch (e) { Phys.busy.delete(s); return false; } }).map(s => s.toString() + " " + s.value.toFixed(3) + " → " + Number(s.to).toFixed(3) + " v " + s.velocity.toFixed(3)).join("\n") || L.t("всё спит"); }
         function open(name: string): void { Ctl.open(name); }
         function toggle(name: string): void { Ctl.toggle(name); }
@@ -145,6 +153,11 @@ ShellRoot {
         function barspy(screen: string): string { return Bars.spy(screen); }
         function barset(name: string): void { Bars.use(name); }
         function layout(name: string): void { Widgets.apply(name); }
+        function craft(wid: string): void { Ctl.open("craft", wid); }
+        function craftview(v: string): void { if (Craft.page) Craft.page.view = v; }
+        function guests(): string { return JSON.stringify({ ids: Guest.ids, found: Guest.found ? { id: Guest.found.id, name: Guest.found.meta.name, risks: Guest.found.risks.map(r => r[0]) } : null, said: Guest.said, error: Guest.error, fresh: Guest.fresh, gone: Guest.gone?.id ?? "" }); }
+        function crafted(): string { const p = Craft.page; return JSON.stringify(p ? { sel: p.sel, l: p.d.l, n: p.d.n, mat: p.mat, size: p.size, past: p.past.length, tries: p.tries.length, said: p.said, wid: p.wid, box: p.now ? p.frame() : null } : null); }
+        function crafting(): string { return Craft.asks(); }
         function widgets(): void { Ctl.editWidgets = !Ctl.editWidgets; }
         function showcase(): void { Ctl.showcase = !Ctl.showcase; }
         function get(key: string): string { return JSON.stringify(Settings.value(key)); }

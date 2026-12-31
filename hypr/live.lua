@@ -17,6 +17,7 @@ local okS, S = pcall(dofile, here .. "spaces.lua"); if not okS then S = nil else
 local kept, keep = pcall(dofile, conf .. "/binds-keep.lua"); if not kept or type(keep) ~= "table" then keep = {} end
 if K then local s = {}; for k, v in pairs(keep) do if v and type(k) == "string" then s[K.same(k)] = true end end; keep = s; K.keep = keep end
 local okW, W = pcall(dofile, here .. "mini.lua"); if okW then tacto_mini = W else W = nil end
+local okG, G = pcall(dofile, here .. "game.lua"); if okG then tacto_game = G else G = nil end
 local okX, X = pcall(dofile, here .. "kill.lua"); if okX then tacto_kill = X; if K and not tacto_clash then X.adopt(K) end end
 local function put(k, what, act, flags)
     flags = flags or {}; flags.description = what
@@ -72,22 +73,23 @@ local more = {}
 for _, m in ipairs({ " + ALT + ", " + CONTROL + ", " + SHIFT + CONTROL + ", " + SHIFT + ALT + " }) do more[m] = not K or K.has(M .. m .. digit(1)) end
 
 -- Унести окно в фокусе, но только если его видно: последнему назначенному действию добавляем эту проверку
-local function sighted() local b = K and S and K.all[#K.all]; if b then local act = b.act; K.wrap(b, function() S.mind("move", act) end) end end
--- Цифры: рабочие столы. С Alt и Ctrl всё остаётся как было.
+local function sighted(d, stay) local b = K and S and K.all[#K.all]; if b then K.wrap(b, function() S.mind("move", S.send(d, stay)) end) end end
+-- Цифры: рабочие столы. Цифра за последним столом ведёт на игровой, это решает spaces.lua
+local function smart(d) local b = K and S and K.all[#K.all]; if b then K.wrap(b, function() S.visit(d) end) end end
 for d = 1, 10 do
     local k = digit(d % 10)
-    put(M .. " + " .. k, "Стол " .. d, hl.dsp.focus({ workspace = d }))
-    put(M .. " + SHIFT + " .. k, "Перенести окно на стол " .. d, hl.dsp.window.move({ workspace = d })); sighted()
+    put(M .. " + " .. k, "Стол " .. d, hl.dsp.focus({ workspace = d })); smart(d)
+    put(M .. " + SHIFT + " .. k, "Перенести окно на стол " .. d, hl.dsp.window.move({ workspace = d })); sighted(d)
 end
 
 -- Файлы пользователя могут знать только первые столы. Остальным те же сочетания: перейти, унести окно с собой, отправить окно.
 -- Занятое не трогаем
 for d = 4, 10 do
-    local function also(m, what, act, move) local k = M .. m .. digit(d % 10); if more[m] and not (K and K.has(k)) then put(k, what .. d, act); if move then sighted() end end end
+    local function also(m, what, act, move) local k = M .. m .. digit(d % 10); if more[m] and not (K and K.has(k)) then put(k, what .. d, act); if move then sighted(d, move == "stay") else smart(d) end end end
     also(" + ALT + ", "Стол ", hl.dsp.focus({ workspace = d }))
     also(" + CONTROL + ", "Стол ", hl.dsp.focus({ workspace = d }))
     also(" + SHIFT + CONTROL + ", "Перенести окно на стол ", hl.dsp.window.move({ workspace = d }), true)
-    also(" + SHIFT + ALT + ", "Отправить окно на стол ", hl.dsp.window.move({ workspace = d, follow = false }), true)
+    also(" + SHIFT + ALT + ", "Отправить окно на стол ", hl.dsp.window.move({ workspace = d, follow = false }), "stay")
 end
 
 -- Лупа: Super и клавиша «=» без Shift, обратно Super и «-», если эти клавиши свободны
@@ -97,6 +99,7 @@ if K and not K.has(M .. " + minus") then put(M .. " + code:20", "Лупа дал
 
 -- Пока без клавиш: назначить можно в настройках
 if K then K.spare("tacto:perf", key("perf"), { description = "Режим производительности" }) end
+if K and G then K.spare("tacto:gamedesk", function() G.toggle() end, { description = "Игровой стол" }) end
 
 -- Привычная раскладка (0.13): как принято в конфигах Hyprland (end-4, Omarchy, JaKooLit), а не как в Windows. Прежние действия
 -- переезжают, новые встают рядом. Строки put выше не менять: по ним живёт «Прежняя раскладка» и за них держатся правки людей

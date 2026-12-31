@@ -8,7 +8,7 @@ import qs.services
 // точка под курсором раскрывается в цифру. «Линза»: светлый круг с номером катится от стола к столу.
 Part {
     id: root
-    readonly property var keys: Spaces.keys
+    readonly property var keys: Spaces.shown
     readonly property string current: Spaces.current
     function ws(key) { return Spaces.ws(key); }
     function go(key) { Spaces.go(key); }
@@ -82,17 +82,21 @@ Part {
             readonly property bool beside: { const i = root.keys.indexOf(root.near); return root.near !== "" && Math.abs(i - root.keys.indexOf(modelData)) === 1; }
             Rectangle {
                 id: bead
-                Spring { id: d; kind: Motion.snap; to: cell.on ? 2 : cell.aimed ? root.dots ? root.t * 0.52 : root.t * 0.46 : root.dots ? root.dot * (cell.beside ? 1.3 : 1) : root.hot ? root.t * 0.4 : root.t * 0.13; eps: 0.03; Component.onCompleted: start(0) }
+                Spring { id: d; kind: Motion.snap; to: cell.on ? 2 : cell.aimed ? root.dots ? root.t * 0.52 : root.t * 0.46 : root.dots ? root.dot * (cell.beside ? 1.3 : Spaces.edgy(cell.modelData) ? 0.6 : 1) : root.hot ? root.t * 0.4 : root.t * 0.13; eps: 0.03; Component.onCompleted: start(0) }
                 anchors.centerIn: parent; width: Math.max(1, d.value); height: width; radius: root.rad(width)
-                opacity: cell.on ? 0 : 1
+                opacity: cell.on || Spaces.gaming(cell.modelData) && !cell.aimed ? 0 : 1
                 Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.normalMs) } }
                 color: cell.urgent ? Theme.warn : cell.aimed ? Theme.control : !root.dots && root.hot ? root.bar.face : cell.wins ? Theme.text2 : Theme.mix(Theme.dotOff, Theme.text3, 0.45)
                 Behavior on color { ColorAnimation { duration: Motion.ms(Motion.fastMs) } }
             }
+            Loader { // игровой стол: вместо точки и номера геймпад
+                active: Spaces.gaming(cell.modelData); anchors.centerIn: parent
+                sourceComponent: Icon { name: "game"; size: Math.round(root.t * (cell.on || cell.aimed ? 0.42 : 0.34)); color: cell.on ? Theme.inkSolid : cell.wins || cell.aimed ? Theme.text : Theme.text3; Behavior on color { ColorAnimation { duration: Motion.ms(Motion.normalMs) } } }
+            }
             Loader { // номер: у линзы всегда, у остальных под курсором
                 active: cell.aimed || cell.on && !root.dots || !root.dots && root.hot; anchors.centerIn: parent
                 sourceComponent: Txt {
-                    text: /^\d+$/.test(cell.modelData) ? cell.modelData : cell.modelData.slice(0, 1).toUpperCase(); kind: "mono"; strong: true; font.pixelSize: Math.round(root.t * (cell.on ? 0.34 : root.dots ? 0.3 : 0.25))
+                    text: Spaces.mark(cell.modelData); kind: "mono"; strong: true; font.pixelSize: Math.round(root.t * (cell.on ? 0.34 : root.dots ? 0.3 : 0.25))
                     color: cell.on ? Theme.inkSolid : cell.urgent ? Theme.inkWarn : cell.aimed || cell.wins ? Theme.text : Theme.text3
                     opacity: 0; Component.onCompleted: opacity = 1
                     Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.fastMs) } }

@@ -9,7 +9,7 @@ def ok(t, v, want=True):
     global bad; good = v == want; bad += not good; print("✓" if good else "✗", t, "" if good else f"вышло {v}, ждали {want}", flush=True)
 I("reset", "widgets.layout"); time.sleep(.4); base = L(); had = {w["id"] for w in base}
 new = lambda: [w for w in L() if w["id"] not in had]
-TAB = (972, 1046); CHIP = (330, 740); FREE = (400, 640)      # язычок, первая карточка (календарь), свободное место слева
+TAB = (972, 1046); CHIP = (330, 620); FREE = (400, 640)      # язычок, первая карточка (календарь), свободное место слева
 out = lambda to, ms=300, *end: M("move", 900, 640, "glide", *CHIP, 80, "wait", 150, "down", "wait", 60, "glide", *to, ms, "wait", 200, *(end or ("up", "wait", 500)))
 M("move", 300, 600, "wait", 200, "rclick", 300, 700, "wait", 1800)
 M("click", *CHIP, "wait", 300); ok("закрытая полка ничего не ставит", new(), [])

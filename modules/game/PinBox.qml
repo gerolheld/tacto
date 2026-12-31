@@ -22,17 +22,37 @@ Item {
                     id: row
                     required property var modelData
                     readonly property bool on: Gamebar.mini(modelData)
+                    readonly property bool hush: Gamebar.hushed(modelData)
                     readonly property color ink: on ? Theme.inkSolid : Theme.text
                     width: list.width; height: 48; radius: Theme.radiusM; color: on ? Theme.solid : Theme.raised; rippleColor: ink; onClicked: Gamebar.pin(modelData)
                     Behavior on color { ColorAnimation { duration: Motion.ms(Motion.normalMs) } }
                     AppIcon { x: Theme.m; anchors.verticalCenter: parent.verticalCenter; cls: row.modelData?.lastIpcObject?.class ?? ""; size: 24; color: row.ink }
                     Column {
-                        x: Theme.m + 34; width: parent.width - x - 40; anchors.verticalCenter: parent.verticalCenter
+                        x: Theme.m + 34; width: parent.width - x - 40 - 38 * Math.min(1, veil.k); anchors.verticalCenter: parent.verticalCenter
                         Txt { width: parent.width; text: row.modelData?.title || Hypr.nameFor(row.modelData?.lastIpcObject?.class ?? ""); strong: true; color: row.ink }
-                        Txt { width: parent.width; text: row.on ? L.t("Поверх всего") : Survey.deskName(Survey.keyOf(row.modelData?.workspace)); font.pixelSize: Theme.tS; color: Theme.alpha(row.ink, 0.65) }
+                        Txt { width: parent.width; text: row.on ? row.hush ? L.t("Скрыто от показа") : L.t("Поверх всего") : Survey.deskName(Survey.keyOf(row.modelData?.workspace)); font.pixelSize: Theme.tS; color: Theme.alpha(row.ink, 0.65) }
+                    }
+                    TactileSurface { // глаз: видно ли это окно зрителям
+                        id: veil
+                        parent: row; z: 2                  // иначе щелчок забирает сама строка
+                        readonly property alias k: come.value
+                        objectName: "veil"
+                        Spring { id: come; to: row.on ? 1 : 0; eps: 0.004 }
+                        anchors.right: parent.right; anchors.rightMargin: Theme.m + 26; anchors.verticalCenter: parent.verticalCenter; width: 34; height: 34; radius: Theme.pill(34)
+                        visible: k > 0.02; enabled: row.on; opacity: Math.max(0, Math.min(1, k)); scale: 0.5 + 0.5 * k
+                        color: row.hush ? Theme.accent : Theme.alpha(row.ink, 0.1); rippleColor: eye.color; onClicked: Gamebar.veil(row.modelData)
+                        Behavior on color { ColorAnimation { duration: Motion.ms(Motion.normalMs) } }
+                        Icon { id: eye; anchors.centerIn: parent; name: row.hush ? "eyeOff" : "eye"; size: 18; color: row.hush ? Theme.inkAccent : row.ink; accent: false }
                     }
                     Icon { anchors.right: parent.right; anchors.rightMargin: Theme.m; anchors.verticalCenter: parent.verticalCenter; name: row.on ? "close" : "mini"; size: 18; color: row.ink; accent: !row.on; opacity: row.on || row.hovered ? 1 : 0.45; Behavior on opacity { NumberAnimation { duration: Motion.ms(Motion.fastMs) } } }
                 }
+            }
+            Item { // честно: след у зрителей остаётся
+                id: trace
+                readonly property bool on: Gamebar.minis.some(t => Gamebar.hushed(t))
+                width: list.width; height: (tip.implicitHeight + Theme.s) * Math.max(0, tipK.value); clip: true; visible: height > 0.5
+                Spring { id: tipK; to: trace.on ? 1 : 0; eps: 0.004 }
+                Txt { id: tip; x: Theme.s; y: Theme.xs; width: parent.width - Theme.s * 2; opacity: Math.max(0, Math.min(1, tipK.value)); text: L.t("Зрители увидят на его месте чёрный прямоугольник. Чтобы не осталось и следа, показывай только окно игры, а не весь экран"); dim: true; font.pixelSize: Theme.tS; wrapMode: Text.Wrap }
             }
         }
     }

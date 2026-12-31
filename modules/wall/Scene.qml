@@ -11,7 +11,9 @@ Item {
     property string scene: "eclipse"
     property string paint: "style"
     readonly property var pal: Wall.colors(scene, paint)
+    readonly property bool frozen: Wall.stills.includes(scene)      // стоит всегда: ни кадров, ни мыши, ни музыки
     property bool small: false        // образец в настройках: без запаса по краям
+    property bool keep: false         // держать статичный кадр готовым. Только на самом столе: в обзоре и на блокировке сцену уже снимают целиком, а слой внутри невидимого слоя пуст
     property bool mirror: false       // зеркально: сцена слева
     readonly property int hand: mirror ? -1 : 1
     property Scene twin: null        // копия: повторяет кадр этой сцены, сама не считает
@@ -19,13 +21,13 @@ Item {
     property bool run: false          // можно двигаться: стол виден, игры нет
     property var ws: null             // стол: смена толкает сцену
     readonly property string way: Settings.v.scene_move
-    readonly property bool want: run && Motion.on && way !== "still" && (way === "always" || Widgets.awake)
-    readonly property bool react: run && Motion.on && Settings.v.scene_react
+    readonly property bool want: run && !frozen && Motion.on && way !== "still" && (way === "always" || Widgets.awake)
+    readonly property bool react: run && !frozen && Motion.on && Settings.v.scene_react
     readonly property bool over: react && Widgets.cursor.x >= 0
 
     property real aside: Wall.aside && !small ? 1 : 0
     Behavior on aside { NumberAnimation { duration: Motion.ms(900); easing.type: Easing.InOutCubic } }
-    readonly property vector2d shift: (scene === "balls" ? Qt.vector2d(0.17, 0.05) : scene === "slice" ? Qt.vector2d(0.33, 0.19) : scene === "clay" ? Qt.vector2d(0.22, 0.02) : scene === "pins" ? Qt.vector2d(0.10, 0.05) : Qt.vector2d(0.27, 0.17)).times(aside)
+    readonly property vector2d shift: (scene === "balls" ? Qt.vector2d(0.17, 0.05) : scene === "slice" ? Qt.vector2d(0.33, 0.19) : scene === "clay" ? Qt.vector2d(0.22, 0.02) : scene === "pins" ? Qt.vector2d(0.10, 0.05) : frozen ? Qt.vector2d(0.12, 0.05) : Qt.vector2d(0.27, 0.17)).times(aside)
 
     property real t: 0
     property real pace: 0
@@ -168,7 +170,7 @@ Item {
     property real _tick: 0
     property real _at: 0
     // Что двигает: спокойную сцену редкий таймер, живую кадры самого экрана, каждый или через один
-    readonly property bool going: run && visible && (want || pace > 0 || lively || rolling && scene === "balls")
+    readonly property bool going: run && !frozen && visible && (want || pace > 0 || lively || rolling && scene === "balls")
     readonly property bool quick: lively || rushing && scene === "balls"
     property real _sum: 0
     property int _n: 0
@@ -183,13 +185,13 @@ Item {
         onTriggered: { const now = Date.now(), dt = Math.min(0.05, (now - root._at) / 1000); root._at = now; if (dt > 0) root.step(dt); }
     }
     // Музыка: полосы нужны только короне, остальным хватает ударов
-    readonly property bool hears: run && Motion.on && Settings.v.scene_music && way !== "still"
+    readonly property bool hears: run && !frozen && Motion.on && Settings.v.scene_music && way !== "still"
     Watch { target: Cava; active: root.hears }
     Connections { target: Cava; enabled: root.hears; function onBeatsChanged() { root._hit(); } }
     WaveTex { id: tex; on: root.hears && root.scene === "eclipse" }
 
     // Фон едет вслед за столом, но медленнее его: у каждого стола своё место в пределах запаса по краям
-    readonly property bool drift: Settings.v.desks_drift && react
+    readonly property bool drift: Settings.v.desks_drift && run && Motion.on && (frozen || Settings.v.scene_react)
     readonly property real spare: Settings.v.desks_drift && !small ? 36 : 0
     readonly property real slid: slide.value
     readonly property int count: Math.max(2, Settings.v.bar_wsCount)
@@ -226,7 +228,8 @@ Item {
         property vector4d b3: root.from.p3
         property vector4d b4: root.from.p4
         property vector4d spot: root.from.mark
-        property real aa: root.scene === "eclipse" ? 1 : 2      // края короны и так мягкие
+        property real rich: pair ? 1 : 0
+        property real aa: root.frozen ? 3 : root.scene === "eclipse" ? 1 : 2      // края короны и так мягкие
         property vector2d shift: root.shift
     }
     // Высоты игл считаются раз в кадр в крошечную картинку, а не заново в каждой точке экрана
@@ -241,6 +244,7 @@ Item {
     }
     Look {
         id: fx
+        layer.enabled: root.frozen && root.keep      // статичный кадр лежит готовым: на смене стола он едет, а заново не считается
         anchors.fill: parent; anchors.margins: -root.spare
         transform: [Scale { origin.x: fx.width / 2; xScale: root.hand }, Translate { x: HyprConf.deskVert ? 0 : root.from.slid; y: HyprConf.deskVert ? root.from.slid : 0 }]
         property var wave: tex

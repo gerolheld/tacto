@@ -11,7 +11,11 @@ def wear(n): I("preset", n); time.sleep(.25)
 keys = ("look.style", "look.mode", "look.accent", "wall.kind", "wall.path", "scene.kind", "scene.paint", "scene.off", "motion.speed", "motion.bounce", "widgets.shade", "win.gapsOut", "win.blur", "island.on", "bar.clock")
 file = os.environ["TACTO_CONFIG_DIR"] + "/settings.json"; before = open(file).read()
 P("win.gapsOut", 17); P("motion.speed", 1.3); P("wall.kind", "theme"); P("scene.kind", "slice")
-shelf = json.loads(I("styles")); ok("стили в списке", [s["id"] for s in shelf], ["nothing", "clay"])
+for _ in range(30):      # пресеты дочитываются вскоре после запуска
+    shelf = json.loads(I("styles") or "[]")
+    if shelf and all(s["kinds"] for s in shelf): break
+    time.sleep(.1)
+ok("стили в списке", [s["id"] for s in shelf], ["nothing", "clay"])
 wall = lambda: (G("wall.kind"), G("scene.kind"), I("wall")); w0 = wall()
 for s in ("nothing", "minimal", "clay", "clay-dark"): wear(s); ok(f"{s}: обои прежние", wall(), w0)
 ok("отступы и скорость человека на месте", (G("win.gapsOut"), G("motion.speed")), (17, 1.3))

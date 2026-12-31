@@ -29,7 +29,8 @@ Item {
     function realOf(t) { const o = t?.lastIpcObject, m = t?.monitor ?? monitor; if (!o?.size) return { x: width * 0.3, y: height * 0.3, w: width * 0.4, h: height * 0.4 }; return { x: o.at[0] - (m?.x ?? 0), y: o.at[1] - (m?.y ?? 0), w: Math.max(1, o.size[0]), h: Math.max(1, o.size[1]) }; }
 
     // Размер экрана, на котором стоит окно: у соседнего он может быть другим
-    function areaOf(t) { const m = t?.monitor; return m?.width ? { w: m.width / (m.scale || 1), h: m.height / (m.scale || 1) } : { w: width, h: height }; }
+    // Свой экран меряем сами: сменили масштаб на ходу, а Quickshell ещё помнит прежний
+    function areaOf(t) { const m = t?.monitor; return m?.width && Quickshell.screens.length > 1 && m.name !== page.screen.name ? { w: m.width / (m.scale || 1), h: m.height / (m.scale || 1) } : { w: width, h: height }; }
     // Во сколько раз этот экран ужать, чтобы он лёг в карточку w на h, и куда сдвинуть, чтобы встал посередине
     function lay(t, w, h) { const a = areaOf(t), q = Math.min(w / a.w, h / a.h); return { q: q, x: (w - a.w * q) / 2, y: (h - a.h * q) / 2 }; }
     // То же место, но для маленького стола: лента окон длиннее экрана, поэтому она ужимается целиком
@@ -57,10 +58,11 @@ Item {
                 readonly property var size: modelData.lastIpcObject?.size ?? [100, 100]
                 readonly property string addr: modelData.address
                 readonly property bool dying: Survey.dying.includes(addr)
-                width: size[0]; height: size[1]; captureSource: again ? null : modelData.wayland; paintCursor: false
+                readonly property bool veiled: Gamebar.hushed(modelData)      // скрытое от показа Hyprland снять не даст и нам: в обзоре вместо копии значок
+                width: size[0]; height: size[1]; captureSource: again || veiled ? null : modelData.wayland; paintCursor: false
                 // Окно сменило размер или только что открылось: съёмка обрывается сама и сама не начинается
                 property bool again: false
-                Timer { running: Survey.open && !shot.hasContent && !shot.dying; interval: 350; repeat: true; onTriggered: { shot.again = true; shot.again = false; } }
+                Timer { running: Survey.open && !shot.hasContent && !shot.dying && !shot.veiled; interval: 350; repeat: true; onTriggered: { shot.again = true; shot.again = false; } }
                 live: page.settled && !Survey.calm && !dying && (page.pointed === modelData || Settings.v.over_live === "all" || Settings.v.over_live === "desk" && Survey.view === "desk" && Survey.keyOf(modelData.workspace) === page.cur)
                 layer.enabled: true; layer.smooth: true; layer.mipmap: true
                 onHasContentChanged: page.check()
@@ -71,7 +73,7 @@ Item {
     }
     // Остальные обновляются по одному: каждый примерно раз в секунду
     Timer { property int n: 0; running: page.settled && !Survey.calm && shots.count > 0; repeat: true; interval: Math.max(60, 1000 / Math.max(1, shots.count)); onTriggered: { n = (n + 1) % shots.count; const v = shots.itemAt(n); if (v?.hasContent && !v.live && !v.dying) v.captureFrame(); } }
-    function check() { if (ready) return; const l = Survey.on(cur); if (paper_.done && l.every(t => view(t)?.hasContent)) start_(); }
+    function check() { if (ready) return; const l = Survey.on(cur); if (paper_.done && l.every(t => view(t)?.hasContent || Gamebar.hushed(t))) start_(); }
     function start_() { if (ready) return; ready = true; if (main) Survey.took = Date.now() - Survey.born; Survey.opened(); }
     Timer { running: true; interval: 90; onTriggered: page.start_() }     // чья-то картинка не пришла: вместо неё значок
 
@@ -110,10 +112,12 @@ Item {
     readonly property var keys: Survey.desks.concat(Survey.empty ? ["+"] : [])
     readonly property real ratio: width / Math.max(1, height)
     readonly property var strip: {
-        const n = keys.length, g = 14, o = {}, pad = 26;
+        // Лента показывает столько столов, чтобы их ещё было видно. Остальные ждут за краем и приезжают вслед за нынешним
+        const cap = upright ? 12 : 10, at = Math.max(0, keys.indexOf(cur)), from = keys.length <= cap ? 0 : Math.max(0, Math.min(keys.length - cap, at - Math.floor(cap / 2)));
+        const list = keys.slice(from, from + cap), n = list.length, g = 14, o = {}, pad = 26;
         let h = upright ? Math.min(122, (height - pad * 2 - g * (n - 1)) / n) : Math.min(210, (width - 80 - g * (n - 1)) / n) / ratio; const w = h * ratio, len = n * (upright ? h : w) + g * (n - 1);
         const x = side === "left" ? Math.max(Place.left_, 30) + 18 : side === "right" ? width - Math.max(Place.right_, 30) - 18 - w : 0, y = side === "top" ? Math.max(Place.top_, 30) + 16 : side === "bottom" ? height - Math.max(Place.bottom_, 30) - 16 - h : 0;
-        keys.forEach((k, i) => o[k] = upright ? { x: x, y: (height - len) / 2 + i * (h + g), w: w, h: h } : { x: (width - len) / 2 + i * (w + g), y: y, w: w, h: h });
+        keys.forEach((k, all) => { const i = Math.max(-1, Math.min(n, all - from)); o[k] = upright ? { x: x, y: (height - len) / 2 + i * (h + g), w: w, h: h } : { x: (width - len) / 2 + i * (w + g), y: y, w: w, h: h }; o[k].off = i < 0 || i >= n; });
         o.size = upright ? w : h; return o;
     }
     readonly property var board: {

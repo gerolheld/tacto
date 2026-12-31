@@ -25,7 +25,7 @@ FloatingWindow {
     readonly property var tabs: page === "look" ? [{ id: "styles", n: "Стиль" }].concat(looks.split(",").map(id => Schema.find(Schema.styleTabs, id)).filter(t => t)) : info.tabs ?? []
     readonly property string sub: _tab(tabs, Ctl.settingsSub)
     function _tab(list, want) { return list.some(t => t.id === want) ? want : list[0]?.id ?? ""; }
-    readonly property var own: ["home", "look", "general", "bar", "island", "dock", "integr", "widgets", "quick", "perf", "pause", "game", "cross", "display", "keys", "audio", "net", "apps", "about"]
+    readonly property var own: ["home", "look", "general", "bar", "island", "dock", "integr", "widgets", "quick", "notif", "perf", "pause", "game", "cross", "display", "keys", "audio", "net", "apps", "about"]
     readonly property var cur: pane.item               // открытая страница
     // Что сейчас видно на экране: это и сбрасывает кнопка сверху. У «Внешнего вида» настройки записаны за самими вкладками
     readonly property var seen: tabs.find(t => t.id === sub) ?? info

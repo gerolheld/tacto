@@ -25,8 +25,8 @@ Item {
     readonly property bool alert: desk ? Spaces.urgent(mid) : part === "status" && bar.news
     readonly property bool lifted: bar.heldPart === part
     // Соседние столы чуть подаются следом, как клавиши
-    readonly property int gap: { if (!desk || !bar.open || bar.spot?.part !== "desks") return 9; return Math.abs(Spaces.keys.indexOf(mid) - Spaces.keys.indexOf(bar.hot)); }
-    readonly property real calm: !desk || on ? t : wins || bar.edit ? Math.round(t / 2) : 6
+    readonly property int gap: { if (!desk || !bar.open || bar.spot?.part !== "desks") return 9; return Math.abs(Spaces.shown.indexOf(mid) - Spaces.shown.indexOf(bar.hot)); }
+    readonly property real calm: !desk || on ? t : wins || bar.edit ? Math.round(t / 2) : Spaces.edgy(mid) ? 3 : 6
     readonly property real rest: calm + (gap === 1 ? 9 : gap === 2 ? 3 : 0) + (alert ? 12 : 0)
     readonly property bool told: hot && bar.told
     readonly property real full: t + 8 + (vert && told ? read.implicitWidth + Theme.xs : 0) + bar.tug * 0.35
@@ -128,7 +128,7 @@ Item {
             Txt { visible: it.part === "status" && tag.sign === "layout"; anchors.centerIn: parent; text: it.bar.layoutCode; kind: "mono"; strong: true; font.pixelSize: Theme.tXs; color: it.ink }
             Icon {
                 visible: name !== ""; anchors.centerIn: parent; size: 18; color: it.ink; accent: !it.alert
-                name: it.desk || it.part === "clock" ? "" : it.part === "logo" || it.part === "power" ? it.part : it.part === "discord" ? Discord.talking ? Discord.micOff ? "micOff" : "mic" : "" : it.part === "spotify" ? "" : it.bar.signIcon(tag.sign)
+                name: it.desk ? Spaces.icon(it.mid) : it.part === "clock" ? "" : it.part === "logo" || it.part === "power" ? it.part : it.part === "discord" ? Discord.talking ? Discord.micOff ? "micOff" : "mic" : "" : it.part === "spotify" ? "" : it.bar.signIcon(tag.sign)
                 opacity: it.part === "net" && !Net.online ? 0.5 : 1
             }
             Loader { // чужие значки без цвета, цвет приходит под курсором

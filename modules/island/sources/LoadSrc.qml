@@ -10,7 +10,7 @@ Source {
     property bool alone: false       // островок больше ничем не занят
     property bool under: false       // его закрывают окна
     readonly property string way: Settings.v.load_show
-    sid: "load"; icon: "gauge"; wideMs: 7000; holds: true
+    sid: "load"; icon: "gauge"; tab: true; wideMs: 7000; holds: true
     on: way === "always" || Load.busy || Load.trouble !== "" || way === "auto" && alone && !under
     alert: Load.trouble !== ""; level: Load.level; strip: Load.level
     Watch { target: Sys; active: root.looking || root.reading }

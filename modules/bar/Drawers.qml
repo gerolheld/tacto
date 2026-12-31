@@ -33,13 +33,15 @@ Scope {
         color: Theme.clear
         Eye { parent: win.contentItem }
         // Нажатое тянут и за пределы полосы, поэтому на время нажатия окно ловит мышь целиком
-        mask: Region { item: win.under_ ? null : win.edit || touch.pressed ? full : strip; Region { item: win.open && win.slab ? win.slab : null } Region { item: pop.open ? pop.hit : null } }
+        mask: Region { item: win.under_ || win.stage ? null : win.edit || touch.pressed ? full : strip; Region { item: win.open && win.slab ? win.slab : null } Region { item: pop.open ? pop.hit : null } }
 
         readonly property bool edit: Ctl.editBar
         // Пока расставляют виджеты, панель лежит поверх них полупрозрачной и мышь пропускает: видно, что под неё попадёт
         readonly property bool under_: Ctl.editWidgets
         onUnder_Changed: if (under_) { hot = ""; pop.close(); }
-        Spring { id: ghost; to: win.under_ ? 0.6 : 1; eps: 0.004; Component.onCompleted: jump(1) }
+        readonly property bool stage: Games.staged(ws) && !Ctl.overview      // на игровом столе панели нет совсем
+        onStageChanged: if (stage) { hot = ""; pop.close(); }
+        Spring { id: ghost; to: win.stage ? 0 : win.under_ ? 0.6 : 1; eps: 0.004; Component.onCompleted: jump(1) }
         Binding { target: win.contentItem; property: "opacity"; value: ghost.value }
         readonly property string side: Place.side
         readonly property bool vert: Place.vert
@@ -54,7 +56,7 @@ Scope {
         onSideChanged: { hot = ""; pop.close(); wave = -1; out.start(0); }
 
         // Места вдоль края. Каждый модуль это один язычок, столы это язычок на каждый стол
-        function span(id) { return id === "desks" ? Spaces.keys.length * step : id === "clock" ? 58 : step; }
+        function span(id) { return id === "desks" ? Spaces.shown.length * step : id === "clock" ? 58 : step; }
         function shows(p) { return p.on && (edit || p.show !== "smart" || talks(p.id)); }
         function talks(id) { return id === "spotify" ? Spotify.playing : id === "discord" ? Discord.talking || Discord.unread > 0 : id === "net" ? !Net.online : id === "volume" ? Audio.muted : true; }
         readonly property var laid: lay(Bars.list)
@@ -73,12 +75,12 @@ Scope {
         Component.onCompleted: Bars.spies[screen.name] = spy
         readonly property var marks: {
             if (dial) return laid.marks; const l = []; Bars.zones.forEach(z => laid.zone[z].l.forEach(p => { const a = laid.at[p.id];
-                if (p.id === "desks") Spaces.keys.forEach((k, i) => l.push({ id: k, part: "desks", pos: a + (i + 0.5) * step, len: step })); else l.push({ id: "@" + p.id, part: p.id, pos: a + span(p.id) / 2, len: span(p.id) }); }));
+                if (p.id === "desks") Spaces.shown.forEach((k, i) => l.push({ id: k, part: "desks", pos: a + (i + 0.5) * step, len: step })); else l.push({ id: "@" + p.id, part: p.id, pos: a + span(p.id) / 2, len: span(p.id) }); }));
             // Крайние язычки ловят мышь и в самом углу экрана
             if (l.length) { l[0].corner = l[0].pos < room / 4; l[l.length - 1].corner = l[l.length - 1].pos > room * 3 / 4; } return l;
         }
         // Язычок убранного модуля живёт дальше, чтобы было кому уехать за край
-        readonly property var ids: Bars.ids.filter(i => i !== "desks").map(i => "@" + i).concat(Spaces.keys)
+        readonly property var ids: Bars.ids.filter(i => i !== "desks").map(i => "@" + i).concat(Spaces.shown)
 
         // Что под курсором. Пока мышь на выехавшем ящике, цель не меняется
         property real my: 0
@@ -176,7 +178,7 @@ Scope {
         readonly property real dialR: laid.outer ? 132 : 98
         function onDial(ang, r) { return Qt.point(Math.abs(cornerX - Math.cos(ang) * r), Math.abs(cornerY - Math.sin(ang) * r)); }
         function layDial(list) {
-            const at = {}, zone = {}, l = [], keys = Spaces.keys; Bars.zones.forEach(z => zone[z] = { l: list.filter(p => p.zone === z && shows(p)), n: 0 });
+            const at = {}, zone = {}, l = [], keys = Spaces.shown; Bars.zones.forEach(z => zone[z] = { l: list.filter(p => p.zone === z && shows(p)), n: 0 });
             const heads = zone.start.l.filter(p => p.id !== "desks"), core = heads[heads.length - 1] ?? null;
             const inner = zone.start.l.filter(p => p.id === "desks").concat(zone.center.l), outer = heads.slice(0, -1).concat(zone.end.l);
             function put(p, ring, ang, half) { const r = radii[ring], q = onDial(ang, r); at[p.id] = [q.x, q.y]; l.push({ id: "@" + p.id, part: p.id, ring: ring, ang: ang, half: half, r: r, pos: vert ? q.y : q.x, len: 30 }); }

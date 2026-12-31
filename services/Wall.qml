@@ -17,6 +17,8 @@ Singleton {
     readonly property string now: kind === "engine" ? "engine:" + Settings.v.wall_engineId : kind === "image" ? "image:" + path : kind === "theme" ? "theme:" + Settings.v.scene_kind : kind + ":"
     // Фоны tacto. Можно взять фон другого стиля: он не меняется, когда меняют стиль
     readonly property var scenes: ["eclipse", "balls", "pins", "slice", "clay"]
+    // Статичные: рисуются один раз и стоят. Красок своих у них нет, всегда берут у стиля
+    readonly property var stills: ["folds", "heights", "raster", "arcs"]
     readonly property string styleScene: ["slice", "eclipse", "balls", "clay"].includes(Theme.style.scene) ? Theme.style.scene : Theme.dark ? "eclipse" : "balls"
     readonly property string scene: Settings.v.scene_kind === "auto" ? styleScene : Settings.v.scene_kind
     readonly property string paint: Settings.v.scene_kind === "auto" ? "style" : Settings.v.scene_paint

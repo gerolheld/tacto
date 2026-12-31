@@ -59,6 +59,7 @@ Card {
             Repeater { model: root.placed.map(w => w.id); Btn { required property string modelData; required property int index; size: 32; text: root.placed.length > 1 ? L.t("На столе ") + (index + 1) : L.t("На столе"); look: root.pick === modelData ? "solid" : "plain"; onClicked: root.pick = modelData } }
             Btn { size: 32; icon: "plus"; text: L.t("Новый"); look: root.pick === "" ? "solid" : "plain"; onClicked: root.pick = "" }
         }
+        Btn { visible: root.type === "own"; size: 40; icon: "brush"; text: root.real_ ? L.t("Собрать") : L.t("Собрать новый"); look: "accent"; onClicked: Ctl.open("craft", root.pick) }
         Sizer { name: L.t("Ширина"); val: root.now[0]; onStep: d => root.grow(d, 0) }
         Sizer { name: L.t("Высота"); val: root.now[1]; onStep: d => root.grow(0, d) }
         Repeater { model: (root.t?.settings ?? []).concat(root.t ? Widgets.common : []); OptRow { required property var modelData; it: modelData; visible: Widgets.fits(modelData, root.opts); val: root.opts[modelData.k]; onPut: v => root.put(modelData.k, v) } }
@@ -66,7 +67,7 @@ Card {
         Item {
             width: parent.width; height: 48
             Btn {
-                visible: !root.real_; anchors.bottom: parent.bottom; size: 40; look: "accent"; icon: "plus"; text: L.t("Поставить на стол")
+                visible: !root.real_; anchors.bottom: parent.bottom; size: 40; look: root.type === "own" ? "plain" : "accent"; icon: "plus"; text: L.t("Поставить на стол")
                 onClicked: if (Widgets.add(root.type, root.size, root.o)) { Sfx.play("drop"); root.pick = root.placed[root.placed.length - 1]?.id ?? ""; } else { Sfx.play("error"); root.said = L.t("На столе нет места такого размера"); }
             }
             Btn { visible: !!root.real_; anchors.bottom: parent.bottom; size: 40; icon: "trash"; text: L.t("Убрать со стола"); onClicked: { const i = root.pick; root.pick = root.placed.find(w => w.id !== i)?.id ?? ""; Widgets.remove([i]); Sfx.play("release"); } }

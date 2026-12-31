@@ -1,5 +1,33 @@
 # Что изменилось / Changelog
 
+## 0.14.0
+
+Свои виджеты, стол для игры, вкладки островка и статичные обои. Настройки, виджеты и сочетания остаются. / Your own widgets, a game desk, island tabs and still wallpapers. Your settings, widgets and shortcuts stay.
+
+### ru
+
+- Свой виджет: в правке стола кнопка «Собрать свой». Девять блоков, их двигают мышью, оживляют от музыки или датчиков и вешают на них действия.
+- Сторонние виджеты: вкладка с готовым заданием для нейросети и кнопкой «Добавить». Перед установкой видно, если код запускает программы, выходит в сеть или читает файлы.
+- Островок: вкладки. Музыка больше не закрывает мониторинг и остальное.
+- Уведомления поверх игры: никакие, важные, выбранные или все.
+- Закреплённые окна: кнопка-глаз прячет их от показа экрана.
+- Четыре статичных фона: «Складки», «Высоты», «Растр», «Дуги».
+- Столов до 99: плюс в обзоре окон добавляет стол, крестик убирает любой, его окна переезжают на соседний. На нескольких экранах убирается только последний пустой.
+- Игровой стол: игра открывается на отдельном последнем столе без панели, виджетов и эффектов. После обновления выключен, включается в «Игры и скорость» → «Пауза в игре».
+- Исправлено при дробном масштабе экрана (1,25, 1,5): в точечном тексте пропадали точки, а после смены масштаба окна в обзоре были мелкими.
+
+### en
+
+- Your own widget: “Build your own” in desktop editing. Nine blocks to drag around, bring to life with music or sensors, and give actions to.
+- Third-party widgets: a tab with a ready task for an AI and an “Add” button. Before installing you see whether the code runs programs, goes online or reads files.
+- Island: tabs. Music no longer hides monitoring and the rest.
+- Notifications over a game: none, urgent, chosen or all.
+- Pinned windows: the eye button hides them from screen sharing.
+- Four still wallpapers: Folds, Heights, Halftone, Arcs.
+- Up to 99 desks: the plus in the overview adds one, the cross removes any, its windows move to the next desk. With several monitors only the last empty one can be removed.
+- Game desk: a game opens on its own last desk with no bar, widgets or effects. Off after an update, turn it on in Games and speed → Pause in games.
+- Fixed with a fractional display scale (1.25, 1.5): dots went missing in dot text, and windows in the overview were too small after changing the scale.
+
 ## 0.13.2
 
 Настройки разложены по разделам и вкладкам. Сами настройки, виджеты и сочетания не меняются. / Settings are sorted into sections and tabs. Your settings, widgets and shortcuts are unchanged.

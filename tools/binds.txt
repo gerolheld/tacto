@@ -49,6 +49,7 @@ super+z	super+z	Окно настроек	global(tacto:settings)
 tacto:area	-	Снимок области	global(tacto:shotArea)
 tacto:desktop	-	Показать рабочий стол	function
 tacto:game	-	Игровой оверлей	global(tacto:game)
+tacto:gamedesk	-	Игровой стол	function
 tacto:mini	-	Окно поверх всего	function
 tacto:perf	-	Режим производительности	global(tacto:perf)
 tacto:record	-	Запись экрана	global(tacto:record)

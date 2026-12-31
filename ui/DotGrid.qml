@@ -67,11 +67,13 @@ Item {
     property real _way: 1
     Pace { id: beat; onStep: dt => { root._way = Math.min(1, root._way + dt * 1000 / Math.max(1, Motion.ms(root.duration))); root.progress = root._way; if (root._way >= 1) stop(); } }
 
+    // При дробном масштабе экрана клетка в одну точку попадает между пикселями, и часть точек гаснет. Тогда клетки крупнее, шейдер берёт их середину
+    readonly property int _lump: Screen.devicePixelRatio === 1 ? 1 : 3
     component Cells: Canvas {
         property var values: []
         property var _was: []         // что уже нарисовано: перекрашиваем только разницу
         property var _by: null
-        width: root.cols; height: root.rows
+        width: root.cols * root._lump; height: root.rows * root._lump
         canvasSize: Qt.size(width, height)
         renderStrategy: Canvas.Immediate
         renderTarget: Canvas.Image
@@ -79,16 +81,16 @@ Item {
         opacity: 0
         onValuesChanged: requestPaint()
         onAvailableChanged: { _was = []; requestPaint(); }
-        onCanvasSizeChanged: _was = []
+        onCanvasSizeChanged: { _was = []; requestPaint(); }
         onPaint: {
             const n = root.cols * root.rows;
             if (values.length !== n || root._order.length !== n) return;
             // putImageData в Qt 6.12 пишет пустоту, поэтому клетки красятся прямоугольниками
-            const c = getContext("2d"), w = root.cols, was = _was.length === n && _by === root._order ? _was : null;
+            const c = getContext("2d"), w = root.cols, z = root._lump, was = _was.length === n && _by === root._order ? _was : null;
             for (let i = 0; i < n; i++) {
                 const v = values[i], r = v >= 2; if (was && was[i] === v) continue;
                 c.fillStyle = Qt.rgba(Math.max(0, Math.min(1, r ? v - 2 : v)), r ? 1 : 0, root._order[i], 1);
-                c.fillRect(i % w, Math.floor(i / w), 1, 1);
+                c.fillRect(i % w * z, Math.floor(i / w) * z, z, z);
             }
             _was = values; _by = root._order;
         }

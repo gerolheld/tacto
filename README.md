@@ -8,10 +8,11 @@ A desktop shell for Hyprland built with Quickshell: panel, island, dock, widgets
 
 | | |
 |---|---|
-| ![Light theme with a live background](docs/img/en-light.webp) | ![Settings window](docs/img/en-settings.webp) |
-| ![Window overview](docs/img/en-overview.webp) | ![Clay theme](docs/img/en-clay.webp) |
-| ![Dashboard](docs/img/en-dash.webp) | ![Editing widgets](docs/img/en-widgets.webp) |
-| ![Game overlay](docs/img/en-game.webp) | ![Pins, a live background](docs/img/en-pins.webp) |
+| ![Desktop with the Arcs wallpaper](docs/img/en-arcs.webp) | ![Light theme with a live background](docs/img/en-light.webp) |
+| ![Clay theme](docs/img/en-clay.webp) | ![A minimal desktop, Folds wallpaper](docs/img/en-folds.webp) |
+| ![Building your own widget](docs/img/en-craft.webp) | ![Pins, a live background](docs/img/en-pins.webp) |
+| ![Editing widgets](docs/img/en-widgets.webp) | ![Window overview](docs/img/en-overview.webp) |
+| ![Game overlay](docs/img/en-game.webp) | ![Settings window](docs/img/en-settings.webp) |
 
 ## Install
 
@@ -99,6 +100,8 @@ Right-click an empty spot on the desktop, or press and hold, to start editing.
 - Resize by the right edge, the bottom edge or the corner. The arrow keys with `Shift` resize too.
 - `Super+I` → Widgets: a menu that shows every widget the way it will look on the desktop, with its size, material and options.
 - Spectrum, Pulse, Relief, Poster, Cassette, VU meters and Mixer go with your music. When the sound stops, the waves settle to a flat line and stay still.
+- **Build your own**: the button is at the top while you edit the desktop. Nine kinds of blocks (sound bars and rings, dials, text, cover, picture, shape, icon) that you drag around, tie to music or PC sensors, and give an action on click. Up to eight blocks in a widget, eight ready-made ones to start from.
+- **Third-party widgets**: the Third-party tab next to it has a ready task to copy into an AI chat, and an Add button for the answer or for a widget someone sent you. Such a widget is a program with the same rights as tacto. Before installing, tacto points out if the code runs programs, goes online or reads files, but the check is simple and does not see everything: add only what you trust.
 - Lyrics come from [LRCLIB](https://lrclib.net) and are off by default: nothing is requested until you turn them on.
 
 ## Window overview and workspaces
@@ -106,11 +109,14 @@ Right-click an empty spot on the desktop, or press and hold, to start editing.
 - `Super+Tab` shows every window of the workspace, with a strip of workspaces below. Drag a window to another workspace, close it, or just start typing to find it.
 - It also opens from a dock button, a four-finger swipe up on the touchpad and, like in KDE, a screen corner: move the mouse there to open it, once more to close it. Pick the corner here: `Super+I` → Windows → Window overview.
 - `Super+Y` puts windows on a ribbon: they stand in a row and scroll sideways with `Super+Alt+wheel` or `Super+arrows`. `Super+Alt+arrows` move a window and change its width.
+- Up to 99 workspaces. In the overview of all workspaces the plus adds one and the cross in the corner removes one: its windows move to the next workspace. With several monitors only the last empty one can be removed.
+- **Game workspace**: a game opens on its own last workspace with no panel, widgets or window effects, and closing it takes you back. Off by default: Games and speed → Pause in games.
 - How workspaces switch (direction, look, speed, spring, wrap around) is set in the same place: Switching desktops.
 
 ## Themes and PC load
 
-- `Super+I` → Appearance: Dot and Clay, light and dark. Wallpaper is chosen separately, any wallpaper with any style. There are live backgrounds too: Eclipse, Balls, Pins, Slice or Blobs.
+- `Super+I` → Appearance: Dot and Clay, light and dark. Wallpaper is chosen separately, any wallpaper with any style. There are live backgrounds (Eclipse, Balls, Pins, Slice, Blobs) and still ones (Folds, Heights, Halftone, Arcs).
+- The island has tabs: music no longer hides PC load and the rest. During a game it can also show notifications: none, urgent, chosen apps or all.
 - The island shows processor and graphics load. Click it for graphs, temperatures and the heaviest programs. When it appears and what it warns about: Island → PC load.
 
 ## Screen recording
@@ -132,7 +138,7 @@ When you open an issue, add the output of `qs log -p ~/.config/quickshell/tacto`
 
 ## What has been tested and what has not
 
-To be honest: tacto was made on one computer, and this is version 0.12.
+To be honest: tacto was made on one computer, and this is version 0.14.
 
 **Tested:** Hyprland 0.57.2, Quickshell 0.3.2 (both the Arch `quickshell` package and `quickshell-git`), Intel graphics, a desktop computer, CachyOS. Installing, installing again, updating, rolling back a broken update and uninstalling were tested with an empty home folder.
 

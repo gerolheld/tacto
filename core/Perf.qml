@@ -13,6 +13,7 @@ Singleton {
     property string gameName: ""
     // Игровой оверлей открыт поверх игры: он сам оживает на это время, обои и виджеты продолжают стоять. Включает Ctl, снимает оверлей
     property bool guest: false
+    property bool visit: false       // поверх игры выехало уведомление: на это время анимации тоже нужны. Включает GameNote
     readonly property string chosen: Settings.v.perf_profile
     readonly property string active: chosen
     readonly property var icons: ({ full: "bolt", balance: "balance", game: "rocket", eco: "leaf" })
@@ -35,7 +36,7 @@ Singleton {
         if (!Object.keys(m[profile]).length) delete m[profile];
         Settings.set("perf.matrix", m);
     }
-    readonly property string shellAnim: paused && !guest ? "none" : get(active, "shellAnim")
+    readonly property string shellAnim: paused && !guest && !visit ? "none" : get(active, "shellAnim")
     readonly property string winFx: get(active, "winFx")
     readonly property string gaps: get(active, "gaps")
     readonly property string widgets: get(active, "widgets")

@@ -54,7 +54,7 @@ Scope {
             anchors.fill: parent
             onReadyChanged: if (ready) win.go()
             Rectangle { anchors.fill: parent; color: Theme.base }
-            Loader { active: slot.own; anchors.fill: parent; sourceComponent: Scene { id: sc; Component.onCompleted: if (slot.visible) Wall.live = Object.assign({}, Wall.live, { [win.screen.name]: sc }); scene: slot.path.split(":")[1]; paint: slot.path.split(":")[2] ?? "style"; mirror: slot.path.endsWith(":left"); run: win.calm && slot.visible; ws: win.ws } }
+            Loader { active: slot.own; anchors.fill: parent; sourceComponent: Scene { id: sc; Component.onCompleted: if (slot.visible) Wall.live = Object.assign({}, Wall.live, { [win.screen.name]: sc }); scene: slot.path.split(":")[1]; paint: slot.path.split(":")[2] ?? "style"; mirror: slot.path.endsWith(":left"); run: win.calm && slot.visible; keep: true; ws: win.ws } }
             Loader { active: slot.path === "" || !slot.own && pic.status === Image.Error; anchors.fill: parent; sourceComponent: Dots {} }
             Image {
                 id: pic

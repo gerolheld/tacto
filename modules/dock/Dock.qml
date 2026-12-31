@@ -272,10 +272,11 @@ Scope {
                             onClicked: { Hypr.focusWindow(modelData); tip.close(); }
                             Item {
                                 x: 6; y: 6; width: parent.width - 12; height: 84; clip: true
+                                Icon { anchors.centerIn: parent; visible: Gamebar.hushed(pv.modelData); name: "eyeOff"; size: 26; color: Theme.text2; accent: false }      // скрыто от показа экрана: снять его нельзя и нам
                                 ScreencopyView {
                                     id: view
                                     readonly property real k: Math.min(parent.width / Math.max(1, sourceSize.width), parent.height / Math.max(1, sourceSize.height))
-                                    anchors.centerIn: parent; width: sourceSize.width; height: sourceSize.height; scale: k; captureSource: pv.modelData.wayland; live: true; paintCursor: false
+                                    anchors.centerIn: parent; width: sourceSize.width; height: sourceSize.height; scale: k; captureSource: Gamebar.hushed(pv.modelData) ? null : pv.modelData.wayland; live: true; paintCursor: false
                                     layer.enabled: true; layer.smooth: true; layer.mipmap: true
                                 }
                             }
